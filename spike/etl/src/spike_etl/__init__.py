@@ -5,21 +5,31 @@ import sys
 import time
 from datetime import date, timedelta
 
-from spike_etl import counts, load, processes
+from spike_etl import cloud, counts, dataapi, load, processes
 
 
 def handler(event: dict, context: object = None) -> dict:
     started = time.monotonic()
     job = event["job"]
     if job == "sample":
-        result = run_sample(os.environ["SPIKE_DB_URL"])
+        result = run_sample(conninfo_for(event.get("target", "local")))
     elif job == "counts":
         result = counts.scope_counts()
+    elif job == "usage":
+        result = cloud.usage()
+    elif job == "dataapi-smoke":
+        result = dataapi.smoke_test()
     else:
         raise ValueError(f"Unknown job: {job}")
     result["elapsed_seconds"] = round(time.monotonic() - started, 1)
     print(json.dumps({"job": job, **result}, ensure_ascii=False))
     return result
+
+
+def conninfo_for(target: str) -> str:
+    if target == "cloud":
+        return cloud.relay_conninfo()
+    return os.environ["SPIKE_DB_URL"]
 
 
 def run_sample(conninfo: str) -> dict:
