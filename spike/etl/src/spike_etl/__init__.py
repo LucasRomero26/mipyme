@@ -1,0 +1,42 @@
+# PROTOTYPE (spike branch, never merged).
+import json
+import os
+import sys
+import time
+from datetime import date, timedelta
+
+from spike_etl import counts, load, processes
+
+
+def handler(event: dict, context: object = None) -> dict:
+    started = time.monotonic()
+    job = event["job"]
+    if job == "sample":
+        result = run_sample(os.environ["SPIKE_DB_URL"])
+    elif job == "counts":
+        result = counts.scope_counts()
+    else:
+        raise ValueError(f"Unknown job: {job}")
+    result["elapsed_seconds"] = round(time.monotonic() - started, 1)
+    print(json.dumps({"job": job, **result}, ensure_ascii=False))
+    return result
+
+
+def run_sample(conninfo: str) -> dict:
+    today = date.today()
+    days, counts_by_method = processes.choose_sample_window(today)
+    download_started = time.monotonic()
+    records = processes.download_sample(today - timedelta(days=days))
+    download_seconds = round(time.monotonic() - download_started, 1)
+    load.replace_processes(conninfo, records)
+    return {
+        "window_days": days,
+        "counts_by_method": counts_by_method,
+        "records_loaded": len(records),
+        "download_seconds": download_seconds,
+        "sizes": load.table_sizes(conninfo),
+    }
+
+
+def main() -> None:
+    handler(json.loads(sys.argv[1]) if len(sys.argv) > 1 else {"job": "sample"})
