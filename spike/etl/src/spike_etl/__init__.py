@@ -5,7 +5,7 @@ import sys
 import time
 from datetime import date, timedelta
 
-from spike_etl import cloud, counts, dataapi, history, load, processes
+from spike_etl import acceptance, cloud, counts, dataapi, history, load, processes
 
 
 def handler(event: dict, context: object = None) -> dict:
@@ -20,6 +20,8 @@ def handler(event: dict, context: object = None) -> dict:
         result = cloud.usage()
     elif job == "dataapi-smoke":
         result = dataapi.smoke_test()
+    elif job == "acceptance":
+        result = acceptance.run()
     elif job == "history":
         result = history.one_year_by_entity(date.today())
     else:
@@ -44,12 +46,13 @@ def run_sample(conninfo: str, target: str) -> dict:
     load.replace_processes(conninfo, records)
     revalidated = cloud.revalidate_cache() if target == "cloud" else None
     return {
-        "revalidated_deployments": revalidated,
+        "revalidation": revalidated,
         "window_days": days,
         "counts_by_method": counts_by_method,
         "records_loaded": len(records),
         "download_seconds": download_seconds,
         "sizes": load.table_sizes(conninfo),
+        "usage": cloud.usage_check() if target == "cloud" else None,
     }
 
 
