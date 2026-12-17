@@ -26,7 +26,7 @@ Resources:
       Handler: spike_etl.handler
       Runtime: python3.13
       Architectures: [arm64]
-      MemorySize: 1024
+      MemorySize: 512
       Timeout: 900
       LoggingConfig:
         LogGroup: !Ref EtlLogGroup
@@ -47,6 +47,14 @@ Resources:
               Effect: Allow
               Action: amplifygen3:Connect
               Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/branch/${BranchName}
+            - Sid: FindActiveDeployment
+              Effect: Allow
+              Action: amplifygen3:GetAlias
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/alias/${EnvironmentName}
+            - Sid: RevalidateCache
+              Effect: Allow
+              Action: amplifygen3:StartCacheRevalidation
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/deployment/*
             - Sid: MintRelayToken
               Effect: Allow
               Action: signin:CreateOAuth2Token

@@ -12,7 +12,8 @@ def handler(event: dict, context: object = None) -> dict:
     started = time.monotonic()
     job = event["job"]
     if job == "sample":
-        result = run_sample(conninfo_for(event.get("target", "local")))
+        target = event.get("target", "local")
+        result = run_sample(conninfo_for(target), target)
     elif job == "counts":
         result = counts.scope_counts()
     elif job == "usage":
@@ -34,14 +35,16 @@ def conninfo_for(target: str) -> str:
     return os.environ["SPIKE_DB_URL"]
 
 
-def run_sample(conninfo: str) -> dict:
+def run_sample(conninfo: str, target: str) -> dict:
     today = date.today()
     days, counts_by_method = processes.choose_sample_window(today)
     download_started = time.monotonic()
     records = processes.download_sample(today - timedelta(days=days))
     download_seconds = round(time.monotonic() - download_started, 1)
     load.replace_processes(conninfo, records)
+    revalidated = cloud.revalidate_cache() if target == "cloud" else None
     return {
+        "revalidated_deployments": revalidated,
         "window_days": days,
         "counts_by_method": counts_by_method,
         "records_loaded": len(records),

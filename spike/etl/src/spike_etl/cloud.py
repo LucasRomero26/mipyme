@@ -8,6 +8,7 @@ from psycopg.conninfo import make_conninfo
 APP = os.environ.get("SPIKE_APP", "mipyme-spike")
 ENVIRONMENT = os.environ.get("SPIKE_ENV", "preview")
 BRANCH = os.environ.get("SPIKE_BRANCH", "source-upload")
+CACHE_TAG = "processes"
 
 
 def _branch() -> dict:
@@ -43,3 +44,15 @@ def usage() -> dict:
         "last_used_at": str(database_usage.get("LastUsedAt")),
         "sampled_at": str(database_usage.get("SampledAt")),
     }
+
+
+def revalidate_cache() -> str:
+    amplify = boto3.client("amplifygen3")
+    routing = amplify.get_alias(AppName=APP, EnvironmentName=ENVIRONMENT, AliasName=ENVIRONMENT)["RoutingConfig"]
+    # During a gradual rollout two deployments share traffic; each keeps its own cache.
+    deployment_ids = [route["DeploymentId"] for route in routing]
+    for deployment_id in deployment_ids:
+        amplify.start_cache_revalidation(
+            AppName=APP, EnvironmentName=ENVIRONMENT, DeploymentId=deployment_id, CacheTags=[CACHE_TAG]
+        )
+    return ",".join(deployment_ids)
