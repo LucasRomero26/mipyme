@@ -1,0 +1,73 @@
+# PROTOTYPE (spike branch, never merged).
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: mipyme spike ETL on Lambda, scheduled daily by EventBridge Scheduler.
+
+Parameters:
+  AppName:
+    Type: String
+    Default: mipyme-spike
+  EnvironmentName:
+    Type: String
+    Default: preview
+  BranchName:
+    Type: String
+    Default: source-upload
+  DatosGovAppToken:
+    Type: String
+    NoEcho: true
+
+Resources:
+  EtlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: mipyme-spike-etl
+      CodeUri: build/package/
+      Handler: spike_etl.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 1024
+      Timeout: 900
+      LoggingConfig:
+        LogGroup: !Ref EtlLogGroup
+      Environment:
+        Variables:
+          SPIKE_APP: !Ref AppName
+          SPIKE_ENV: !Ref EnvironmentName
+          SPIKE_BRANCH: !Ref BranchName
+          DATOS_GOV_APP_TOKEN: !Ref DatosGovAppToken
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: FindRelay
+              Effect: Allow
+              Action: amplifygen3:GetBranch
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/branch/${BranchName}
+            - Sid: ConnectToBranch
+              Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/branch/${BranchName}
+            - Sid: MintRelayToken
+              Effect: Allow
+              Action: signin:CreateOAuth2Token
+              Resource: !Sub arn:aws:signin:${AWS::Region}:${AWS::AccountId}:service-principal/amplifygen3.amazonaws.com
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            Name: mipyme-spike-etl-daily
+            ScheduleExpression: cron(0 5 * * ? *)
+            ScheduleExpressionTimezone: America/Bogota
+            Input: '{"job": "sample", "target": "cloud"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+
+  EtlLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/mipyme-spike-etl
+      RetentionInDays: 7
+
+Outputs:
+  FunctionName:
+    Value: !Ref EtlFunction

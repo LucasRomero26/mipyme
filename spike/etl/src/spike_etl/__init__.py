@@ -5,7 +5,7 @@ import sys
 import time
 from datetime import date, timedelta
 
-from spike_etl import cloud, counts, dataapi, load, processes
+from spike_etl import cloud, counts, dataapi, history, load, processes
 
 
 def handler(event: dict, context: object = None) -> dict:
@@ -19,6 +19,8 @@ def handler(event: dict, context: object = None) -> dict:
         result = cloud.usage()
     elif job == "dataapi-smoke":
         result = dataapi.smoke_test()
+    elif job == "history":
+        result = history.one_year_by_entity(date.today())
     else:
         raise ValueError(f"Unknown job: {job}")
     result["elapsed_seconds"] = round(time.monotonic() - started, 1)
