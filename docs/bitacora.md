@@ -1,0 +1,56 @@
+# Project log
+
+Short record of decisions, findings, problems and costs. Raw material for the hackathon article.
+
+## 2026-12-16 to 2026-12-17: technical spike
+
+Goal: before writing the real app, prove on the Amplify Basic plan (us-east-2) that the architecture works and fits the free allowances. The throwaway code lives on the `spike` branch; the decisions live in `docs/adr/`.
+
+### Measurements
+
+| What | Result |
+|---|---|
+| Deploy of a Next.js app with backend | First deploy 54 s, later deploys 28–42 s |
+| Sample loaded | 20,929 competitive processes (60 days, all 5 methods) |
+| Storage per process (with indexes) | About 775 B; table 16.2 MB, database 25 MB (8.8 MB of it is the platform's baseline) |
+| Extrapolated database size | About 150 MB: 15 % of the 1 GiB per branch |
+| Load from the developer machine through the relay | 30 s (download 15 s, `TRUNCATE` + `COPY` about 10 s) |
+| Load from Lambda (512 MB) | 12–31 s, at most 192 MB of memory |
+| One year of awarded processes (about 60,000), download and aggregation | 5.3 s, 175 MB: the whole history fits in one Lambda run |
+| BCU-hours per database wake | About 0.06–0.07 |
+| BCU-hours used in the whole spike | 0.64 of 100 |
+| Projected BCU-hours per month | About 4 in a quiet month, about 23 in the worst case estimated for judging (under 25 %) |
+| 200 public visits with the database asleep | 200 of 200 served by the edge cache |
+| Public page payload | 8.5 MB HTML, 4.15 MB JSON (510 KB gzip) with all 20,929 rows |
+
+### How "Last used" and BCU-hours behave
+
+- Amplify samples the database every 5 minutes while it is awake and stops about 10 minutes after the last activity: that is the sign it went to sleep.
+- "Last used" is rounded up to the next 5 minutes. Control-plane calls (reading the branch's usage) do not count as use.
+- BCU-hours lag by tens of minutes to hours: they stayed at 0.0 for the first hour of tests. Never tie one reading to one action.
+
+### Findings ("aha" moments)
+
+- **The database can live without visitors.** Pages are prerendered, the data endpoint has a 7-day `s-maxage`, and the ETL revalidates the cache by tag after each load. Visitors are served by CloudFront and never open a database connection.
+- **The edge cache is per location.** After a revalidation, the first visit at each CloudFront location gets the previous copy at once and triggers a background rebuild, which wakes the database once for that location. The ETL now visits the pages itself after revalidating, so the location nearest to the Lambda is rebuilt while the database is still awake. Accepted as a bounded cost (ADR 0001).
+- **Quiet sites lose their edge copies.** After 16 hours without visits from Bogotá, CloudFront had evicted both pages although they were meant to live 7 days; the next visit rendered again. On a low-traffic site, a visit after a long quiet period can wake the database.
+- **No keys anywhere.** The ETL connects through the Postgres relay with a short-lived token minted from the Lambda's role (`signin:CreateOAuth2Token`), and revalidates the cache with the same role. The signed Data API as `service_role` also works as a fallback write path.
+- **Lambda instead of GitHub Actions.** The project's managed policies deny creating OIDC identity providers, so GitHub could only use long-lived keys (ADR 0003).
+- **The real number confirms the story.** On one year of data, the median entity had a single bidder in 40.7 % of its awarded competitive processes.
+
+### Problems and fixes
+
+- **`force-static` pages ignore tag revalidation** on Amplify: switched to ISR (`revalidate = 604800`), and revalidation took effect in about 13 s.
+- **Migrations rejected after a branch switch** (`MIGRATION_FAILED`, checksum mismatch): Git on Windows rewrote them with CRLF. Fixed with `.gitattributes` (`*.sql text eol=lf`, also `*.sh`).
+- **TLS to the relay from Python failed** with `sslrootcert=system`: the libpq bundled with psycopg-binary cannot see the OS trust store. Using the `certifi` CA file keeps `verify-full`.
+- **psycopg-binary has no `manylinux2014` wheel for arm64**, only `manylinux_2_28`, which the Lambda Python 3.13 runtime accepts. The package is built on Windows with `uv pip install --python-platform aarch64-manylinux_2_28`, without Docker.
+- **boto3 with an `aws login` session** needs `botocore[crt]` locally (not in Lambda).
+- **curl on Windows mangled accented SoQL values**: all datos.gov.co queries moved to Python.
+- **Source data quality:** descriptions are cut at 500 characters, about 3 % of process links point to the SECOP login page, about 3.6 % of processes have no city.
+
+### Costs
+
+- Amplify Basic plan: 0 USD (no overages exist on Basic).
+- Lambda, EventBridge Scheduler, CloudWatch Logs, CloudFormation, S3 (SAM artifacts, 23 MB): month to date, Lambda 0.0000012 USD offset by a data transfer credit; everything else 0.
+- Cost Explorer API requests cost 0.01 USD each: three were made (about 0.03 USD, covered by credits). Read billing in the console instead.
+- **Net cost of the spike: 0 USD.**
