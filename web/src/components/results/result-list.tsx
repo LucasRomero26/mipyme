@@ -1,29 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
-import { translator, type MessageKey } from "@/i18n/dictionaries";
+import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { cssVars } from "@/lib/css-vars";
 import { formatCop, formatInt } from "@/lib/format";
 import { daysLeft } from "@/lib/freshness";
-import type { Method } from "@/lib/open-processes-file";
 import { categoryName } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
 import type { ListedItem, ListedPlannedPurchase, ListedProcess, Query, Tab } from "@/lib/results";
 import { townKey } from "@/lib/results-map";
+import { markOpenedFromResults } from "@/lib/last-search";
+import { processPath } from "@/lib/routes";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
-import { dueLabel, LEVEL_LABELS, opensLabel, TAB_TEXT } from "./labels";
+import { dueLabel, LEVEL_LABELS, METHOD_LABELS, opensLabel, placeOf, TAB_TEXT } from "./labels";
 
 const PAGE_SIZE = 10;
 const SOON_DAYS = 3;
-
-const METHOD_LABELS: Record<Method, MessageKey> = {
-  minima_cuantia: "methodMinima",
-  menor_cuantia: "methodMenor",
-  subasta_inversa: "methodSubasta",
-  licitacion_publica: "methodLicitacion",
-  concurso_meritos: "methodConcurso",
-};
 
 type Props = {
   lang: Lang;
@@ -149,13 +143,6 @@ export function ResultList(props: Props) {
 
 type CardProps = { lang: Lang; process: ListedProcess; now: Date; order: number; highlighted: boolean };
 
-// Where the buying entity is; a national entity's own town says nothing about where it buys, so it shows only a badge.
-function placeOf(item: ListedItem): string | null {
-  if (item.entity.national) return null;
-  const town = item.city === item.entity.department ? null : item.city;
-  return [town, item.entity.department].filter(Boolean).join(", ") || null;
-}
-
 // An entity with no awarded process on record shows the same pill as one with too few.
 const levelOf = (item: ListedItem) => item.competition?.level ?? "insufficient";
 
@@ -165,6 +152,8 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
   const days = daysLeft(new Date(p.deadline), now);
   const place = placeOf(p);
   const level = levelOf(p);
+  const detail = processPath(lang, p.id);
+  const opened = () => markOpenedFromResults(detail);
 
   return (
     <article
@@ -181,12 +170,19 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
         {p.entity.national && <span className="pill nat">{t("national")}</span>}
         <span className={`pill lvl ${level}`}>{t(LEVEL_LABELS[level])}</span>
       </div>
-      <h3 id={titleId}>{p.name ?? p.reference}</h3>
+      <h3 id={titleId}>
+        <Link href={detail} onClick={opened}>
+          {p.name ?? p.reference ?? p.id}
+        </Link>
+      </h3>
       <p className="who">{[p.entity.name, place].filter(Boolean).join(" · ")}</p>
       <div className="res-foot">
         <span className="val num">{p.price === null ? t("valueUnknown") : formatCop(p.price, lang)}</span>
         <span className="mod">{t(METHOD_LABELS[p.method])}</span>
         <span className="acts">
+          <Link className="btn sm" href={detail} onClick={opened} aria-describedby={titleId}>
+            {t("detailSeeDetail")}
+          </Link>
           {p.url ? (
             <a className="btn sm light" href={p.url} target="_blank" rel="noopener noreferrer" aria-describedby={titleId}>
               {t("seeSecop")}

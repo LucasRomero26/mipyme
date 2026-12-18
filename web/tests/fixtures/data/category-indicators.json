@@ -1,0 +1,51 @@
+[
+  {
+    "category": "471318",
+    "contracts": 412,
+    "singleBidder": 149,
+    "medianBidders": 2,
+    "level": "some"
+  },
+  {
+    "category": "471317",
+    "contracts": 88,
+    "singleBidder": 45,
+    "medianBidders": 1,
+    "level": "low"
+  },
+  {
+    "category": "502017",
+    "contracts": 3,
+    "singleBidder": 2,
+    "medianBidders": 1,
+    "level": "insufficient"
+  },
+  {
+    "category": "721410",
+    "contracts": 960,
+    "singleBidder": 180,
+    "medianBidders": 3.5,
+    "level": "high"
+  },
+  {
+    "category": "761115",
+    "contracts": 230,
+    "singleBidder": 115,
+    "medianBidders": 1,
+    "level": "low"
+  },
+  {
+    "category": "801015",
+    "contracts": 1500,
+    "singleBidder": 300,
+    "medianBidders": 4,
+    "level": "high"
+  },
+  {
+    "category": "811015",
+    "contracts": 3,
+    "singleBidder": 1,
+    "medianBidders": 2,
+    "level": "insufficient"
+  }
+]

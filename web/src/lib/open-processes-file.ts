@@ -10,6 +10,9 @@ export type Entity = {
   national: boolean;
 };
 
+export type DurationUnit = "day" | "month" | "year";
+export type Duration = [amount: number, unit: DurationUnit];
+
 export type OpenProcess = {
   id: string;
   reference: string | null;
@@ -21,6 +24,9 @@ export type OpenProcess = {
   price: number | null;
   deadline: string;
   url: string | null;
+  // The day it was published in Bogotá, as YYYY-MM-DD.
+  published: string | null;
+  duration: Duration | null;
 };
 
 // The cached files the browser downloads: rows as arrays and entities referenced by index, to keep them small.
@@ -50,12 +56,18 @@ type ProcessRow = [
   price: number | null,
   deadline: string,
   url: string | null,
+  published: string | null,
+  duration: Duration | null,
 ];
 
 export type OpenProcessesFile = { updatedAt: string | null; entities: EntityRow[]; processes: ProcessRow[] };
 
 // A process as stored, naming its entity by code.
-export type ProcessRecord = Omit<OpenProcess, "entity"> & { entityCode: string };
+export type ProcessRecord = Omit<OpenProcess, "entity" | "published" | "duration"> & {
+  entityCode: string;
+  published?: string | null;
+  duration?: Duration | null;
+};
 
 export function encodeOpenProcesses(
   updatedAt: string | null,
@@ -73,14 +85,29 @@ export function encodeOpenProcesses(
       const entity = index.get(p.entityCode);
       return entity === undefined
         ? []
-        : [[p.id, p.reference, p.name, entity, p.city, p.method, p.category, p.price, p.deadline, p.url] satisfies ProcessRow];
+        : [
+            [
+              p.id,
+              p.reference,
+              p.name,
+              entity,
+              p.city,
+              p.method,
+              p.category,
+              p.price,
+              p.deadline,
+              p.url,
+              p.published ?? null,
+              p.duration ?? null,
+            ] satisfies ProcessRow,
+          ];
     }),
   };
 }
 
 export function decodeOpenProcesses(file: OpenProcessesFile): OpenProcess[] {
   const entities = decodeEntities(file.entities);
-  return file.processes.map(([id, reference, name, entity, city, method, category, price, deadline, url]) => ({
+  return file.processes.map(([id, reference, name, entity, city, method, category, price, deadline, url, published, duration]) => ({
     id,
     reference,
     name,
@@ -91,5 +118,7 @@ export function decodeOpenProcesses(file: OpenProcessesFile): OpenProcess[] {
     price,
     deadline,
     url,
+    published,
+    duration,
   }));
 }

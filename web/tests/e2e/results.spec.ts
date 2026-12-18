@@ -54,7 +54,8 @@ test("lists every open process closing soonest first and hides the ones that alr
   const noLink = cards(page).nth(3);
   await expect(noLink).toContainText("Valor sin publicar");
   await expect(noLink).toContainText("Ref. PROC-005-2026");
-  await expect(noLink.getByRole("link")).toHaveCount(0);
+  await expect(noLink.getByRole("link", { name: /SECOP/ })).toHaveCount(0);
+  await expect(noLink.getByRole("link", { name: "Ver detalle" })).toHaveAttribute("href", "/proceso/CO1-REQ-9000005");
 });
 
 test("shows ten more results at a time without moving the page", async ({ page }) => {

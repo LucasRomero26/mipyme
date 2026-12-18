@@ -16,9 +16,9 @@ export function CheckIcon() {
   );
 }
 
-export function PersonIcon({ style }: { style?: CSSProperties }) {
+export function PersonIcon({ style, className }: { style?: CSSProperties; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" style={style} aria-hidden="true">
+    <svg viewBox="0 0 24 24" style={style} className={className} aria-hidden="true">
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21a8 8 0 0 1 16 0z" />
     </svg>
@@ -64,6 +64,22 @@ export function MapIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" />
+    </svg>
+  );
+}
+
+export function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  );
+}
+
+export function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 18l-6-6 6-6" />
     </svg>
   );
 }

@@ -1,5 +1,6 @@
 import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
+import type { Entity, Method } from "@/lib/open-processes-file";
 import type { Level } from "@/lib/entity-indicators-file";
 import { formatInt, formatMonth, formatTime } from "@/lib/format";
 import { daysLeft } from "@/lib/freshness";
@@ -11,6 +12,21 @@ export const LEVEL_LABELS: Record<Level, MessageKey> = {
   high: "lvlHigh",
   insufficient: "lvlNa",
 };
+
+export const METHOD_LABELS: Record<Method, MessageKey> = {
+  minima_cuantia: "methodMinima",
+  menor_cuantia: "methodMenor",
+  subasta_inversa: "methodSubasta",
+  licitacion_publica: "methodLicitacion",
+  concurso_meritos: "methodConcurso",
+};
+
+// "Buga, Valle del Cauca", the town once when it names the department too, or null for a national entity.
+export function placeOf(item: { entity: Entity; city: string | null }): string | null {
+  if (item.entity.national) return null;
+  const town = item.city === item.entity.department ? null : item.city;
+  return [town, item.entity.department].filter(Boolean).join(", ") || null;
+}
 
 export function dueLabel(deadline: string, now: Date, lang: Lang): string {
   const t = translator(lang);

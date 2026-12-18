@@ -3,7 +3,8 @@ import path from "node:path";
 import { createDatabaseConnector } from "@aws-amplifygen3/db-js";
 import pg from "pg";
 
-const UNDEFINED_TABLE = "42P01";
+// A deployment builds before it applies its migrations, so a new table or column may not exist yet.
+const NOT_MIGRATED_YET = new Set(["42P01", "42703"]);
 
 // Where server code reads the ETL's tables from: fixture files in tests (DATA_FIXTURES), the backend's
 // Postgres relay when the deployment carries its connection (or the local stack under `local run`), or
@@ -28,8 +29,7 @@ export async function readRows<T>(fixture: string, sql: string): Promise<T[] | n
       try {
         return (await client.query(sql)).rows as T[];
       } catch (error) {
-        // A deployment builds before it applies its migrations, so a new table may not exist yet.
-        if ((error as { code?: string }).code === UNDEFINED_TABLE) return null;
+        if (NOT_MIGRATED_YET.has((error as { code?: string }).code ?? "")) return null;
         throw error;
       } finally {
         await client.end();

@@ -50,3 +50,30 @@ export function formatMonth(month: string, lang: Lang): string {
     new Date(Date.UTC(year, number - 1, 15)),
   );
 }
+
+// "22 de diciembre" and "martes, 9:00 a. m.", in Bogotá time whatever the visitor's clock says.
+export function closingParts(deadline: string, lang: Lang): [day: string, when: string] {
+  const at = new Date(deadline);
+  const locale = intlLocale(lang);
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: TIME_ZONE }).format(at);
+  const when = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  }).format(at);
+  return [day, when.charAt(0).toUpperCase() + when.slice(1)];
+}
+
+// A published day given as YYYY-MM-DD: "15 de diciembre de 2026", "December 15, 2026".
+export function formatDay(day: string, lang: Lang): string {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Intl.DateTimeFormat(intlLocale(lang), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, month - 1, date)),
+  );
+}
+
+// A median can fall between two counts, such as 2.5 bidders.
+export function formatDecimal(value: number, lang: Lang): string {
+  return new Intl.NumberFormat(intlLocale(lang), { maximumFractionDigits: 1 }).format(value);
+}

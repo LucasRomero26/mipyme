@@ -16,6 +16,8 @@ const process = (id: string, overrides: Partial<Omit<ListedProcess, "kind">> = {
   price: null,
   deadline: "2026-12-22T14:00:00Z",
   url: null,
+  published: null,
+  duration: null,
   competition: null,
   ...overrides,
 });

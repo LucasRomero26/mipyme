@@ -9,6 +9,7 @@ import { formatCop, formatDayMonth, formatInt, formatTime } from "@/lib/format";
 import { type Competition, decodeEntityIndicators, ENTITY_INDICATORS_URL } from "@/lib/entity-indicators-file";
 import { dayRelation, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
 import { suggestCategories } from "@/lib/categories";
+import { rememberSearch } from "@/lib/last-search";
 import type { Category } from "@/lib/categories-file";
 import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcessesFile } from "@/lib/open-processes-file";
 import { decodePlannedPurchases, plannedPurchasesUrl, type PlannedPurchasesFile } from "@/lib/planned-purchases-file";
@@ -58,6 +59,7 @@ export function ResultsFromUrl({ lang }: { lang: Lang }) {
   const params = useSearchParams();
   const search = params.toString();
   const query = useMemo(() => parseQuery(new URLSearchParams(search)), [search]);
+  useEffect(() => rememberSearch(search ? `?${search}` : ""), [search]);
   return <Results lang={lang} query={query} />;
 }
 

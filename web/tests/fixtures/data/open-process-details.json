@@ -1,0 +1,182 @@
+[
+  {
+    "id": "CO1.REQ.9000001",
+    "published": "2026-12-10",
+    "duration": [
+      3,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000002",
+    "published": "2026-12-11",
+    "duration": [
+      45,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000003",
+    "published": "2026-12-12",
+    "duration": null
+  },
+  {
+    "id": "CO1.REQ.9000004",
+    "published": "2026-12-13",
+    "duration": [
+      1,
+      "year"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000005",
+    "published": "2026-12-14",
+    "duration": [
+      2,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000006",
+    "published": "2026-12-15",
+    "duration": [
+      10,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000007",
+    "published": "2026-12-16",
+    "duration": [
+      3,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000008",
+    "published": "2026-12-10",
+    "duration": [
+      45,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000009",
+    "published": "2026-12-11",
+    "duration": null
+  },
+  {
+    "id": "CO1.REQ.9000010",
+    "published": "2026-12-12",
+    "duration": [
+      1,
+      "year"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000011",
+    "published": "2026-12-13",
+    "duration": [
+      2,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000012",
+    "published": "2026-12-14",
+    "duration": [
+      10,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000013",
+    "published": "2026-12-15",
+    "duration": [
+      3,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000014",
+    "published": "2026-12-16",
+    "duration": [
+      45,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000015",
+    "published": "2026-12-10",
+    "duration": null
+  },
+  {
+    "id": "CO1.REQ.9000016",
+    "published": "2026-12-11",
+    "duration": [
+      1,
+      "year"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000017",
+    "published": "2026-12-12",
+    "duration": [
+      2,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000018",
+    "published": "2026-12-13",
+    "duration": [
+      10,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000019",
+    "published": "2026-12-14",
+    "duration": [
+      3,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000020",
+    "published": "2026-12-15",
+    "duration": [
+      45,
+      "day"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000021",
+    "published": "2026-12-16",
+    "duration": null
+  },
+  {
+    "id": "CO1.REQ.9000022",
+    "published": "2026-12-10",
+    "duration": [
+      1,
+      "year"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000023",
+    "published": "2026-12-11",
+    "duration": [
+      2,
+      "month"
+    ]
+  },
+  {
+    "id": "CO1.REQ.9000024",
+    "published": "2026-12-12",
+    "duration": [
+      10,
+      "day"
+    ]
+  }
+]

@@ -17,6 +17,8 @@ function openProcess(): OpenProcess {
     price: 45_000_000,
     deadline: "2026-12-22T14:00:00Z",
     url: null,
+    published: "2026-12-15",
+    duration: [3, "month"],
   };
 }
 
@@ -168,6 +170,12 @@ describe("the open processes file", () => {
     const plannedOnly = { ...entity, code: "planned-only" };
     const file = encodeOpenProcesses(null, [entity, plannedOnly], [{ ...rest, entityCode: entity.code }]);
     expect(file.entities.map(([code]) => code)).toEqual([entity.code]);
+  });
+  it("leaves the publication day and duration unknown when the load has not given them yet", () => {
+    const { entity, published, duration, ...rest } = openProcess();
+    expect([published, duration]).not.toEqual([null, null]);
+    const [decoded] = decodeOpenProcesses(encodeOpenProcesses(null, [entity], [{ ...rest, entityCode: entity.code }]));
+    expect([decoded.published, decoded.duration]).toEqual([null, null]);
   });
 });
 

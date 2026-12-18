@@ -72,6 +72,8 @@
   .res-foot .val small { margin-left: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--slate); }
   .res-foot .mod { font-size: 13px; color: var(--slate); }
   .res-foot .acts { margin-left: auto; display: flex; gap: 8px; }
+  .res h3 a { text-decoration: none; }
+  .res h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .res-foot .ref { font-size: 13px; color: var(--slate); overflow-wrap: anywhere; }
   .btn.sm { padding: 10px 16px; font-size: 13px; }
   .btn svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
