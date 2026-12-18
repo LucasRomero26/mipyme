@@ -10,8 +10,6 @@
     "output_directory": ".amplify"
   },
   "backend": {
-    // Named explicitly: without it, git deploys of this monorepo app look for migrations at the repository root.
-    "migrationsDir": "migrations",
     "auth": {
       "appName": "mipyme",
       "emailAndPassword": {
