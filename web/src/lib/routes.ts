@@ -20,3 +20,8 @@ export function processSlug(id: string): string {
 export function processPath(lang: Lang, id: string): string {
   return localePath(lang, `/proceso/${encodeURIComponent(processSlug(id))}`);
 }
+
+// A planned purchase lives in its sector's file, so its path names the sector it was found in.
+export function plannedPath(lang: Lang, sector: string, id: string): string {
+  return localePath(lang, `/compra/${sector}/${encodeURIComponent(processSlug(id))}`);
+}

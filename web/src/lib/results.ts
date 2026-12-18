@@ -2,7 +2,7 @@ import type { Competition } from "./entity-indicators-file";
 import type { OpenProcess } from "./open-processes-file";
 import type { PlannedPurchase } from "./planned-purchases-file";
 import { DEPARTMENTS } from "./departments";
-import { TIME_ZONE } from "./format";
+import { bogotaMonth } from "./format";
 import { normalize, searchWords } from "./text";
 
 export const AMOUNTS = { s: [0, 100e6], m: [100e6, 500e6], l: [500e6, Infinity] } as const;
@@ -100,11 +100,6 @@ export function matchResults<T extends ListedItem>(items: T[], query: Query, now
   const byValue = (a: T, b: T) => (b.price ?? -1) - (a.price ?? -1) || byDue(a, b);
   const byCompetition = (a: T, b: T) => singleBidderShare(b) - singleBidderShare(a) || byDue(a, b);
   return found.sort({ due: byDue, value: byValue, competition: byCompetition }[query.sort]);
-}
-
-// This month in Bogotá as YYYY-MM, the form planned purchases give their month in.
-function bogotaMonth(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit" }).format(now);
 }
 
 function inCategory(item: ListedItem, category: string): boolean {

@@ -12,7 +12,7 @@ import type { Category } from "@/lib/categories-file";
 import type { ListedItem, ListedPlannedPurchase, ListedProcess, Query, Tab } from "@/lib/results";
 import { townKey } from "@/lib/results-map";
 import { markOpenedFromResults } from "@/lib/last-search";
-import { processPath } from "@/lib/routes";
+import { plannedPath, processPath } from "@/lib/routes";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
 import { dueLabel, LEVEL_LABELS, METHOD_LABELS, opensLabel, placeOf, TAB_TEXT } from "./labels";
 
@@ -124,7 +124,14 @@ export function ResultList(props: Props) {
         return p.kind === "open" ? (
           <ProcessCard key={p.id} lang={lang} process={p} now={now} order={i % PAGE_SIZE} highlighted={highlighted} />
         ) : (
-          <PlannedCard key={p.id} lang={lang} purchase={p} order={i % PAGE_SIZE} highlighted={highlighted} />
+          <PlannedCard
+            key={p.id}
+            lang={lang}
+            purchase={p}
+            sector={query.category.slice(0, 2)}
+            order={i % PAGE_SIZE}
+            highlighted={highlighted}
+          />
         );
       })}
       {items.length > page.length && (
@@ -198,12 +205,21 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
   );
 }
 
-type PlannedCardProps = { lang: Lang; purchase: ListedPlannedPurchase; order: number; highlighted: boolean };
+type PlannedCardProps = {
+  lang: Lang;
+  purchase: ListedPlannedPurchase;
+  // The searched category's sector, whose file the purchase came from.
+  sector: string;
+  order: number;
+  highlighted: boolean;
+};
 
-function PlannedCard({ lang, purchase: p, order, highlighted }: PlannedCardProps) {
+function PlannedCard({ lang, purchase: p, sector, order, highlighted }: PlannedCardProps) {
   const t = translator(lang);
   const titleId = useId();
   const level = levelOf(p);
+  const detail = plannedPath(lang, sector, p.id);
+  const opened = () => markOpenedFromResults(detail);
 
   return (
     <article
@@ -220,7 +236,11 @@ function PlannedCard({ lang, purchase: p, order, highlighted }: PlannedCardProps
         {p.entity.national && <span className="pill nat">{t("national")}</span>}
         <span className={`pill lvl ${level}`}>{t(LEVEL_LABELS[level])}</span>
       </div>
-      <h3 id={titleId}>{p.name ?? t("noDescription")}</h3>
+      <h3 id={titleId}>
+        <Link href={detail} onClick={opened}>
+          {p.name ?? t("noDescription")}
+        </Link>
+      </h3>
       <p className="who">{[p.entity.name, placeOf(p)].filter(Boolean).join(" · ")}</p>
       <div className="res-foot">
         <span className="val num">
@@ -234,6 +254,11 @@ function PlannedCard({ lang, purchase: p, order, highlighted }: PlannedCardProps
           )}
         </span>
         <span className="mod">{t(METHOD_LABELS[p.method])}</span>
+        <span className="acts">
+          <Link className="btn sm light" href={detail} onClick={opened} aria-describedby={titleId}>
+            {t("detailSeeDetail")}
+          </Link>
+        </span>
       </div>
     </article>
   );

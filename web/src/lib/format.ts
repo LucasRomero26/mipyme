@@ -77,3 +77,8 @@ export function formatDay(day: string, lang: Lang): string {
 export function formatDecimal(value: number, lang: Lang): string {
   return new Intl.NumberFormat(intlLocale(lang), { maximumFractionDigits: 1 }).format(value);
 }
+
+// This month in Bogotá as YYYY-MM, the form planned purchases give their month in.
+export function bogotaMonth(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit" }).format(now);
+}

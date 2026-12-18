@@ -13,19 +13,23 @@ export type PriceFigures =
   | { status: "error" }
   | { status: "ready"; found: { price: ReferencePrice; family: boolean } | null };
 
+export type ValueLabel = "pbThis" | "pbThisPlanned";
+
 type Props = {
   lang: Lang;
   category: string;
   method: Method;
   // Null when the process publishes no base price.
   value: number | null;
+  // What the pin on the item's own value says: "This process" or "This purchase".
+  valueLabel: ValueLabel;
   figures: PriceFigures;
   onRetry: () => void;
 };
 
 const VERDICT_TEXT = { below: "verdictBelow", within: "verdictWithin", above: "verdictAbove" } as const;
 
-export function PriceCard({ lang, category, method, value, figures, onRetry }: Props) {
+export function PriceCard({ lang, category, method, value, valueLabel, figures, onRetry }: Props) {
   const t = translator(lang);
   const cop = (v: number) => formatCop(v, lang);
   const found = figures.status === "ready" ? figures.found : null;
@@ -56,7 +60,7 @@ export function PriceCard({ lang, category, method, value, figures, onRetry }: P
         </>
       )}
       {figures.status === "ready" && !found && <p className="note">{t("priceNone")}</p>}
-      {found && <Band lang={lang} price={found.price} value={value} />}
+      {found && <Band lang={lang} price={found.price} value={value} valueLabel={valueLabel} />}
       {found && (
         <>
           <p className="note">
@@ -78,7 +82,9 @@ export function PriceCard({ lang, category, method, value, figures, onRetry }: P
   );
 }
 
-function Band({ lang, price, value }: { lang: Lang; price: ReferencePrice; value: number | null }) {
+type BandProps = { lang: Lang; price: ReferencePrice; value: number | null; valueLabel: ValueLabel };
+
+function Band({ lang, price, value, valueLabel }: BandProps) {
   const t = translator(lang);
   const cop = (v: number) => formatCop(v, lang);
   const pinned = value ?? price.median;
@@ -88,7 +94,7 @@ function Band({ lang, price, value }: { lang: Lang; price: ReferencePrice; value
       low={lo}
       high={hi}
       at={at}
-      typicalLabel={t(value === null ? "pbTypical" : "pbThis")}
+      typicalLabel={t(value === null ? "pbTypical" : valueLabel)}
       typical={cop(pinned)}
       lowLabel={t("pbLow")}
       rangeLabel={t("rangeLabel")}
