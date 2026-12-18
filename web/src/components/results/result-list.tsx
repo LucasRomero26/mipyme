@@ -7,6 +7,8 @@ import { cssVars } from "@/lib/css-vars";
 import { formatCop, formatInt, formatTime } from "@/lib/format";
 import { daysLeft } from "@/lib/freshness";
 import type { Method, OpenProcess } from "@/lib/open-processes-file";
+import { categoryName } from "@/lib/categories";
+import type { Category } from "@/lib/categories-file";
 import type { Query } from "@/lib/results";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
 
@@ -28,9 +30,13 @@ type Props = {
   now: Date;
   onSearchCountry: () => void;
   onClearFilters: () => void;
+  categoryLabel: string;
+  suggestions: Category[];
+  onPickCategory: (category: Category) => void;
 };
 
-export function ResultList({ lang, query, items, now, onSearchCountry, onClearFilters }: Props) {
+export function ResultList(props: Props) {
+  const { lang, query, items, now, onSearchCountry, onClearFilters, categoryLabel, suggestions, onPickCategory } = props;
   const t = translator(lang);
   const [shown, setShown] = useState(PAGE_SIZE);
   const list = useRef<HTMLDivElement>(null);
@@ -45,11 +51,15 @@ export function ResultList({ lang, query, items, now, onSearchCountry, onClearFi
 
   if (!items.length) {
     const region = query.region || t("wholeCountry");
-    const text = query.q
-      ? t("emptyWords", { q: query.q, r: region })
-      : query.region || query.amount
-        ? t("emptyFilters", { r: region })
-        : t("emptyNone");
+    const text = suggestions.length
+      ? t("emptyPick", { q: query.q })
+      : query.q
+        ? t("emptyWords", { q: query.q, r: region })
+        : categoryLabel
+          ? t("emptyCategory", { c: categoryLabel, r: region })
+          : query.region || query.amount
+            ? t("emptyFilters", { r: region })
+            : t("emptyNone");
     return (
       <div className="state">
         <div className="mark">
@@ -57,6 +67,15 @@ export function ResultList({ lang, query, items, now, onSearchCountry, onClearFi
         </div>
         <h2>{t("emptyTitle")}</h2>
         <p>{text}</p>
+        {suggestions.length > 0 && (
+          <div className="row">
+            {suggestions.map((category) => (
+              <button key={category.code} className="btn light" type="button" onClick={() => onPickCategory(category)}>
+                {categoryName(category, lang)}
+              </button>
+            ))}
+          </div>
+        )}
         {(query.region || query.amount) && (
           <div className="row">
             {query.region && (

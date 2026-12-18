@@ -6,6 +6,7 @@ import type { Lang } from "@/i18n/lang";
 import { DEPARTMENTS } from "@/lib/departments";
 import { useMotionAllowed } from "@/lib/motion";
 import { localePath } from "@/lib/routes";
+import { CategoryField } from "../search/category-field";
 
 export function Finder({ lang }: { lang: Lang }) {
   const t = translator(lang);
@@ -59,7 +60,14 @@ export function Finder({ lang }: { lang: Lang }) {
             <form className="search" action={localePath(lang, "/buscar")} method="get" role="search">
               <div className="field">
                 <label htmlFor="finder-q">{t("fieldWhat")}</label>
-                <input ref={input} id="finder-q" name="q" placeholder={t("fieldWhatPh")} autoComplete="off" />
+                <CategoryField
+                  lang={lang}
+                  id="finder-q"
+                  inputRef={input}
+                  placeholder={t("fieldWhatPh")}
+                  defaultText=""
+                  defaultCategory=""
+                />
               </div>
               <div className="field">
                 <label htmlFor="finder-r">{t("fieldWhere")}</label>

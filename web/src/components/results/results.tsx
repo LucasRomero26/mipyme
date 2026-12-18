@@ -7,13 +7,18 @@ import type { Lang } from "@/i18n/lang";
 import { DEPARTMENTS } from "@/lib/departments";
 import { formatCop, formatDayMonth, formatInt, formatTime } from "@/lib/format";
 import { dayRelation, isStale } from "@/lib/freshness";
+import { suggestCategories } from "@/lib/categories";
+import type { Category } from "@/lib/categories-file";
 import { type Amount, AMOUNTS, DEFAULT_QUERY, matchProcesses, parseQuery, type Query, queryToSearch, type Sort } from "@/lib/results";
 import { useNow } from "@/lib/use-now";
 import { SearchIcon, WarnIcon } from "../icons";
+import { CategoryField } from "../search/category-field";
+import { categoryLabel, useCategories } from "../search/use-categories";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
 import { useOpenProcesses } from "./use-open-processes";
 
 const AMOUNT_OPTIONS: Amount[] = ["", "s", "m", "l"];
+const EMPTY_STATE_SUGGESTIONS = 3;
 const SORT_LABELS: Record<Sort, MessageKey> = { due: "sortDue", value: "sortValue" };
 
 export function ResultsFromUrl({ lang }: { lang: Lang }) {
@@ -32,6 +37,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const nowMs = now?.getTime();
   const [editing, setEditing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const current = query ?? DEFAULT_QUERY;
 
   const processes = data.status === "ready" ? data.processes : null;
@@ -40,6 +46,24 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     [processes, query, nowMs],
   );
   const busy = query === null || data.status === "loading" || !now;
+
+  // The catalogue names the chosen category and, when the typed words match no process name in any region or amount
+  // (English words, say), offers categories instead.
+  const wordsFoundNothing = useMemo(
+    () =>
+      found?.length === 0 &&
+      current.q !== "" &&
+      !!processes &&
+      nowMs !== undefined &&
+      matchProcesses(processes, { ...current, region: "", amount: "" }, new Date(nowMs)).length === 0,
+    [found, current, processes, nowMs],
+  );
+  const { categories, index } = useCategories(current.category !== "" || wordsFoundNothing);
+  const chosenLabel = current.category ? categoryLabel(current.category, categories, lang) : "";
+  const suggestions = useMemo(
+    () => (wordsFoundNothing && index ? suggestCategories(index, current.q, EMPTY_STATE_SUGGESTIONS) : []),
+    [wordsFoundNothing, index, current.q],
+  );
 
   useEffect(() => {
     if (editing) input.current?.focus();
@@ -50,12 +74,21 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     window.history[mode === "push" ? "pushState" : "replaceState"](null, "", `${pathname}${queryToSearch(next)}`);
   };
 
+  const search = (form: HTMLFormElement, category?: Category) => {
+    const fields = new URLSearchParams();
+    for (const [name, value] of new FormData(form)) fields.set(name, String(value));
+    const chosen = category ? { q: "", category: category.code } : {};
+    navigate({ ...parseQuery(fields), ...chosen, sort: current.sort }, "push");
+    setEditing(false);
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const fields = new URLSearchParams();
-    for (const [name, value] of new FormData(event.currentTarget)) fields.set(name, String(value));
-    navigate({ ...parseQuery(fields), sort: current.sort }, "push");
-    setEditing(false);
+    search(event.currentTarget);
+  };
+
+  const pickCategory = (category: Category) => {
+    if (form.current) search(form.current, category);
   };
 
   const region = current.region || t("allCountry");
@@ -69,15 +102,23 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
           <button type="button" className="summary" aria-controls="search-form" aria-expanded={editing} onClick={() => setEditing(true)}>
             <SearchIcon />
             <span className="s-txt">
-              <b>{current.q || t("allSectors")}</b>
+              <b>{chosenLabel || current.q || t("allSectors")}</b>
               <small>{summaryDetail}</small>
             </span>
             <span className="s-edit">{t("editSearch")}</span>
           </button>
-          <form id="search-form" key={queryToSearch(current)} className="search" role="search" action={pathname} method="get" onSubmit={submit}>
+          <form ref={form} id="search-form" key={queryToSearch(current)} className="search" role="search" action={pathname} method="get" onSubmit={submit}>
             <div className="field">
               <label htmlFor="q">{t("fieldWhat")}</label>
-              <input ref={input} id="q" name="q" defaultValue={current.q} placeholder={t("fieldWhatPh")} autoComplete="off" />
+              <CategoryField
+                lang={lang}
+                id="q"
+                inputRef={input}
+                placeholder={t("fieldWhatPh")}
+                defaultText={current.q}
+                defaultCategory={current.category}
+                onPick={pickCategory}
+              />
             </div>
             <div className="field">
               <label htmlFor="r">{t("fieldWhere")}</label>
@@ -141,6 +182,9 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
               now={now}
               onSearchCountry={() => navigate({ ...current, region: "" }, "push")}
               onClearFilters={() => navigate({ ...current, amount: "" }, "push")}
+              categoryLabel={chosenLabel}
+              suggestions={suggestions}
+              onPickCategory={pickCategory}
             />
           ) : (
             <ResultsError lang={lang} onRetry={data.retry} />

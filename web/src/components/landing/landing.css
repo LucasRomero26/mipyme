@@ -12,8 +12,8 @@
   .trust .check-icon svg { width: 11px; height: 11px; }
 
   .finder { padding: 8px 0 80px; scroll-margin-top: 88px; }
-  .finder-card { position: relative; overflow: hidden; isolation: isolate; background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(28px, 4.5vw, 56px); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
-  .finder-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(40% 70% at 100% 0%, rgba(201,130,4,.45), transparent 70%), radial-gradient(35% 60% at 0% 100%, rgba(46,116,174,.35), transparent 70%); }
+  .finder-card { position: relative; isolation: isolate; background: var(--ink); color: #fff; border-radius: 32px; padding: clamp(28px, 4.5vw, 56px); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .finder-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(40% 70% at 100% 0%, rgba(201,130,4,.45), transparent 70%), radial-gradient(35% 60% at 0% 100%, rgba(46,116,174,.35), transparent 70%); }
   .finder h2 { font-size: clamp(26px, 3.2vw, 40px); font-weight: 600; }
   .search { background: var(--white); color: var(--ink); border-radius: 999px; box-shadow: 0 24px 48px -16px rgba(0,0,0,.55); padding: 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) auto; gap: 4px; align-items: center; }
   .field { display: flex; flex-direction: column; padding: 10px 22px; border-radius: 999px; min-width: 0; }

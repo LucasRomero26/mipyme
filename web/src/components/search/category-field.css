@@ -1,0 +1,39 @@
+.combo { position: relative; }
+.combo-list {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 14px);
+  left: -18px;
+  width: max(100% + 36px, min(420px, 88vw));
+  max-height: min(55vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 48px -18px rgba(23, 33, 43, .35);
+}
+.combo-list[hidden] { display: none; }
+.combo-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.combo-list li small { flex: none; font-size: 12px; font-weight: 600; color: var(--slate); }
+.combo-list li:hover { background: var(--paper); }
+.combo-list li[aria-selected="true"] { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+@media (max-width: 640px) {
+  .combo-list { left: -12px; width: calc(100% + 24px); }
+}
+@media (forced-colors: active) {
+  .combo-list li[aria-selected="true"] { outline: 2px solid Highlight; }
+}

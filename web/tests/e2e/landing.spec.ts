@@ -53,6 +53,8 @@ test.describe("landing", () => {
   test("the finder searches what the business sells and where", async ({ page }) => {
     await page.goto("/");
     await page.getByLabel("¿Qué vendes?").fill("aseo");
+    // Typing opens category suggestions over the fields below; Escape leaves the typed words.
+    await page.getByLabel("¿Qué vendes?").press("Escape");
     await page.getByLabel("¿Dónde?").selectOption("Valle del Cauca");
     await page.getByRole("button", { name: "Buscar", exact: true }).click();
     await expect(page).toHaveURL(/\/buscar\?q=aseo&r=Valle\+del\+Cauca$/);

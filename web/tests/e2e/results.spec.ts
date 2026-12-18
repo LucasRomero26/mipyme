@@ -19,6 +19,8 @@ test("the landing finder opens the matching open processes, national agencies in
   await page.clock.setFixedTime(NOON_18_DEC);
   await page.goto("/");
   await page.getByLabel("¿Qué vendes?").fill("aseo");
+  // Typing opens category suggestions over the fields below; Escape leaves the typed words.
+  await page.getByLabel("¿Qué vendes?").press("Escape");
   await page.getByLabel("¿Dónde?").selectOption("Valle del Cauca");
   await page.getByRole("search").getByRole("button", { name: "Buscar" }).click();
 
