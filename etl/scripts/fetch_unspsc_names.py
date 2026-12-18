@@ -1,6 +1,6 @@
-"""Regenerates src/mipyme_etl/data/unspsc_es.csv: Spanish names of UNSPSC segments, families and classes.
+"""Regenerates src/mipyme_etl/data/unspsc_es.csv: Spanish names of UNSPSC sectors, families and classes.
 
-SECOP II carries codes without names, so the names come from SECOP I, whose processes name the segment, family and
+SECOP II carries codes without names, so the names come from SECOP I, whose processes name the sector, family and
 class of each code. Grouping a whole SECOP I dataset times out, so it is grouped one upload year at a time (a few
 minutes in all). Run it by hand when new classes appear: uv run python scripts/fetch_unspsc_names.py
 """
@@ -22,6 +22,9 @@ LEVELS = {
 }
 
 
+PAGE = 50000
+
+
 def main() -> None:
     names: defaultdict[str, Counter[str]] = defaultdict(Counter)
     columns = ", ".join(f"{code}, {name}" for code, (name, _) in LEVELS.items())
@@ -32,8 +35,9 @@ def main() -> None:
                 select=f"{columns}, count(*) as n",
                 where=f"anno_cargue_secop = {year}",
                 group=columns,
-                limit="50000",
+                limit=str(PAGE),
             )
+            assert len(rows) < PAGE, f"{dataset} {year}: the groups fill a whole page, so names may be missing"
             print(dataset, year, len(rows), "groups", flush=True)
             for row in rows:
                 for code_column, (name_column, digits) in LEVELS.items():

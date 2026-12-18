@@ -1,0 +1,3058 @@
+code,name
+10,"Live plant and animal material, accessories and supplies"
+1010,Live animals
+101015,Livestock
+101016,Birds and fowl
+101017,Live fish
+101018,Shellfish and aquatic invertebrates
+101019,Insects
+101020,Wild animals
+1011,Domestic pet products
+101113,Domestic pet treatments and accessories and equipment
+1012,Animal feed
+101215,Livestock feed
+101216,Bird and fowl food
+101217,Fish food
+101218,Dog and cat food
+101219,Rodent food
+101220,Reptile food
+101221,Food for miscellaneous animals
+1013,Animal containers and habitats
+101315,Livestock shelters
+101316,Animal containers
+101317,Animal habitats
+1014,Saddlery and harness goods
+101415,Saddlery
+101416,Harness
+1015,"Seeds, bulbs, seedlings and cuttings"
+101515,Vegetable seeds and seedlings
+101516,Cereal seeds
+101517,Grass and forage seeds and seedlings
+101518,Spice crop seeds and seedlings
+101519,"Flower seeds, bulbs, seedlings and cuttings"
+101520,Tree and shrub seeds and cuttings
+101521,Non-feed residues
+101522,Fibrous crop seeds and seedlings
+1016,Floriculture and silviculture products
+101615,Trees and shrubs
+101616,Floral plants
+101618,Non-flowering plants
+101619,Dried floral products
+1017,Fertilizers and plant nutrients and herbicides
+101715,Organic fertilizers and plant nutrients
+101716,Chemical fertilizers and plant nutrients
+101717,Herbicides
+101718,Soil conditioners
+1019,Pest control products
+101915,Pesticides or pest repellents
+101917,Pest control devices
+1020,Live rose bushes
+102015,Live blue or lavender or purple rose bushes
+102016,Live chocolate or brown rose bushes
+102017,Live cream rose bushes
+102018,Live green or lime rose bushes
+102019,Live light pink rose bushes
+102020,Live multicolor pink rose bushes
+102021,Live orange rose bushes
+102022,Live peach rose bushes
+102023,Live pink rose bushes
+102024,Live red or burgundy rose bushes
+102025,Live sweetheart rose bushes
+102026,Live white rose bushes
+102027,Live yellow rose bushes
+102028,Live spray rose bushes
+1021,Live plants of high species or variety count flowers
+102115,Live anthuriums
+102116,Live allium
+102117,Live alstroemeria
+102118,Live amaranthus
+102120,Live anemone
+102126,Live calla
+102132,Live carnation (dianthus)
+102139,Live daisy
+102140,Live ginger
+102144,Live gypsophila
+102160,Live ornamental peppers
+102165,Live scabiosa
+102168,Live marsh rosemary
+102174,Live waxflower
+102178,Live geranium
+1022,Live plants of low species or variety count flowers
+102215,Live agapanthus
+102220,Live artichoke flower
+102229,Live calendula
+102238,Live chamomile
+102260,Live single species or varieties of flowers
+1023,Live chrysanthemums
+102315,Live pompon chrysanthemum
+102316,Live daisy pompon chrysanthemum
+102320,Live novelty chrysanthemum
+1025,Live orchids
+102520,Live phalaenopsis orchid
+1030,Fresh cut roses
+103015,Fresh cut blue or lavender or purple roses
+103016,Fresh cut chocolate or brown roses
+103017,Fresh cut cream roses
+103024,Fresh cut red or burgundy roses
+103026,Fresh cut white roses
+1031,Fresh cut bouquets of high species or variety count flowers
+103116,Fresh cut allium
+103126,Fresh cut calla
+1032,Fresh cut bouquets of low species or variety count flowers
+103238,Fresh cut chamomile
+103260,Fresh cut single species or varieties of flowers
+1034,Fresh cut floral bouquets
+103415,Fresh cut rose bouquets
+103416,Fresh cut carnation bouquets
+103421,Fresh cut tropical flower bouquets
+103422,Fresh cut mixed floral bouquets
+1036,Fresh cut orchids
+103620,Fresh cut phalaenopsis orchid
+1040,Dried cut roses
+1041,Dried cut bouquets of high species or variety count flowers
+1042,Dried cut bouquets of low species or variety count flowers
+104215,Dried cut agapanthus
+104260,Dried cut single species or varieties of flowers
+1050,Fresh cut greenery
+105015,Fresh cut aspidistras
+105020,Fresh cut leaves or foliage
+105021,Fresh cut grasses
+105022,Fresh cut huckleberry
+105025,Fresh cut myrtle
+105026,Fresh cut oak leaves
+105029,Fresh cut leaves of single species
+11,"Mineral, textile and inedible plant and animal materials"
+1110,"Minerals, ores and metals"
+111015,Minerals
+111016,Ores
+111017,Base metals
+111018,Precious metals
+111019,Intermediate processed and refined mineral products
+1111,Earth and stone
+111115,Soil and earth
+111116,Stone
+111117,Sand
+111118,Clays
+1112,Non-edible plant and forestry products
+111215,Sap
+111216,Wood
+111217,Forestry byproducts
+111218,Plant fibers
+111219,Perfume products
+111220,Engineered wood products
+1113,Non-edible animal products
+111315,"Leather, pelts or animal textile materials"
+111316,Other animal products
+1114,Scrap and waste materials
+111416,Non-metallic waste and scrap
+111417,Food and tobacco waste or scrap
+1115,"Fibers, threads and yarns"
+111515,Fibers
+111516,Threads
+111517,Yarns
+1116,Fabrics and leather materials
+111615,Silk fabrics
+111616,Wool fabrics
+111617,Cotton fabrics
+111618,Synthetic fabrics
+111620,Non-cotton plant fiber fabrics
+111621,Specialty fabrics or cloth
+111622,Nonwoven fabrics
+111623,Leathers
+111624,Batting
+1117,Alloys
+111715,Basic steels
+111716,Stainless steel alloys
+111717,High speed steels
+111718,Nickel based super alloys
+111720,Aluminum alloys
+111721,Cobalt based super alloys
+111722,Magnesium based alloys
+111723,Manganese based alloys
+1118,Metal oxides
+111815,Non-ferrous metal oxides
+1119,Metal waste and scrap
+111915,Metal solids
+111916,Scrap metal
+111917,Turnings
+111918,Metal byproducts
+12,Chemicals including biochemicals and gas materials
+1213,Explosive materials
+121315,Explosives
+121316,Pyrotechnics
+121317,Igniters
+121318,Propellants
+1214,Elements and gases
+121415,Earth metals
+121416,Rare earth metals
+121417,Transition metals
+121418,Alkali metals
+121419,Non-metals and pure and elemental gases
+121420,Noble gases
+121421,Natural and mixed gases
+121422,Isotopes
+1216,Additives
+121615,Indicators and reagents
+121616,Catalysts
+121617,Buffers
+121618,Colloids
+121619,Surfactants
+121620,Plasticizers
+121621,Flame retardants
+121622,Antioxidants
+121623,Curing agents
+121624,Polymer breakers
+121625,Emulsion breakers
+121626,Clay stabilizers
+121627,Fluid loss additives
+121628,Friction reducers
+121629,Paraffin and asphaltene control agents
+121630,Mud removal mixtures
+121631,Anti-sludging agents
+121632,Anti gas migration agents
+121633,Expansion agents
+121634,Extenders
+121635,Oil well sealants
+121636,Corrosion inhibitors
+121637,Gas hydrate regulators
+121638,Chemical cleaners
+121639,Scale regulators
+121640,Bactericides
+121641,In situ chemicals
+121642,Retarders
+121643,Iron control agents
+121644,Non-emulsifiers
+121645,Food and drug additives
+121646,"Paper, plastic and fabric modifiers"
+121647,Industrial antiseptics
+121648,Water reducing agents
+121649,Waterproofing agents
+121650,Anti-shrinkage agents
+121651,Enhanced oil recovery chemicals
+1217,Colorants
+121715,Dyes
+121716,Pigments
+121717,Color compounds and dispersions
+1218,Waxes and oils
+121815,Waxes
+121816,Oils
+1219,Solvents
+121915,Hydrocarbon solvents
+121916,Oxygenated solvents
+1235,Compounds and mixtures
+123520,Aromatic and aliphatic compounds
+123521,Organic derivatives and substituted compounds
+123522,Biochemicals
+123523,Inorganic compounds
+123524,Mixtures
+123525,Fixatives
+13,"Resin, rosin, rubber, foam, film and elastomeric materials"
+1310,Rubber and elastomers
+131015,Natural rubber
+131016,Processed and synthetic rubber
+131017,Elastomers
+131019,Thermoset plastics
+131020,Thermoplastic plastics
+1311,Resins and rosins and other resin derived materials
+131110,Resins
+131111,Rosins
+131112,Films
+131113,Foams
+14,Paper materials and products
+1410,Paper materials
+141015,Raw materials
+1411,Paper products
+141115,Printing and writing paper
+141116,Novelty paper
+141117,Personal paper products
+141118,Business use papers
+1412,Industrial use papers
+141215,Paperboard and packaging papers
+141216,Tissue papers
+141217,Laminated papers
+141218,Coated papers
+141219,Newsprint and offset papers
+141221,Uncoated base papers
+141222,Specialty industrial papers
+15,"Fuels, fuel additives, lubricants and anti-corrosive materials"
+1510,Fuels
+151015,Petroleum and distillates
+151016,Solid or gel fuels
+151017,Gas oils
+151018,Plant based liquid fuels or biofuels
+1511,Gaseous fuels and additives
+151115,Gaseous fuels
+151117,Fuel additives
+1512,"Lubricants, oils, greases and anti-corrosives"
+151215,Lubricant preparations
+151218,Anti corrosives
+151219,Greases
+1513,Fuel for nuclear reactors
+151315,Nuclear fuel
+151316,Fission fuel assemblies
+20,Mining and well drilling machinery and accessories
+2010,Mining and quarrying machinery and equipment
+201015,Cutting equipment
+201016,Screens and feeding equipment
+201017,"Crushers, breakers and grinders"
+201018,Mechanized ground support systems
+201020,Exploration and development systems
+201021,Rock drills
+201022,Explosive loading machinery
+201023,Underground mining service vehicles
+2011,Well drilling and operation equipment
+201115,Exploration and drilling equipment
+201116,Drilling and exploration machinery
+201117,Drilling and exploration accessories
+2012,Oil and gas drilling and exploration equipment
+201210,Acidizing equipment
+201211,Cementing equipment
+201212,Fracturing equipment
+201213,Sand control equipment
+201214,Completion tools and equipment
+201215,Conventional drilling tools
+201216,Drill bits
+201217,Fishing tools
+201218,Directional drilling equipment
+201219,Well measurement and logging equipment
+201220,Testing equipment and accessories
+201221,Drilling equipment
+201222,Well testing equipment
+201223,Slickline equipment
+201224,Production systems equipment
+201225,Coiled tubing equipment
+201226,Seismic equipment
+201228,Workover and drilling rigs and equipment
+201229,Surface data logging equipment
+201231,Casing exit tools
+201232,Downhole expandable equipment
+201233,Casing while drilling tools
+2013,Oil and gas drilling and operation materials
+201310,Drilling mud and materials
+201311,Well fracturing proppants
+201312,Completion fluids
+201313,Oil well cement
+2014,Oil and gas production and operation equipment
+201410,Wellhead equipment
+201411,Chemical injection systems
+201412,Desanding equipment
+201413,Downhole anchors and jet pumps
+201414,Downhole production accessories
+201415,Downhole pumps
+201416,Export pumps
+201417,Offshore production and storage platforms
+201418,Well production flow meters
+201419,Gas treatment equipment
+201422,Line heaters
+201424,Seabed equipment
+201425,Produced water treatment equipment
+201426,Production control system instrumentation
+201427,Pumping units
+201429,Storage tanks and vessels
+201430,Sucker rods
+21,"Farming, fishing, forestry and wildlife machinery and accessories"
+2110,"Agricultural, forestry and landscape machinery and equipment"
+211015,Agricultural machinery for soil preparation
+211016,Agricultural machinery for sowing and planting
+211017,Agricultural machinery for harvesting
+211018,Agricultural dispensers or sprayers
+211019,Poultry and livestock equipment
+211020,"Agricultural machinery for cleaning, sorting or grading"
+211021,Agricultural processing machinery and equipment
+211022,Forestry machinery and equipment
+211023,Greenhouse equipment
+211024,Insect equipment
+2111,Fishing and aquaculture equipment
+211115,Commercial fishing equipment
+211116,Aquaculture equipment
+22,Building and construction machinery and accessories
+2210,Heavy construction machinery and equipment
+221015,Land clearing machinery
+221016,Paving equipment
+221017,Heavy equipment components
+221018,Lifting cranes
+221019,Building construction machinery and accessories
+221020,Building demolition machinery and equipment
+23,Industrial manufacturing and processing machinery and accessories
+2310,Raw materials processing machinery
+231015,"Machinery for working wood, stone, ceramic and the like"
+2311,Petroleum processing machinery
+231115,Petroleum distillation and processing machinery and equipment
+231116,Hydrotreating machinery
+2312,Textile and fabric machinery and accessories
+231215,Textile processing machinery and accessories
+231216,"Textile working machinery, equipment and accessories"
+2313,Lapidary machinery and equipment
+231315,"Grinding, sanding and polishing equipment and supplies"
+231316,Faceting equipment and accessories
+231317,Cabbing equipment
+2314,Leatherworking repairing machinery and accessories
+231416,Leather preparing machinery and accessories
+231417,Leather working and repairing machinery and accessories
+2315,"Industrial process machinery, equipment and supplies"
+231515,"Rubber and plastic processing machinery, equipment and supplies"
+231516,"Cement, ceramics and glass industry machinery, equipment and supplies"
+231517,"Optical industry machinery, equipment and supplies"
+231518,"Pharmaceutical industry machinery, equipment and supplies"
+231519,"Paper making and processing machinery, equipment and supplies"
+231520,Web handling and control machinery and equipment and supplies
+231521,Separation machinery and equipment
+231522,Manufacturing tables and racks
+231529,Packaging machinery
+231530,"Guiding, positioning and holding devices and systems"
+231531,Industrial machinery components and accessories
+231532,Robotics
+231534,Assembly machines
+231535,Painting systems
+231536,Part marking machines
+231537,Precision fastening or torque equipment
+231538,Coating systems
+2316,"Foundry machines, equipment and supplies"
+231615,Foundry machines and equipment
+231616,Foundry supplies
+231617,Foundry dies and tooling
+2318,Industrial food and beverage equipment
+231815,Food preparation machinery
+231816,Food cutting machinery
+231817,Food cooking or smoking machinery
+231818,Industrial beverage processing machinery
+2319,Mixers and their parts and accessories
+231910,Batch mixers
+231911,Continuous mixers
+231912,Mixer parts and accessories
+2320,Mass transfer equipment
+232010,Gas liquid contact systems
+232011,Absorption and ion exchange
+232012,Industrial drying equipment
+2321,"Electronic manufacturing machinery, equipment and accessories"
+232110,Electronic assembly machinery and support equipment
+232111,Electronic manufacturing and processing machinery
+2322,Chicken processing machinery and equipment
+232210,Receiving department equipment and machinery
+232211,Slaughter and plucking department equipment and machinery
+2323,Sawmilling and lumber processing machinery and equipment
+232310,Debarkers and accessories
+232311,Band saws and accessories
+232312,Circular saws and accessories
+232313,Edgers
+232314,Trimmer saws and accessories
+232316,Lumber stackers and accessories
+232317,Lumber kilns and equipment and accessories
+232318,Wood chippers and accessories
+232319,Planers and accessories
+232320,Wood finishing machines and accessories
+232321,Cut off saws and accessories
+2324,Metal cutting machinery and accessories
+232414,Metal grinding machines
+232415,Metal cutting machines
+232416,Metal cutting tools
+232417,Metal deburring machines
+232418,Metal drilling machines
+232419,Metal boring machines
+232421,Metal cutting machine attachments
+232422,Gear making machines
+232423,Lathes and turning centers
+232424,Machining centers
+232425,Metal milling machines
+232426,Specialized or miscellaneous metal cutting machines
+2325,Metal forming machinery and accessories
+232515,Tube bending machinery
+232516,Metal rolling machines
+232517,Forging machines
+232518,Metal forming dies and tooling
+232519,Metal container manufacturing machinery and equipment
+2326,Rapid prototyping machinery and accessories
+232615,Rapid prototyping machines
+2327,Welding and soldering and brazing machinery and accessories and supplies
+232714,Welding machines
+232715,Brazing machinery
+232716,Soldering machinery
+232717,"Welding, brazing and soldering accessories"
+232718,"Welding, brazing and soldering supplies"
+2328,Metal treatment machinery
+232815,Coating or plating machines
+232816,Heat treatment machines
+232817,Mechanical surface treatment machines
+232818,Metal treatment accessories and tools
+232819,Metal cleaning machinery and supplies
+2329,Industrial machine tools
+232915,Industrial drilling tools
+232916,Industrial milling tools
+232917,Industrial reaming tools
+232918,Industrial threading tools
+232919,Industrial boring tools
+2330,Wire machinery and equipment
+233015,"Wire working machinery, equipment and accessories"
+24,"Material handling, conditioning and storage machinery, accessories and supplies"
+2410,Material handling machinery and equipment
+241015,Industrial trucks
+241016,Lifting equipment and accessories
+241017,Conveyors and accessories
+241018,Dock equipment
+241019,Drum handling equipment
+241020,Shelving and storage
+241021,Warehousing equipment and supplies
+241022,Packaging tools
+2411,Containers and storage
+241115,Bags
+241118,Tanks and cylinders and their accessories
+241120,Bins and baskets
+241121,"Casks, barrels and drums"
+241122,Cans and pails
+241124,"Storage chests, cabinets and trunks"
+241125,Corrugated and other distribution materials
+241126,Liquid containers
+241127,Pallets
+241128,Cargo containers
+241129,Packing materials
+241130,Shrink wrap
+2412,Packaging materials
+241215,"Packaging boxes, bags and sacks"
+241218,Packaging cans
+241220,Bottles
+2413,Industrial refrigeration
+241315,Industrial refrigerators
+241316,Industrial freezers
+241319,Ice makers
+2414,Packing supplies
+241415,Safety and protection supplies
+241416,Cushioning supplies
+241417,Packaging tubes and cores and labels and accessories
+25,"Commercial, military and private vehicles and their accessories and components"
+2510,Motor vehicles
+251015,Passenger motor vehicles
+251016,Product and material transport vehicles
+251017,Safety and rescue vehicles
+251018,Motorized cycles
+251019,Specialized or recreational vehicles
+251020,Military vehicles
+251021,Truck tractors
+2511,Marine transport
+251115,Commercial marine craft
+251116,Safety and rescue vessels
+251117,Military watercraft
+251118,Recreational watercraft
+251119,Marine craft systems and subassemblies
+2512,Railway and tramway machinery and equipment
+251215,Locomotives and electric trolleys
+251216,Railway and tramway cars
+251217,Railway support equipment and systems
+2513,Aircraft
+251315,Powered fixed wing aircraft
+251316,Civil and commercial rotary wing aircraft
+251317,Military fixed wing aircraft
+251318,Special aircraft
+251319,Military rotary wing aircraft
+251320,Recreational aircraft
+2515,Spacecraft
+251515,Spacecraft
+251517,Satellites
+2516,Non-motorized cycles
+251615,Pedal powered vehicles
+2517,Transportation components and systems
+251715,Windshield wipers
+251716,Defrosting and defogging systems
+251717,Braking systems and components
+251719,Wheels and trims
+251720,Suspension system components
+251721,Vehicle safety and security systems and components
+251722,Vehicle doors
+251723,Vehicle windows and windshields
+251724,Fuel tanks and systems
+251725,Tires and tire tubes
+251726,Vehicle exterior trims and coverings
+251727,Environmental control systems
+251728,Hydraulic systems and components
+251729,Vehicle exterior lighting
+251730,Vehicle interior lighting
+251731,Location and navigation systems and components
+251733,Master control systems
+251737,Emission and exhaust controls
+251738,Drivetrain systems
+251739,Electrical components
+251740,Engine cooling system
+251741,Roof systems
+251742,Steering system
+251744,Vehicle interior systems
+251746,Vehicle seating systems
+251747,Non-motorized cycle components or accessories
+251748,Specialized vehicle systems and components
+251749,Vehicle vibration isolators and dampers
+251750,Electric vehicle charging systems
+2518,Vehicle bodies and trailers
+251816,Automotive chassis
+251817,Product and material trailers
+2519,Transportation services equipment
+251915,Air transportation support systems and equipment
+251916,Space transportation support systems and equipment
+251917,Vehicle maintenance equipment
+251918,Vehicle testing and measuring equipment
+2520,Aerospace systems and components and equipment
+252015,Aircraft fuselage and components
+252016,Aerospace location and navigation systems and components
+252017,Flight communications related systems
+252018,Aircraft master control systems
+252019,Aircraft emergency systems
+252020,Aircraft power systems
+252022,Aircraft landing and braking systems
+252024,Aircraft fuel tanks and systems
+252025,Aircraft equipment
+252026,Aircraft environmental control systems and components
+26,Power generation and distribution machinery and accessories
+2610,Power sources
+261011,AC electric motors
+261012,DC electric motors
+261013,Non-electric motors
+261014,Motor or generator components
+261015,Engines
+261017,Engine components and accessories
+261019,Internal combustion engine components
+2611,Batteries and generators and kinetic power transmission
+261115,Kinetic power transmission
+261116,Power generators
+261117,"Batteries, cells and accessories"
+261118,Drive components
+261119,Clutches
+261120,Clutch parts and accessories
+261121,Industrial braking systems
+2612,"Electrical wire, cable and harness"
+261215,Electrical wire
+261216,Electrical cables and accessories
+261217,Wiring harnesses
+261218,Automotive cable
+2613,Power generation
+261315,Power plants
+261316,Exhaust structures or screening equipment
+261317,Power generation monitoring or detection equipment
+261318,Power generation control equipment
+2614,Atomic and nuclear energy machinery and equipment
+261417,Dosimetry equipment
+261418,Hot cell devices
+261419,Industrial nucleonic instruments
+261420,Irradiation equipment
+261421,Nuclear reactor equipment
+261423,Radiation shielding equipment
+261424,Radioactive waste equipment
+27,Tools and general machinery
+2711,Hand tools
+271115,Cutting and crimping and punching tools
+271116,Forming tools
+271117,Wrenches and drivers
+271118,Measuring and layout tools
+271119,Roughing and finishing tools
+271120,"Hand tools for gardening, agriculture and forestry"
+271121,Holding and fastening tools
+271122,Masonry and concrete tools
+271123,Marking tools
+271124,Insertion and fitting tools
+271125,Prying and bending tools
+271126,Sealing tools
+271127,Power tools
+271128,Tool attachments and accessories
+271129,Dispensing tools
+271130,Brushes
+271131,Pulling tools
+271132,Tool kits
+271133,Precision hand tools
+2712,Hydraulic machinery and equipment
+271215,Hydraulic presses
+271216,Hydraulic pistons and cylinders
+271217,Hydraulic hose and tube fittings
+271218,Hydraulic tools
+2713,Pneumatic machinery and equipment
+271315,Pneumatic tools
+271316,Air fittings and connectors
+271317,Pneumatic cylinders and components
+2714,Automotive specialty tools
+271410,Body tools
+271411,Suspension tools
+30,"Structures, building, construction and civil works components and supplies"
+3010,Structural components and basic shapes
+301015,Angles
+301017,Beams
+301018,Channels
+301020,Sheet
+301022,Plate
+301023,Profiles
+301024,Rods
+301028,Piling
+301029,Pillars
+301031,Rails
+301032,Grating
+301035,Honeycomb core
+301036,Structural products
+301037,Braid
+301038,Mechanical fibers and filaments
+301039,Shafts
+3011,"Concrete, cement and plaster"
+301115,Concrete and mortars
+301116,Cement and lime
+301117,Plasters
+301118,Aggregates
+301119,Concrete reinforcement
+3012,Roads and landscape
+301215,Bituminous derivatives
+301216,Asphalts
+301217,Road and railroad construction materials
+301218,Landscape architecture materials
+301219,Soil stabilization and reinforcement materials
+3013,Structural building products
+301315,Blocks
+301316,Bricks
+301317,Tiles and flagstones
+3014,Insulation
+301415,Thermal insulation
+301416,Specialty insulation
+301417,Insulation sealing layers
+3015,Exterior finishing materials
+301515,Roofing materials
+301516,Roofing accessories
+301517,Roof gutters and accessories
+301518,Siding and exterior wall materials
+301519,Finishing materials and products
+301520,Fencing
+301521,Surfacing
+3016,Interior finishing materials
+301615,Wall finishing materials
+301616,Ceiling materials
+301617,Flooring
+301618,Cabinetry
+301619,Molding and millwork
+301620,Trim and carpentry
+301621,Interior laminates
+301622,Countertops
+301623,Cabinet accessories
+301624,Partition walls
+3017,Doors and windows and glass
+301715,Doors
+301716,Windows
+301717,Glass products
+301718,Skylights
+301719,Window frames
+301720,Gates
+301721,Garage doors and operators
+3018,Plumbing fixtures
+301815,Sanitary ware
+301816,Residential non-sanitary fixtures
+301817,Faucets
+301818,"Faucet and shower heads, jets and parts and accessories"
+3019,Construction and maintenance support equipment
+301915,Ladders and scaffolding
+301916,Ladder and scaffolding accessories
+301917,Construction sheds and trailers
+301918,Temporary construction and maintenance support equipment and materials
+3024,Portable structure building components
+302415,Portable structure consolidation components
+302416,"Grandstand, bleacher and stair structural components"
+302417,Tent and membrane structure support and covering components
+3025,Underground mining structures and materials
+302515,Underground mining roof support structures
+3026,Structural materials
+302615,Brass bars
+302616,Brass sheets
+302617,"Brass ingots, strips, billets and wire"
+302618,Magnesium bars and sheets
+302619,"Magnesium ingots, strips, billets and wire"
+302620,Titanium bars and sheets
+302621,"Titanium ingots, strips, billets and wire"
+302622,Copper bars
+302623,Copper sheets
+302624,"Copper ingots, strips, billets and wire"
+302625,Bronze bars
+302626,Bronze sheets
+302627,"Bronze ingots, strips, billets and wire"
+302628,Zinc bars and sheets
+302629,"Zinc ingots, strips, billets and wire"
+302630,Tin bars
+302631,Tin sheets
+302632,"Tin ingots, strips, billets and wire"
+302633,Lead bars
+302634,Lead sheets
+302635,"Lead ingots, strips, billets and wire"
+302636,Carbon steel bars
+302637,Alloy steel bars
+302638,Tool steel bars
+302639,Specialty steel bars
+302640,Carbon steel sheets
+302641,Alloy steel sheets
+302642,Tool steel sheets
+302643,Specialty steel sheets
+302645,Stainless steel bars
+302646,Stainless steel sheets
+302647,Stainless steel wire
+302648,Stainless steel strips
+302649,Aluminum bars
+302650,Aluminum sheets
+302651,Aluminum wire
+302652,Aluminum strips and ingots
+302653,Iron bars
+302654,Iron sheets
+302655,"Iron ingots, strips, billets and wire"
+302656,Ferrous alloy bars and sheets
+302657,"Ferrous alloy ingots, strips, billets and wire"
+302658,Plastic bars and sheets
+302659,Plastic wire and strips
+302660,Precious and specialty metal bars
+302661,Precious and specialty metal sheets
+302662,"Precious and specialty metal ingots, strips, billets and wire"
+302663,Wood structural materials
+302664,Specialty material bars and sheets
+302665,"Specialty material ingots, strips, billets and wire"
+302666,Nickel sheets and ingots
+302667,Drive shafts
+31,Manufacturing components and supplies
+3110,Castings and casting assemblies
+311017,Permanent mold castings
+311018,Shell mold castings
+311020,Centrifugal castings
+311023,Plaster mold castings
+311025,Low pressure permanent die castings and casting assemblies
+311027,Squeeze castings and casting assemblies
+3111,Extrusions
+311115,Profile extrusions
+311116,Impact extrusions
+311117,Cold extrusions
+3112,Machined castings
+311210,Machined V-process castings
+311213,Machined permanent mold castings
+311215,Machined shell mold castings
+311216,Machined investment castings
+311217,Machined centrifugal castings
+311218,Machined ceramic mold castings
+311219,Machined graphite mold castings
+3113,Forgings
+311321,Steel forgings
+311322,Brass forgings
+311323,Aluminum forgings
+311325,Ferrous alloy forgings
+311326,Stainless steel forgings
+311327,Iron forgings
+311336,Precious metal forgings
+311337,Metal powders and metal alloys
+3114,Moldings
+311415,Injection moldings
+311416,Vacuum moldings
+311417,Air injection moldings
+311419,Insert injection moldings
+311429,In-mold decorated injection moldings
+311431,Finished thermoplastic molding assemblies
+311432,Post-mold decorated injection moldings
+3115,"Rope, chain, cable, wire and strap"
+311515,Rope
+311516,Chains
+311517,Mechanical cable
+311518,Mechanical wire
+311519,Straps
+311520,Safety cable
+311521,Cords
+311522,Non-electrical iron and steel wire
+311523,Non-electrical non-ferrous metal wire
+3116,Hardware
+311615,Screws
+311616,Bolts
+311617,Nuts
+311618,Washers
+311619,Springs
+311620,Nails
+311621,Anchors
+311622,Rivets
+311623,Mounting hardware
+311624,Miscellaneous fasteners
+311625,Brackets and braces
+311626,Hooks
+311627,Casters and wheels
+311628,General hardware
+311629,Clamps
+311630,Couplings
+311631,Connectors
+311632,Retaining hardware
+311633,Spacers
+311634,Metal mesh and screening structures
+3117,"Bearings, bushings, wheels and gears"
+311715,Bearings
+311716,Bushings
+311717,Gears
+311718,Industrial wheels
+311719,Sprockets
+3118,"Gaskets, glands, boots and covers"
+311817,Packings and gaskets
+311818,Automotive covers
+3119,Grinding and polishing and smoothing materials
+311915,Abrasives and abrasive media
+311916,Abrasive wheels
+3120,Adhesives and sealants
+312015,Adhesive tape
+312016,Other adhesives and sealants
+3121,Paints and primers and finishes
+312115,Paints and primers
+312116,Paint additives
+312117,General finishes
+312118,Paint solvents and thinners
+312119,Paint applicators and painting accessories
+3122,Dyeing and tanning extracts
+312216,Tanning products
+3123,Machined raw stock
+312311,Machined bar stock
+312312,Machined plate stock
+312314,Shims
+3124,Industrial optics
+312415,Lenses and prisms
+312416,Optical glass
+312417,Mirrors
+312418,Optical filters
+312419,Optical domes
+312420,Laser windows and lenses
+312421,Optical device accessories
+312422,Miscellaneous optical components
+3125,"Pneumatic, hydraulic or electric control systems"
+312515,Actuators
+312516,Robot components
+3126,"Covers, boxes and casings"
+312615,Covers and boxes
+312616,Shells and casings
+312617,Soundproof enclosures or housings
+3127,Machine made parts
+312716,Screw machine parts
+3128,Plate and stamped components
+312815,Stamped components
+312817,Welded components
+312818,Punched components
+312822,Roll formed components
+3129,Machined extrusions
+312912,Machined impact draws
+312913,Machined cold draws
+312914,Machined hot draws
+3130,Machined forgings
+313011,Machined open die forgings
+313013,Machined impression die forgings
+3131,Fabricated pipe assemblies
+313111,Solvent welded pipe assemblies
+313112,Riveted pipe assemblies
+313113,Bolted pipe assemblies
+313114,UV welded pipe assemblies
+313115,Welded or brazed pipe assemblies
+313117,Glued pipe assemblies
+3132,Fabricated bar stock assemblies
+313213,Riveted bar stock assemblies
+313214,Welded or brazed bar stock assemblies
+313217,Bolted bar stock assemblies
+3133,Fabricated structural assemblies
+313311,Bonded structural assemblies
+313312,Bolted structural assemblies
+313313,Sonic welded structural assemblies
+313314,UV welded structural assemblies
+313315,Solvent welded structural assemblies
+313316,Welded or brazed structural assemblies
+313317,Riveted structural assemblies
+3134,Fabricated sheet assemblies
+313411,Welded or brazed plate assemblies
+313412,Riveted plate assemblies
+313416,Bonded sheet assemblies
+313417,Bolted sheet assemblies
+3135,Fabricated tube assemblies
+313511,UV welded tube assemblies
+313512,Welded or brazed tube assemblies
+313514,Bonded tube assemblies
+313516,Solvent welded tube assemblies
+3137,Refractories
+313710,Ceramic fiber products
+313711,Refractory bricks
+313712,Molding compounds
+313713,Formed refractories
+313714,Refractory tiles
+3138,Magnets and magnetic materials
+313811,Cast magnets and magnetic assemblies
+313812,Sintered magnets and magnetic assemblies
+3139,Machinings
+313915,Standard precision machinings
+313916,Medium precision machinings
+313917,High precision machinings
+3140,Gaskets
+314015,Molded gaskets
+314016,Die cut gaskets
+314017,Stamped gaskets
+314018,Water jet cut gaskets
+314019,Liquid gaskets
+3141,Seals
+314115,Turned seals
+314116,Die cut seals
+314117,Mechanical seals
+314118,Diaphragm seals
+314119,Molded seals
+3142,Sintered parts
+314215,Sintered seals
+32,Electronic components and supplies
+3210,"Printed circuits, integrated circuits and microassemblies"
+321015,Radio frequency (RF) circuit assemblies and components
+321016,Integrated circuits
+3211,Discrete semiconductor devices
+321115,Diodes
+321116,Transistors
+321117,Semiconductor devices
+3212,Discrete passive components
+321215,Capacitors
+321216,Resistors
+321217,Discrete components
+321218,Signal filters
+321219,Resonators
+3213,Electronic hardware and component parts and accessories
+321310,"Electronic component parts, raw materials and accessories"
+3214,Electron tube devices and accessories
+321410,Electron tubes
+321411,Electron tube parts and accessories
+3215,Automation control devices and components and accessories
+321515,Indicating and signaling control devices
+321516,Programmable logic controller subsystems
+321517,Programmable logic controllers
+321518,Safety control devices
+321519,Connectivity control automation devices
+321520,Process control or packaged automation systems
+39,"Electrical systems and lighting components, accessories and supplies"
+3910,Lamps and lightbulbs and lamp components
+391016,Lamps and lightbulbs
+391018,Lamp components and accessories
+391019,Lamp ballasts and lamp transformers
+3911,"Lighting, fixtures and accessories"
+391115,Indoor lighting and fixtures
+391116,Outdoor lighting and fixtures
+391117,Emergency lighting
+391118,Lighting accessories
+391119,Hazardous location lighting and signaling
+391120,Portable spotlights
+391121,Optical lighting
+391122,Special effects devices
+391123,Stage and studio lighting and accessories
+391124,Stage and studio lighting control devices
+391125,Stage and studio luminaires
+391126,Non-electrical lighting devices
+3912,"Electrical equipment, components and supplies"
+391210,Power conditioning and distribution equipment
+391211,Distribution and control centers and accessories
+391213,"Electrical boxes, enclosures and fittings"
+391214,"Lugs, connectors and terminals"
+391215,"Switches, controls, relays and accessories"
+391216,Circuit protection devices and accessories
+391217,Electrical hardware and supplies
+391218,Intelligent building installations
+391219,Electrical safety devices and accessories
+391220,Variable speed drives
+391221,Electrical transmission and distribution equipment
+391222,Electrical switches and accessories
+391223,Electrical relays and accessories
+3913,Electrical wire management devices and accessories and supplies
+391315,Wire markers and wire marking devices
+391316,Wire protection devices
+391317,"Electrical conduit, raceways and overhead lines"
+40,Distribution and conditioning systems equipment and components
+4010,"Heating, ventilation and air circulation"
+401015,Ventilation
+401016,Air circulation and parts and accessories
+401017,Cooling
+401018,Heating equipment and parts and accessories
+401019,Humidity control
+401020,Boilers
+401021,Chimneys and accessories
+4014,Fluid and gas distribution
+401416,Valves
+401417,Hardware and fittings
+401419,Ducts
+401420,Hoses
+401422,Gas and fluid regulators
+401425,Interceptors and strainers
+4015,Industrial pumps and compressors
+401515,Pumps
+401516,Compressors
+401517,Pump parts and accessories
+401518,Compressor parts or accessories
+4016,Industrial filtering and purification
+401615,Filters
+401616,Purification
+401617,Separators
+401618,Filter media
+4017,Pipe fittings and piping
+401715,Commercial pipes and piping
+401716,Industrial pipes and piping
+401717,Pipe adapters
+401718,Pipe angle face rings
+401719,Pipe backing flanges
+401720,Pipe baffles
+401721,Pipe bends
+401722,Pipe blind flanges
+401723,Pipe bushings
+401724,Pipe caps
+401725,Pipe connectors
+401726,Pipe couplings
+401727,Pipe crosses
+401728,Pipe elbows
+401729,Pipe expansion joints
+401730,Pipe half couplings
+401731,Pipe lap joint flanges
+401732,Long weld neck flanges
+401733,Pipe nipples
+401734,Pipe plate flanges
+401735,Pipe plugs
+401736,Pipe reducing couplings
+401738,Pipe repair clamps
+401739,Pipe rupture discs
+401741,Pipe socket weld flanges
+401743,Pipe spacers
+401746,Pipe tees
+401748,Pipe toilet flanges
+401749,Pipe unions
+401750,Pipe weld neck flanges
+401751,Socket weld flanges
+401752,Pipe wyes
+401753,Specialized pipe fittings and flanges
+4018,Tube fittings and tubing
+401815,Welded copper tubes
+401817,Welded aluminum tubes
+401818,Welded steel tubes
+401819,Welded stainless steel tubes
+401820,Seamless copper tubes
+401822,Seamless aluminum tubes
+401823,Seamless steel tubes
+401824,Seamless stainless steel tubes
+401827,Extruded aluminum tubes
+401828,Extruded steel tubes
+401829,Extruded stainless steel tubes
+401830,Rubber and plastic tubing
+401831,Tube fittings
+41,"Laboratory, measuring, observing and testing equipment and supplies"
+4110,Laboratory and scientific equipment
+411015,"Laboratory mixing, dispersing and homogenizing equipment and supplies"
+411017,"Laboratory boring, grinding, cutting, crushing and pressing equipment"
+411018,Laboratory electron and solid state physics equipment
+411019,Laboratory ionic equipment
+411024,Laboratory heating and drying equipment
+411025,Laboratory entomological equipment and accessories
+411026,Laboratory animal equipment and accessories
+411027,Crystallography equipment
+411029,Histology equipment
+411030,Laboratory cooling equipment
+411032,Laboratory washing equipment
+411033,Fluid mechanics equipment
+411034,Laboratory environmental conditioning equipment
+411035,Laboratory enclosures and accessories
+411037,Laboratory baths
+411038,Laboratory shaking and stirring equipment and supplies
+411039,Laboratory centrifuges and accessories
+411040,Sampling equipment
+411041,Specimen collection and transport containers and supplies
+411042,Laboratory water purification equipment and supplies
+411043,Fermentation equipment
+411044,Laboratory incubating equipment
+411045,Laboratory ovens and accessories
+411046,Laboratory furnaces and accessories
+411047,Laboratory freeze dryers and lyophilizers and accessories
+411048,"Laboratory decanting, distilling, evaporating and extracting equipment and supplies"
+411049,Laboratory filtering equipment and supplies
+411050,Laboratory sieving and screening equipment and supplies
+411051,Laboratory pumps and tubing
+411052,Laboratory slide staining equipment and accessories
+411053,Laboratory electrophoresis and blotting systems and supplies
+411055,"Nucleic acid extraction, purification and quantitation kits and components"
+411056,Deoxyribonucleic acid (DNA) sequencing products
+411057,Gene arrays
+411058,In vitro transcription and translation products
+411059,Libraries and related materials
+411060,Nucleic acid labeling and detection systems
+411061,Deoxyribonucleic acid (DNA) analysis kits
+411062,"Microorganism propagation and transformation media, kits and equipment"
+411063,Polymerase chain reaction (PCR) and reverse transcription PCR (RT-PCR) products
+411064,"Primers, linkers and adapters"
+411065,Protein expression products
+411066,Vectors
+411067,Botanical laboratory equipment and accessories
+4111,"Measuring, observing and testing instruments"
+411115,Weight measuring instruments
+411116,"Length, thickness or distance measuring instruments"
+411117,Viewing and observing instruments and accessories
+411118,Non-destructive examination equipment
+411119,Indicating and recording instruments
+411121,Transducers
+411122,Temperature and heat measuring instruments
+411123,Humidity measuring instruments
+411124,Pressure measuring and control instruments
+411125,Fluid flow measuring and observing instruments
+411126,Hygiene monitoring and testing equipment
+411127,Seed and feed equipment
+411128,Transportation related equipment and instruments
+411129,Navigational equipment and instruments
+411130,Chemical evaluation instruments and supplies
+411131,Gas analyzers and monitors
+411133,"Liquid, solid and elemental analyzers"
+411134,Nuclear evaluation instruments
+411136,Electrical measuring and testing equipment
+411137,Electronic communication measuring and testing instruments
+411138,"Geophysical, geotechnical and hydrological instruments"
+411139,Soil measuring equipment
+411140,Rock and stratum measuring equipment
+411141,Seismological instruments
+411142,Surveying instruments
+411143,Hydrological instruments
+411144,Meteorological instruments
+411145,Mechanical instruments
+411146,"Metal, metallurgy and structural material testing instruments"
+411147,"Paper, wood and textile testing instruments"
+411148,Ceramics and glass testing instruments
+411151,Coal and ore testing instruments
+411152,Radar and sonar systems and components
+411153,Light and wave generating and measuring equipment
+411154,Spectroscopic equipment
+411155,Sound generating and measuring equipment
+411156,Electrochemical measuring instruments and accessories
+411157,Chromatographic measuring instruments and accessories
+411158,"Clinical and diagnostic analyzers, accessories and supplies"
+411160,Clinical and diagnostic analyzer reagents
+411161,"Manual test kits, quality controls, calibrators and standards"
+411162,Point of care supplies and equipment
+411163,Laboratory flash point testers
+411164,Acceleration and vibration measuring instruments
+411165,Instrument parts and accessories
+4112,Laboratory supplies and fixtures
+411215,Pipettes and liquid handling equipment and supplies
+411216,Pipette tips
+411217,Test tubes
+411218,General laboratory glassware or plasticware and supplies
+411220,Laboratory or sampling syringes
+411221,Tissue culture and high throughput screening supplies
+411222,Crucibles
+411223,Laboratory bench protectors and liners
+411224,Laboratory instruments
+411225,"Laboratory corks, stoppers and accessories"
+411226,Laboratory slides and supplies
+411227,Laboratory tapes and labels
+411228,"Laboratory racks, stands and trays"
+411230,Laboratory desiccators and desiccants
+411231,Laboratory dialysis supplies
+411232,Preserved specimens and supplies
+411233,General laboratory storage containers and cabinets
+411234,Dispensing devices
+42,"Medical equipment, accessories and supplies"
+4212,Veterinary equipment and supplies
+421215,Veterinary equipment
+421216,Veterinary products
+421217,Veterinary clinical furniture
+421218,Veterinary artificial insemination equipment and supplies
+4213,Medical fabrics and garments
+421315,Patient clothing
+421316,Healthcare staff clothing and related items
+421317,Surgical textiles
+421321,Hospital linen
+421322,Medical gloves and accessories
+4214,Patient care and treatment products and supplies
+421415,Cotton balls and applicator swabs
+421416,Basins and bedpans and urinals and admission kits
+421417,Pressure ulcer prevention products
+421418,Electrotherapy equipment
+421419,Enema administration supplies
+421420,Floor grade instruments
+421421,Heat and cold therapy products
+421422,Hydrotherapy products
+421423,Medical documentation products
+421424,Medical vacuum or suction products
+421425,Injection and aspiration needles and accessories
+421426,Syringes and accessories
+421427,Urological supplies
+421428,Vascular and compression therapy equipment and supplies
+421429,Vision correction or cosmetic eyewear and related products
+421431,Obstetrical and gynecological equipment and supplies
+421432,Fertility and sterility treatment equipment and supplies
+421433,Chemotherapy equipment and supplies
+421434,Hyperhidrosis control equipment and supplies
+421435,Ear nose and throat products and accessories
+421436,Restraints and accessories
+421437,Phototherapy systems and accessories
+421438,Urological pressure measurement instruments and supplies and equipment
+421439,Fecal incontinence products
+421440,External hearing device parts and accessories
+421441,Pleural cavity drainage products
+421442,Acupuncture equipment
+421443,External counterpulsation products
+4215,Dental equipment and supplies
+421515,Cosmetic dentistry equipment and supplies
+421516,Dental and subspecialty instruments and devices
+421517,Dental clinic furniture
+421518,Dental fillings and finishing and polishing supplies
+421519,Dental hygiene and preventive care equipment and supplies
+421520,Dental imaging equipment and supplies
+421521,Dental impression and forming equipment and supplies
+421522,Dental laboratory and sterilization equipment and supplies
+421523,"Dental lasers, illumination and fiber optic equipment and supplies"
+421524,Dental materials
+421525,General dental supplies
+421526,Dental operating specific supplies
+421527,Orthodontic and prosthodontic equipment and supplies
+421528,Periodontal equipment and supplies
+4216,Dialysis equipment and supplies
+421615,Peritoneal and equilibrium dialysis equipment and supplies
+421616,Extracorporeal hemodialysis equipment and supplies
+421617,Hemofiltration equipment and supplies
+421618,Continuous renal replacement therapy (CRRT) equipment and supplies
+421619,Therapeutic apheresis equipment and supplies
+4217,Emergency and field medical services products
+421715,Emergency medical services disaster management products
+421716,"Emergency medical services extrication, immobilization and transport products"
+421717,Emergency medical services blankets
+421718,Emergency medical services airway management equipment
+421719,Emergency medical services storage cases or bags
+421720,Emergency and field medical services kits
+421721,Emergency medical services resuscitation products
+421722,Emergency medical services supplies
+4218,Patient exam and monitoring products
+421815,General use diagnostic assessment and exam products
+421816,Blood pressure units and related products
+421817,Electrocardiography (ECG) units and related products
+421818,Pulse oximeters
+421819,Critical care monitoring units and related products
+421820,Medical diagnostic examination specula and scopes and accessories
+421821,Stethoscopes and related products
+421822,Medical thermometers and accessories
+421823,Neurological examination products
+421824,Hearing testing products
+421825,Nasal function meters
+421826,Medical exam lamps or lights
+421827,Medical exam height measuring devices
+421828,Medical weight scales
+421829,Specialty exam tables and related products
+421830,Ophthalmic diagnostic exam products
+421831,Taste testers
+421832,Allergy testing equipment and supplies
+421833,Ear nose and throat exam unit accessories and related products
+4219,Medical facility products
+421915,Medical facility material handling and distribution equipment
+421916,Medical facility building systems
+421917,Hospital gas products
+421918,Patient beds and accessories
+421919,Clinical cabinets
+421920,Clinical exam or procedure tables
+421921,Clinical seating and stools and related products
+421922,Patient transport products
+421923,Patient lifts
+421924,Medical equipment transport and transfer products
+421925,Medical equipment covers
+421926,Medication dispensing and measuring devices and supplies
+4220,Medical diagnostic imaging and nuclear medicine products
+422015,Medical computed tomography (CT) systems and related products
+422016,Medical magnetic resonance imaging (MRI) products
+422017,Medical ultrasound and doppler and echo imaging products
+422018,Medical diagnostic X-ray products
+422019,Medical X-ray film illuminators and viewing equipment
+422020,Medical gamma cameras for diagnostics and related products
+422021,Brachytherapy products
+422022,Gamma radiation products
+422023,Medical intensity modulated radiation therapy (IMRT) linear accelerator products
+422024,Medical positron emission tomography (PET) equipment and related products
+422025,Medical single photon emission computed tomography (SPECT) equipment and related products
+422026,Radioisotope and radioimmunotherapy administration products
+422027,Teletherapy radiotherapy products
+422029,Low power medical X-ray equipment
+422030,Medical linear accelerators and related products
+422031,Radiobiological instruments
+422032,Radiotherapy simulators
+422034,Vascular imaging and interventional cardiology and cardiac catheterization lab products
+422035,Cardiac pacemakers or related products
+422036,Medical radiological imaging information and archiving products
+422037,Medical imaging processing equipment and supplies
+422038,Medical radiological positioning aids
+422039,Medical radiation monitoring or detection products
+422040,Medical radiological protection and shielding products
+422041,Nuclear medicine hot lab equipment and related products
+4221,Independent living aids for the physically challenged
+422115,Ambulation and transfer and positioning aids for physically challenged people
+422116,Bath and bathing aids for physically challenged people
+422117,Communication aids for physically challenged people
+422118,Dressing and grooming aids for physically challenged people
+422119,Food and drink preparation and feeding aids for physically challenged people
+422120,Housekeeping and home care aids for physically challenged people
+422121,Leisure and recreation aids for physically challenged people
+422122,Medication handling aids for physically challenged people
+422123,Reaching and grasping aids for physically challenged people
+4222,Intravenous and arterial administration products
+422215,Intravenous and arterial catheters and cannulas and accessories
+422216,Intravenous or arterial administration tubing and sets and related products
+422217,Intravenous and arterial infusion bags and containers and related products
+422218,Intravenous or arterial needle and catheter positioning devices
+422219,Intravenous or arterial flow measurement and regulation products
+422220,"Intravenous infusion pumps and their analyzers, sensors and accessories"
+422221,Intravenous and arterial equipment suspension and transport systems
+422222,Needleless intravenous injection and withdrawal systems
+422223,Blood transfusion and administration products
+4223,Clinical nutrition
+422315,Enteral feeding equipment and supplies
+422316,Gastrostomy and jejunostomy access devices or accessories
+422317,Nasoenteric tubes
+422318,Nutritional support formulas and products
+422319,Breastfeeding equipment and supplies
+422320,"Pill crushers, pill splitters and related products"
+4224,Orthopedic and prosthetic and sports medicine products
+422415,Casting and splinting supplies
+422416,Casting equipment and parts and accessories
+422417,Orthopedic softgoods for the lower extremity
+422418,Orthopedic softgoods for the torso and upper extremity
+422419,Dynamic splinting and outrigger supplies
+422420,"Prosthetic devices, accessories and supplies"
+422421,Orthopedic traction supplies and accessories
+422423,Orthopedic equipment and supplies
+4225,Physical and occupational therapy and rehabilitation products
+422515,"Sensory, perceptual, dexterity and cognitive therapy and assessment products"
+422516,Rehabilitation exercise equipment and devices
+422517,Gait training products
+422518,Work hardening equipment for rehabilitation or therapy
+4226,Post mortem and funeral equipment and supplies
+422615,Pathology dissection instruments and supplies
+422616,Autopsy equipment and supplies
+422617,Autopsy furniture
+422618,Body transport and storage equipment and supplies
+422619,Clinical forensic equipment and supplies
+422620,Embalming equipment and supplies
+422621,Funeral equipment and supplies
+4227,"Respiratory, anesthesia and resuscitation products"
+422715,Respiratory monitoring products
+422716,Pulmonary function testing and treatment products
+422717,Oxygen delivery therapy systems and devices
+422718,Respiratory humidity and aerosol therapy products
+422719,Airway management products
+422720,Intubation supplies
+422721,Negative pressure mechanical ventilators
+422722,Positive pressure mechanical ventilators and accessories
+422723,Resuscitator supplies
+422725,"Anesthesia apparatus, accessories and supplies"
+4228,Medical sterilization products
+422815,Sterilizer and autoclave equipment and accessories
+422816,Disinfectant and cold sterilization solutions
+422817,Pre-sterilization cleaning solutions and equipment
+422818,Sterilization controls and indicators
+422819,Sterilization packaging and wrapping supplies
+4229,Surgical products
+422915,Bone biopsy surgical instruments and related products
+422916,Surgical cutting instruments and snares and related products
+422917,Surgical hand drills and reamers and puncturing instruments and accessories and related products
+422918,Surgical clamps and forceps and ligators and related instruments
+422919,Surgical instrument and tube holders and positioners
+422920,Surgical mirrors
+422921,Surgical inserters and extractors and related products
+422922,Surgical approximators and compressors and depressors and related products
+422923,"Surgical benders, crimpers, pliers, tensioners and twisters and related products"
+422924,Surgical taps and drivers and related products
+422925,Surgical hammers and mallets and impactors and presses and related products
+422926,Surgical dilators and probes and grooves and related products
+422927,Surgical dissectors and elevators and picks and related products
+422928,Surgical marking instruments
+422929,Surgical tissue suture closure instruments and related products
+422930,Surgical measuring devices and related products
+422931,Surgical retractors and related products
+422932,Surgical myoma instruments
+422933,Surgical distractors and spreaders and separators and related products
+422934,Surgical implant manipulators and positioners and related products
+422935,Surgical suction and irrigation cannulas and tips and stylets and related products
+422936,Surgical bougies and sounds and obturators and related products
+422937,Surgical crushers and excavators and fragmenters and related products
+422938,Surgical graspers and finders and excavators and extractors and related products
+422939,Surgical wound packing instruments and related products
+422940,Surgical spatulas and spoons and scoops and related products
+422941,Surgical skeletal traction devices and related products
+422942,Surgical instrument sets and systems and trays
+422943,Minimally invasive breast biopsy instruments and supplies and equipment
+422944,Cardiac and vascular systems
+422945,Ophthalmic specialty instruments and related products
+422946,Autotransfusion products
+422947,Open heart perfusion equipment and monitors and accessories and related products
+422948,Endoscopes and accessories and related products
+422949,Endoscopic instruments and supplies and accessories and related products
+422950,Endoscopic equipment and accessories and related products
+422951,Surgical equipment and accessories and related products
+422952,Surgical power equipment and accessories and related products
+422953,Open heart surgery supplies and accessories and related products
+422954,Auxiliary surgical supplies
+422955,Surgical implants and expanders and extenders and surgical wires and related products
+422956,Cerebrospinal fluid drainage products and accessories
+422958,Surgical thermal ablation systems and accessories
+422959,Surgical stents
+422960,Cardiovascular implants
+422961,Neurosurgical implants
+422962,Surgical robotics equipment and accessories and related products
+4230,Medical training and education supplies
+423015,Medical training aids
+4231,Wound care products
+423115,Bandages and dressings and related products
+423116,Exogenous topical hemostatic agents
+423117,Specialty medical and surgical adhesive tapes and related products
+423119,Medical incision drains and drainage bags and reservoirs and related products
+423120,Medical tissue closure and related products
+423121,Ostomy supplies and non-surgical wound drainage products
+423122,Sutures and related products
+423123,Wound cleansing and debridement products
+423124,Wound healing products
+423125,"Wound fastening devices, accessories and supplies"
+423126,Negative pressure wound therapy products
+423127,Topical wound oxygen therapy products
+4232,Orthopedic surgical implants
+423215,Orthopedic trauma implants
+423216,Spinal implants
+423217,Hip implants
+423218,Knee implants
+423219,Shoulder implants
+423220,Distal joint orthopedic implants
+423221,Orthopedic trial implants
+423222,Soft tissue fixation products
+43,Information technology broadcasting and telecommunications
+4319,Communications devices and accessories
+431915,Personal communication devices
+431916,Personal communication device parts or accessories
+4320,"Components for information technology, broadcasting or telecommunications"
+432014,System cards
+432015,System board processors interfaces or modules
+432016,Chassis components
+432018,Storage devices
+432019,Storage device accessories
+432020,Removable storage media
+432021,Removable storage media accessories
+432022,Subassemblies for electronic devices
+4321,Computer equipment and accessories
+432115,Computers
+432116,Computer accessories
+432117,Computer data input devices
+432118,Computer data input device accessories
+432119,Computer monitors and displays
+432120,Computer display accessories
+432121,Computer printers
+432122,Computer data storage management systems
+4322,Data voice or multimedia network equipment or platforms and accessories
+432215,Call management systems or accessories
+432216,Digital subscriber line (DSL) access equipment and components and accessories
+432217,Fixed network equipment and components
+432218,Optical network devices
+432225,Network security equipment
+432226,Network service equipment
+432227,Telegraph equipment
+432228,Telephony equipment
+432229,Telephony equipment accessories
+432230,Teletype equipment
+432231,Digital mobile network infrastructure equipment and components
+432232,Mobile messaging platforms
+432233,Networking and datacom installation devices and equipment
+4323,Software
+432315,Business function specific software
+432316,Enterprise resource planning (ERP) and financial accounting software
+432320,Computer game or entertainment software
+432321,Content authoring and editing software
+432322,Content management software
+432323,Data management and query software
+432324,Development software
+432325,Educational or reference software
+432326,Industry specific software
+432327,Network applications software
+432328,Network management software
+432329,Networking software
+432330,Operating environment software
+432332,Security and protection software
+432334,Device drivers and utilities software
+432335,Information exchange software
+432336,Electrical equipment software
+432337,System management software
+44,"Office equipment, accessories and supplies"
+4410,"Office machines, supplies and accessories"
+441015,Duplicating machines
+441016,Paper processing machines and accessories
+441017,"Printer, copier and facsimile accessories"
+441018,Calculating machines and accessories
+441019,Check endorsing and writing machines
+441020,Laminating supplies
+441021,Mail machines
+441022,Scanner accessories
+441023,Packaging machines
+441024,Labeling machines
+441025,Sorting machines
+441026,Typewriters and accessories
+441028,Binding and laminating machines
+441029,Office machine accessories
+441030,Fusers and accessories
+441031,"Printer, fax and copier supplies"
+441032,Office time recording machines and accessories
+441035,Binding machine supplies
+441036,Cassette disposal equipment and accessories
+4411,Office and desk accessories
+441115,Organizers and accessories
+441116,Cash handling supplies
+441118,Drafting supplies
+441119,Boards
+441120,Planning systems
+4412,Office supplies
+441215,Mailing supplies
+441216,Desk supplies
+441217,Writing instruments
+441218,Correction media
+441219,Ink and lead refills
+441220,"File folders, binders and dividers"
+441221,Fastening supplies
+45,"Printing, photographic and audiovisual equipment and supplies"
+4510,Printing and publishing equipment
+451015,Printing machinery and equipment
+451016,Printing machine accessories
+451017,Printing accessories
+451018,Book sewing and binding equipment and accessories
+451019,Printing laboratory equipment and accessories
+451020,Typesetting machines and accessories
+4511,Audio and visual presentation and composing equipment
+451115,"Lecterns, sound systems and accessories"
+451116,Projectors and supplies
+451117,"Audio presentation and composing equipment, hardware and controllers"
+451118,"Video presentation and video and audio mixing equipment, hardware and controllers"
+451119,"Teleconferencing and videoconferencing equipment, hardware and controllers"
+451120,Microfilm equipment and supplies
+4512,"Video, filming or photography equipment"
+451215,Cameras
+451216,Camera accessories
+451217,Photographic processing equipment
+451218,Microfilm production equipment and supplies
+4513,Photographic and recording media
+451315,Photographic film
+451316,Motion picture media
+451317,Audiovisual media storage
+4514,Photographic filmmaking supplies
+451415,Photographic processing chemicals
+451416,Darkroom supplies
+46,"Defense, law enforcement, safety, security and surveillance equipment and supplies"
+4610,Light weapons and ammunition
+461015,Firearms
+461016,Ammunition
+461017,Ammunition handling systems
+461018,Weapon and ammunition accessories
+4611,Conventional war weapons
+461115,Bombs and grenades
+461116,Weapon systems
+461117,Infrared (IR) sensors
+4612,Missiles
+461215,Guided missiles
+461216,Missile subsystems
+4613,Rockets and subsystems
+461315,Launch vehicles and rockets
+4614,Launchers
+461415,Missile and rocket launchers
+4615,Law enforcement
+461515,Crowd control equipment
+461516,Security and control equipment
+461517,Forensic equipment and accessories and supplies
+461518,Explosive control equipment and accessories and supplies
+461519,Chemical and biological control equipment and accessories and supplies
+4616,Public safety and control
+461615,Traffic control
+461616,Water safety
+461617,Rescue equipment and accessories
+4617,"Security, surveillance and detection"
+461715,"Locks, security hardware and accessories"
+461716,Surveillance and detection equipment
+4618,Personal safety and protection
+461815,Safety apparel
+461816,Safety footwear
+461817,Face and head protection
+461818,Vision protection and accessories
+461819,Hearing protectors
+461820,Respiratory protection
+461821,Anti-static equipment and supplies
+461822,Ergonomic support aids
+461823,Fall protection and rescue equipment
+461824,Safety cleaning equipment and decontamination materials
+461825,Personal safety weapons or devices
+4619,Fire protection
+461915,Fire prevention
+461916,Firefighting equipment
+4620,"Physical and industrial safety, defense and law enforcement training equipment"
+462010,Public safety training equipment
+462011,Small arms training equipment
+47,Cleaning equipment and supplies
+4710,"Water and wastewater treatment, supply and disposal"
+471015,Water treatment and supply equipment
+471016,Water treatment consumables
+4711,Industrial laundry and dry cleaning equipment
+471115,Washing and drying equipment
+471116,Ironing equipment
+471117,Dry cleaning equipment
+4712,Janitorial equipment
+471215,Janitorial carts and accessories
+471216,Floor machines and accessories
+471217,Waste containers and accessories
+471218,Cleaning equipment
+471219,Cleaning equipment accessories
+4713,Cleaning and janitorial supplies
+471315,Cleaning rags and cloths
+471316,"Brooms, mops, brushes and accessories"
+471317,Restroom supplies
+471318,Cleaning and disinfecting solutions
+471319,Absorbents
+471321,Cleaning kits
+48,"Service industry machinery, equipment and supplies"
+4810,Institutional food services equipment
+481015,Cooking and heating equipment
+481016,Food preparation equipment
+481017,Food and beverage dispensers
+481018,Cookware and kitchen tools
+481019,Tableware cups
+481020,Restaurant furniture
+481021,Handling and storage equipment and supplies
+4811,Vending machines
+481110,Liquid vending machines
+481111,Piece or unit vending machines
+481112,Made to order food vending machines
+481113,Service and ticket vending machines
+481114,Cash vending machines
+4812,Gambling or wagering equipment
+481211,Coin operated gaming machines
+481212,Gaming tables and games
+481213,Networked gaming and wagering management systems
+4813,Funeral equipment and materials
+481315,Burial or grave products
+49,"Sports and recreational equipment, supplies and accessories"
+4910,Collectibles and awards
+491016,Collectibles
+491017,Awards
+4912,Camping and outdoor equipment and accessories
+491215,Camping and outdoor equipment
+491216,Camping furniture
+4913,Fishing and hunting equipment
+491315,Fishing tackle
+491316,Hunting products
+4914,Water sports equipment
+491415,Scuba and snorkeling gear
+491416,Windsurfing and swimming equipment and accessories
+4915,Winter sports equipment
+491515,Skiing and snowboarding equipment
+491516,Skating and ice hockey equipment
+4916,Field and court sports equipment
+491615,Field sports equipment
+491616,Racquet and court sports equipment
+491617,Track sports equipment
+4917,Gymnastics and boxing equipment
+491715,Gymnastics equipment
+491716,Boxing equipment
+4918,"Games, shooting and table equipment"
+491815,Table games and equipment
+491816,Target shooting equipment and games
+4920,Fitness equipment
+492015,Aerobic training equipment
+492016,Weight and resistance training equipment
+4921,Other sports
+492116,Golf equipment
+492117,Bowling equipment and accessories and supplies
+492118,Physical education class equipment
+4922,Sports equipment and accessories
+492215,Sports accessories
+4924,Recreation and playground equipment and swimming and spa equipment and supplies
+492415,Playground equipment
+492416,Recreation equipment
+492417,Pool and spa equipment and supplies
+492418,Sauna equipment
+50,"Food, beverage and tobacco products"
+5010,Nuts and seeds
+501017,Nuts and seeds
+5011,Meat and poultry products
+501115,Meat and poultry
+501120,Processed and prepared meats
+5012,Fish and seafood
+501215,Fish
+501216,Fresh shellfish
+501217,Aquatic invertebrates
+501218,Aquatic plants
+501219,Salt preserved fish and seafood
+5013,Dairy products and eggs
+501316,Eggs and egg substitutes
+501317,Milk and butter products
+501318,Cheese
+5015,Edible oils and fats
+501515,Edible vegetable oils and fats
+501516,Edible animal oils and fats
+5016,"Chocolate, sugars, sweeteners and confectionery products"
+501615,"Chocolate, sugars and sweetener products"
+501618,Confectionery products
+5017,Seasonings and preservatives
+501715,Herbs and spices and extracts
+501717,Vinegars and cooking wines
+501718,Sauces and condiments and spreads
+501719,Pickles and relish and olives
+501720,Fermented soybean products
+5018,Bread and bakery products
+501817,Baking mixes and supplies
+501819,Bread and biscuits and cookies
+501820,Cakes and pies and pastries
+5019,Prepared and preserved foods
+501915,Soups and stews
+501921,Snack foods
+501923,Desserts and dessert toppings
+501924,Jams and jellies and nut and sweet spreads and fruit preserves
+501925,Sandwiches and filled rolls
+501926,Prepared side dishes
+501927,Packaged combination meals
+501928,Pies and quiches and pasties
+501929,Plain pasta or noodles
+501930,Infant foods and beverages
+501931,Instant mixes and supplies
+501932,Prepared salads
+5020,Beverages
+502017,Coffee and tea
+502022,Alcoholic beverages
+502023,Non-alcoholic beverages
+502024,Fresh citrus juices or concentrates
+502025,Fresh berry juices or concentrates
+502026,Fresh pome fruit juices or concentrates
+502027,Fresh stone fruit juices or concentrates
+502028,Fresh tropical fruit juices or concentrates
+502030,Fresh melon juices or concentrates
+5021,Tobacco and smoking products and substitutes
+502115,Tobacco and substitutes
+502116,"Tobacco products, supplies and accessories"
+5022,Cereal and pulse products
+502210,Pulses
+502211,Cereals
+502212,Processed cereals
+502213,Flour and milled products
+5030,Fresh fruit
+503015,Apples
+503016,Apricots
+503017,Bananas
+503018,Barberries
+503019,Bearberries
+503020,Blackberries
+503021,Bilberries
+503023,Breadfruit
+503024,Cherimoyas
+503025,Cherries
+503026,Citrons
+503027,Cranberries
+503028,Currants
+503031,Figs
+503032,Gooseberries
+503033,Grapefruit
+503034,Table grapes
+503035,Raisin grapes
+503037,Guavas
+503040,Kumquats
+503041,Lemons
+503042,Limes
+503044,Mandarin oranges or tangerines
+503045,Mangoes
+503046,Melons
+503049,Nectarines
+503050,Oranges
+503051,Papayas
+503052,Passion fruit
+503054,Pears
+503056,Pineapples
+503057,Plucots
+503059,Pomegranates
+503067,Strawberries
+503068,Sugar apples
+503069,Tamarillos
+503070,Nominant fruits
+503072,Olives
+503075,Fresh fruit by-products
+5031,Fresh organic fruit
+503115,Organic apples
+503117,Organic bananas
+503120,Organic blackberries
+503123,Organic breadfruit
+503125,Organic cherries
+503127,Organic cranberries
+503131,Organic figs
+503132,Organic gooseberries
+503141,Organic lemons
+503143,Organic loquats
+503144,Organic mandarin oranges or tangerines
+503145,Organic mangoes
+503169,Organic tamarillos
+503170,Organic nominant fruits
+5032,Dried fruit
+503215,Dried apples
+503216,Dried apricots
+503217,Dried bananas
+503218,Dried barberries
+503219,Dried bearberries
+503220,Dried blackberries
+503221,Dried bilberries
+503223,Dried breadfruit
+503225,Dried cherries
+503226,Dried citrons
+503228,Dried currants
+503234,Dried table grapes
+503235,Dried raisin grapes
+503241,Dried lemons
+503252,Dried passion fruit
+503258,Dried plums
+503270,Dried nominant fruits
+5033,Dried organic fruit
+503328,Dried organic currants
+5034,Frozen fruit
+503415,Frozen apples
+503417,Frozen bananas
+503419,Frozen bearberries
+503420,Frozen blackberries
+503433,Frozen grapefruit
+503437,Frozen guavas
+503445,Frozen mangoes
+503449,Frozen nectarines
+503452,Frozen passion fruit
+503456,Frozen pineapples
+503462,Frozen raspberries
+503467,Frozen strawberries
+503470,Frozen nominant fruits
+5035,Frozen organic fruit
+5036,Canned or jarred fruit
+503615,Canned or jarred apples
+503616,Canned or jarred apricots
+503617,Canned or jarred bananas
+503620,Canned or jarred blackberries
+503621,Canned or jarred bilberries
+503623,Canned or jarred breadfruit
+503625,Canned or jarred cherries
+503626,Canned or jarred citrons
+503631,Canned or jarred figs
+503633,Canned or jarred grapefruit
+503634,Canned or jarred table grapes
+503635,Canned or jarred raisin grapes
+503653,Canned or jarred peaches
+503656,Canned or jarred pineapples
+503666,Canned or jarred saskatoon berries
+503667,Canned or jarred strawberries
+503670,Canned or jarred nominant fruits
+503672,Canned or jarred olives
+5037,Canned or jarred organic fruit
+503753,Canned or jarred organic peaches
+5038,Fruit purees
+503815,Citrus purees
+503817,Tropical fruit purees
+5040,Fresh vegetables
+504015,Artichokes
+504016,Asparagus
+504017,Avocados
+504018,Beans
+504019,Beets
+504020,Broccoli
+504021,Brussels sprouts
+504022,Bunching onions
+504023,Cabbages
+504025,Carrots
+504026,Cauliflowers
+504027,Celery
+504028,Chard
+504030,Chinese cabbages
+504031,Chives
+504032,Corn
+504034,Cucumbers
+504035,Eggplants
+504038,Garlic
+504039,Gourds
+504040,Green peas
+504041,Herbs
+504042,Kale
+504045,Lentils
+504046,Lettuce
+504047,Yams
+504049,Mustard greens
+504051,Nightshades
+504052,Okra
+504053,Onions
+504054,Peas
+504055,Peanuts
+504056,Peppers
+504057,Potatoes
+504059,Sea vegetables
+504062,Spinach
+504065,Tomatoes
+504067,Pumpkins
+504070,Nominant vegetables
+504071,Sweet peas
+504072,Tubers
+5041,Fresh organic vegetables
+504115,Organic artichokes
+504117,Organic avocados
+504118,Organic beans
+504119,Organic beets
+504122,Organic bunching onions
+504125,Organic carrots
+504127,Organic celery
+504128,Organic chard
+504144,Organic lentils
+504146,Organic yams
+504154,Organic peas
+504155,Organic peppers
+504156,Organic potatoes
+504164,Organic tomatoes
+504170,Organic nominant vegetables
+5042,Dried vegetables
+504218,Dried beans
+504222,Dried bunching onions
+504225,Dried carrots
+504232,Dried corn
+504235,Dried eggplants
+504240,Dried green peas
+504241,Dried herbs
+504245,Dried lentils
+504246,Dried lettuce
+504252,Dried onions
+504253,Dried peas
+504256,Dried potatoes
+504268,Dried nominant vegetables
+504269,Dried sweet peas
+5043,Dried organic vegetables
+504318,Dried organic beans
+504325,Dried organic carrots
+504345,Dried organic lentils
+504368,Dried organic nominant vegetables
+5044,Frozen vegetables
+504468,Frozen nominant vegetables
+5045,Frozen organic vegetables
+504518,Frozen organic beans
+504525,Frozen organic carrots
+5046,Canned or jarred vegetables
+504615,Canned or jarred artichokes
+504616,Canned or jarred asparagus
+504617,Canned or jarred avocados
+504618,Canned or jarred beans
+504619,Canned or jarred beets
+504622,Canned or jarred bunching onions
+504623,Canned or jarred cabbages
+504625,Canned or jarred carrots
+504628,Canned or jarred chard
+504631,Canned or jarred chives
+504632,Canned or jarred corn
+504645,Canned or jarred lentils
+504654,Canned or jarred peas
+504657,Canned or jarred rutabagas
+504659,Canned or jarred shallots
+504663,Canned or jarred sweet potatoes
+504669,Canned or jarred sweet peas
+504670,Canned or jarred kimchi
+5047,Canned or jarred organic vegetables
+504718,Canned or jarred organic beans
+504722,Canned or jarred organic bunching onions
+504745,Canned or jarred organic lentils
+504755,Canned or jarred organic peppers
+504756,Canned or jarred organic potatoes
+504768,Canned or jarred organic nominant vegetables
+51,Drugs and pharmaceutical products
+5110,Anti-infective drugs
+511015,Antibiotics
+511016,"Amebicides, trichomonacides and antiprotozoals"
+511017,Anthelmintics and other antiparasitics
+511018,Antifungals
+511019,Antimalarial drugs
+511020,Antituberculosis drugs
+511021,Leprostatics
+511022,Urinary anti-infectives and analgesics
+511023,Antiviral drugs
+511024,Ophthalmics
+511025,Veterinary anthelmintics
+511026,Veterinary antibiotics
+511027,Antiseptics
+5111,Antitumor agents
+511115,Alkylating agents
+511116,Antimetabolites
+511117,Antineoplastic antibiotics
+511118,Hormones and antihormones
+511119,Natural antitumor products
+5112,Cardiovascular drugs
+511215,Antiarrhythmic agents
+511216,Antianginal drugs
+511217,Antihypertensive drugs
+511218,Antihyperlipidemic and hypocholesterolemic agents
+511219,Drugs used for congestive heart failure
+511221,Vasodilators
+511222,Antihypotensive drugs
+511223,Cardioplegic agents
+5113,Hematologic drugs
+511315,Antianemic drugs
+511316,Anticoagulants
+511317,Thrombolytics and platelet aggregation inhibitors
+511318,Systemic hemostatic agents and coagulants
+511319,Blood plasma substitutes and extenders and expanders
+511320,Hemorheologic agents
+5114,Central nervous system drugs
+511415,Anticonvulsants
+511416,Antidepressants
+511417,Antipsychotic agents
+511418,Hypnotics
+511419,Tranquilizers and anxiolytic and antimanic drugs
+511420,Non-narcotic analgesics and antipyretics
+511421,Non-steroidal anti-inflammatory drugs (NSAIDs)
+511422,Narcotic analgesics
+511423,Narcotic antagonists
+511424,Vascular headache and migraine drugs
+511425,Antiparkinson drugs
+511426,Stimulants and anorexiants
+511427,Veterinary non-steroidal anti-inflammatory drugs (VNSAIDs)
+511428,Amyotrophic lateral sclerosis (ALS) drugs
+511429,"Anesthetic drugs, related adjuncts and analeptics"
+5115,Autonomic nervous system drugs
+511515,Cholinergics and cholinesterase inhibitors
+511516,Cholinergic blocking agents
+511517,Sympathomimetic (adrenergic) drugs
+511518,Adrenergic blocking agents
+511519,Centrally acting skeletal muscle relaxants
+511520,Neuromuscular blocking agents
+5116,Drugs affecting the respiratory tract
+511615,Antiasthmatic drugs
+511616,Antihistamines (H1 blockers)
+511617,Respiratory tract disorder drugs
+511618,"Cough, cold and antiallergy products"
+511619,Nasal decongestants
+5117,Drugs affecting the gastrointestinal system
+511715,Antacids and antiflatulents
+511716,Laxatives
+511717,Antidiarrheals
+511718,"Antivertigo, antinausea and antiemetic agents"
+511719,Antiulcer and related gastrointestinal (GI) drugs
+511720,Gallbladder disease drugs
+511721,Antispasmodics
+5118,Hormones and hormone antagonists
+511815,Antidiabetic and hyperglycemic agents
+511816,Thyroid and antithyroid drugs
+511817,Corticosteroids
+511818,"Estrogens, progestins and internal contraceptives"
+511819,Gonadotropic hormones and ovarian stimulants and inhibitors
+511820,Androgens and androgen inhibitors
+511821,Posterior pituitary hormones
+511822,Labor induction drugs
+511823,Growth hormones and their inhibitors
+511824,Calcium salts and calcium regulators
+5119,Agents affecting water and electrolytes
+511915,Diuretics
+511916,Electrolytes
+511917,Alkalinizing agents
+511918,Potassium salts
+511919,Dietary supplements and nutritional therapy products
+5120,Immunomodulating drugs
+512015,Immunosuppressants
+512016,"Vaccines, antigens and toxoids"
+512017,Avian vaccines
+512018,Immunostimulating agents
+512019,Multiple sclerosis (MS) agents
+5121,Miscellaneous drug categories
+512115,Antigout drugs
+512116,Antidotes and emetics
+512119,Veterinary anesthetic drugs
+512120,Herbal drugs
+512121,Dental drugs
+512122,Addiction treatment drugs
+512123,Radiopharmaceuticals and diagnostic agents
+512124,Sexual dysfunction drugs
+512125,Medical imaging contrast media
+5124,"Drugs affecting the ears, eyes, nose and skin"
+512410,Otic preparations
+512411,Ophthalmic agents
+512412,Dermatologic agents
+512413,Astringents
+5125,Veterinary nutritional supplements
+512510,Metabolites
+52,"Domestic appliances, supplies and consumer electronic products"
+5210,Floor coverings
+521015,Rugs and mats
+5212,"Bedclothes, table and kitchen linen and towels"
+521215,Bed linens
+521216,Kitchen and table linens and accessories
+521217,Towels
+5213,Window treatments
+521315,Curtains and draperies
+521316,Blinds
+521317,Window treatment accessories and hardware
+5214,Domestic appliances
+521415,Kitchen appliances
+521416,Domestic laundry appliances and supplies
+521417,Domestic bath appliances
+521418,Other domestic appliances
+5215,Domestic kitchenware
+521515,Domestic disposable kitchenware
+521516,Domestic kitchenware
+521517,Domestic flatware and cutlery
+521518,Domestic cookware
+521519,Domestic bakeware
+521520,"Dishes, serving utensils and storage containers"
+521521,Domestic glassware
+521522,Dishwashing and dish storage accessories
+521523,Domestic kitchen supplies
+5216,Consumer electronics
+521615,Audio and visual equipment
+521616,Audio and visual equipment accessories
+5217,Domestic wall treatments
+521710,Bathroom wall treatments
+53,"Apparel, luggage and personal care products"
+5310,Clothing
+531015,"Slacks, trousers and shorts"
+531016,Shirts and blouses
+531017,Sweaters
+531018,Coats and jackets
+531019,Suits
+531020,"Dresses, skirts, saris and kimonos"
+531021,Overalls and coveralls
+531022,Folkloric clothing
+531023,Undergarments
+531024,Hosiery and socks
+531025,Clothing accessories
+531026,Nightwear
+531027,Uniforms
+531028,Swimwear
+531029,Athletic wear
+531030,T-shirts
+531031,Vests
+531032,Disposable clothing
+5311,Footwear
+531115,Boots
+531116,Shoes
+531117,Slippers
+531118,Sandals
+531119,Athletic footwear
+531120,Footwear accessories
+531121,Overshoes
+5312,"Luggage, handbags, packs and cases"
+531215,Luggage
+531216,"Purses, handbags and bags"
+531217,Wallets
+531218,Travel kits and accessories
+5313,Toiletries and personal care
+531315,Dental care
+531316,Bath and body
+531317,Therapeutic massage equipment
+531318,Tattoo equipment accessories and materials
+5314,Sewing supplies and accessories
+531415,Sewing fasteners
+531416,Miscellaneous sewing supplies
+54,"Timepieces, jewelry and gemstone products"
+5410,Jewelry
+541015,Fine jewelry
+541016,Costume jewelry
+541017,Jewelry making tools and materials
+5411,Timepieces
+541115,Wrist or pocket watches
+541116,Wall or table clocks
+541117,Watch or clock parts or accessories
+5412,Gemstones
+541215,Precious stones
+541216,Semi-precious stones
+541217,Pearls
+541218,Industrial precious or semi-precious stones
+55,"Printed media, electronic publications and accessories"
+5510,Printed media
+551015,Printed publications
+5511,Electronic reference material
+551115,Electronic publications and music
+551116,Electronic software reference material
+5512,Labeling and accessories
+551215,Signs
+551216,Labels
+551217,Signage
+551218,Identification documents
+551219,Signals
+56,"Furniture, furnishings and decoration"
+5610,Accommodation furniture
+561015,Furniture
+561016,Outdoor furniture
+561017,Office furniture
+561018,Baby and child furniture and accessories
+561019,Furniture parts and accessories
+5611,Commercial and industrial furniture
+561115,Office workstations and packages
+561116,Panel systems
+561117,Casegood and non-modular systems
+561118,Freestanding furniture
+561119,Industrial furniture
+561120,Computer support furniture
+561121,Seating
+561122,Desking systems
+561123,Auditorium or stadium or special use seating parts and accessories
+5612,"Institutional, school and educational furnishings and accessories"
+561210,Library furnishings
+561211,Art classroom furnishings
+561212,First aid room furnishings
+561213,General educational facility fixtures
+561214,Cafeteria and lunchroom furnishings
+561215,General classroom furnishings
+561216,Rest and creative play furnishings for daycare and children's facilities
+561217,General and book storage units for classrooms
+561218,Vocational classroom furnishings and fixtures
+561219,Demonstration furnishings
+561220,Laboratory furniture
+5613,Merchandising furniture and accessories
+561315,Mannequins and forms
+561316,Freestanding merchandise displays and accessories
+561317,"Merchandise fixtures, shelving, systems and accessories"
+5614,Home decor
+561415,Household ceramic ornaments
+561416,Household glass ornaments
+60,"Musical instruments, games, arts, crafts and educational equipment, materials, accessories and supplies"
+6010,Developmental and professional teaching aids and materials and accessories and supplies
+601010,Math kits
+601011,Electronic learning materials
+601012,Educational incentives
+601013,Educational stickers and supplies
+601014,Classroom awards
+601016,Educational diplomas or certificates
+601017,Teacher resource materials
+601018,Religious classroom educational resources
+601019,Alphabet skills resources and materials
+601020,Word building resource materials and accessories
+601021,Language resource materials
+601022,Phonics resource materials and accessories
+601023,Reading books and resources
+601024,Counting and early math resources and accessories
+601025,Number and basic operations resources and materials
+601026,"Problem solving, data, chance and probability teacher resource materials"
+601027,"Logical thinking, spatial perception, matching and pattern teacher resource materials"
+601028,Place value and base ten teacher resource materials
+601029,Money and time teacher resource materials
+601030,"Fractions, pentominoes and decimals teaching materials"
+601031,Geometry teacher resource materials
+601032,Algebra teacher resource materials
+601033,Precalculus and calculus teacher resource materials
+601034,Map skills and geography resources and accessories
+601035,Political science
+601036,Multicultural resources and activities
+601037,Foreign language resources
+601038,History teaching resources
+601039,"Living organisms, preserved specimens and related materials"
+601040,"Biotechnology, biochemistry, genetics, microbiology and related materials"
+601041,Body systems and related materials
+601042,"Water testing, conservation and ecology"
+601043,Astronomy
+601044,Geology and earth science
+601045,"Chemistry, electrochemistry and microchemistry"
+601046,Mechanical physics materials
+601047,Energy and power physics materials
+601048,Sound and wave physics materials
+601049,Electricity physics materials
+601050,Nuclear physics materials
+601051,"Rocketry, flight materials and supplies"
+601052,Life skills resource teaching materials
+601053,Career education teaching materials
+601054,"Independent living, money management and home economics teaching materials"
+601055,Home and interior design teaching materials
+601056,"Food preparation, nutrition and health education teaching materials"
+601057,Scrapbooks and supplies
+601058,Textile and clothing design teaching materials
+601059,"Relationships and sexuality, teen pregnancy, parenting skills and child development teaching materials"
+601060,"Curriculum guides, projects, activities and lessons"
+601061,Vocational teaching materials
+601062,Technology teaching materials
+601063,Forensic science teaching equipment and supplies
+601064,Electronics teaching equipment and supplies
+601065,Religious supplies
+601066,Aptitude and vocational testing materials
+6011,Classroom decorations and supplies
+601110,Classroom posters or charts
+601111,Bulletin board sets
+601112,Bulletin board borders and trims
+601113,Decorative letters and numbers
+601114,Special classroom decorations and decorative accessories
+6012,"Arts and crafts equipment, accessories and supplies"
+601210,Art
+601211,"Artist canvases, films, boards and papers"
+601212,"Classroom and fine art paint, media, applicators and accessories"
+601213,Arts and crafts cutting products
+601214,Picture framing
+601215,"Drawing utensils, supplies and accessories"
+601216,Study materials
+601217,Printmaking supplies and accessories
+601218,Drawing and printing inks
+601219,Textile art and fabric decorating materials and supplies
+601220,"Knitting, stitching and sewing equipment and accessories"
+601221,Craft candles
+601222,Woodworking
+601223,Basketry supplies
+601224,Stained glass supplies
+601225,Paper crafts and craft paper
+601226,Mosaics
+601227,Enameling paints and accessories
+601228,Masks
+601229,Beads or beading accessories
+601230,Foam crafts
+601231,Chenille stem crafts
+601232,Ribbon craft materials
+601233,Craft pompoms
+601234,Moving eyes materials
+601235,Leather craft materials
+601236,Glitter
+601237,Macrame craft materials and accessories
+601238,Marbling supplies and accessories
+601239,Sequins and trims
+601240,Cork craft supplies and accessories
+601241,Multicultural project materials and accessories
+601242,Complete curriculum projects
+601243,"Modeling compounds and clay, ceramics equipment and accessories"
+601244,Craft metals
+601245,Sculpture supplies and accessories
+6013,"Musical instruments, parts and accessories"
+601310,Keyboard instruments
+601311,Brass instruments
+601312,Woodwind instruments
+601313,String instruments
+601314,Percussion instruments
+601315,Musical instrument parts and accessories
+601316,Musical instrument sets
+601317,Alternative sound musical instruments
+601318,Music and dance accessories
+6014,Toys and games
+601410,Toys
+601411,Games
+601412,Active play equipment and accessories
+601413,Construction systems and children's blocks
+601414,Theatrical performance equipment and accessories
+70,"Farming, fishing, forestry and wildlife contracting services"
+7010,Fisheries and aquaculture
+701015,Fisheries operations
+701016,Fisheries oversight
+701017,Fishing industry and technology
+701018,Fishery resources
+701019,Aquaculture
+7011,Horticulture
+701115,Ornamental plants and trees
+701116,Flowering plants
+701117,"Parks, gardens and orchards"
+7012,Live animal services
+701215,Dairy industry
+701216,Livestock industry
+701217,Livestock management
+701218,Domestic animal industry
+701219,Pasture and range services
+701220,Animal health
+7013,"Land and soil preparation, management and protection"
+701315,Land and soil protection
+701316,Land and soil preparation
+701317,Land and soil management
+7014,"Crop production, management and protection"
+701415,Crop production
+701416,Crop protection
+701417,Crop management
+701418,Crop planting and cultivation
+701419,Crop harvesting
+701420,Post-harvest crop processing
+7015,Forestry
+701515,Forest crop management
+701516,Forestry industry
+701517,Forest harvesting
+701518,Forest conservation services
+701519,Forest resources
+7016,Wildlife and flora
+701615,Fauna
+701616,Flora
+701617,Ecosystems
+7017,Water resources development and oversight
+701715,Development
+701716,Monitoring
+701717,Irrigation
+701718,Drainage services
+71,"Mining, oil and gas services"
+7110,Mining services
+711015,Mining exploration
+711016,Mine drilling and blasting services
+711017,Extraction
+7111,Oil and gas exploration and drilling services
+711120,Cased hole well logging services
+711121,Open hole well logging services
+711122,Other logging services
+711123,Seismic services
+7112,Well construction and drilling services
+711210,Cement pumping services
+711211,Coiled tubing services
+711212,Core sampling services
+711214,Oilfield drill bit services
+711215,Drilling measurement services
+711216,Oil well drilling services
+711218,Gas lift services
+711219,Downhole fluid services
+711220,Well drilling services
+711221,Oilfield sand control services
+711223,Subsea well services
+711225,Gas or water control services
+711226,Well completion services
+711227,Well maintenance services
+711228,Oil well monitoring services
+711230,Integrated services
+7113,Oil and gas extraction and production enhancement services
+711310,Well fracturing services
+711311,Matrix stimulation services
+711312,Oilfield nitrogen services
+711313,Other oilfield pumping services
+711314,Well production services
+7114,Oil and gas restoration and reclamation services
+711410,Well control emergency services
+711411,Well plugging and abandonment services
+711412,Well site restoration services
+7115,Oil and gas data management and processing services
+711510,Oilfield data communication services
+711511,Oilfield data management services
+711512,Oilfield economic and risk modeling services
+711513,Oilfield interpretation services
+711514,Well engineering services
+7116,Oil and gas well project management services
+711610,Oilfield modeling services
+711611,Oilfield production engineering management
+711612,Oilfield production operations management
+711613,Field project management services
+711614,Oilfield project management services
+711615,Drilling site operation services
+711616,Other oilfield support services
+72,"Building, facility construction and maintenance services"
+7210,Building and facility maintenance and repair services
+721015,Construction support services
+721021,Pest control
+721029,Facility maintenance and repair services
+721031,Conveyor installation and repair services
+721033,Infrastructure maintenance and repair services
+7211,Residential building construction services
+721110,Single family home construction services
+721111,Multi-family dwelling construction services
+7212,Non-residential building construction services
+721210,New industrial building and warehouse construction services
+721211,Commercial and office building construction services
+721212,Agricultural building construction services
+721213,Automotive garage and service station construction services
+721214,Specialized public building construction services
+721215,Industrial plant construction services
+7214,Heavy construction services
+721410,Highway and road construction services
+721411,Infrastructure building surfacing and paving services
+721412,Marine construction services
+721413,Athletic and recreational facility construction services
+721414,Detention facility construction and repair services
+721415,Land preparation services
+721416,Mass transit system construction services
+721417,Construction machinery and equipment rental or leasing services
+7215,Specialized trade construction and maintenance services
+721510,Boiler and furnace construction and maintenance services
+721511,Plumbing construction services
+721512,"Heating, ventilation and air conditioning (HVAC) construction and maintenance services"
+721513,Painting and wallpaper installation services
+721514,Wall covering construction services
+721515,Electrical system services
+721516,Specialized communication system services
+721517,Physical and industrial security system installation services
+721518,Machinery installation maintenance and repair services
+721519,Bricklaying and masonry services
+721520,Plastering and drywall services
+721521,Acoustical and insulation services
+721522,"Terrazzo, marble, tile and mosaic services"
+721523,Carpentry services
+721524,Window and door installation and erection services
+721525,Floor installation services
+721526,"Roofing, siding and sheet metal services"
+721527,Concrete installation and repair services
+721528,Water well drilling services
+721529,Structural steel erection services
+721530,Glass and glazing services
+721531,Athletic and recreational facility construction services
+721532,"Coating, waterproofing, weatherproofing and fireproofing services"
+721533,Service station equipment installation and maintenance services
+721534,Rigging and scaffolding services
+721535,Exterior structural cleaning services
+721536,"Interior finishing, furnishing and remodeling services"
+721537,"Parking lot construction and equipment installation, maintenance and repair services"
+721539,Construction site preparation services
+721540,Specialized building and trade services
+721541,Distribution and conditioning system equipment maintenance and repair services
+721542,Instrumentation installation maintenance and repair services
+721543,Power generation and motive equipment maintenance and repair services
+721544,Pipe fitting manufacturing and maintenance services
+721545,Heavy equipment installation and maintenance services
+73,Industrial production and manufacturing services
+7310,Plastic and chemical industries
+731015,Petrochemical and plastic production
+731016,Chemical and fertilizer production
+731017,Pharmaceutical production
+731018,Biochemical and biotechnology production
+731019,Rubber production
+7311,Wood and paper industries
+731115,Wood processing
+731116,Pulp and paper processing
+7312,Metal and mineral industries
+731215,"Metal smelting, refining and forming processes"
+731216,Metal finishing
+731218,Non-metallic mineral products industry services
+7313,Food and beverage industries
+731315,Beverage processing
+731316,"Meat, poultry, fish and seafood processing"
+731317,Fruit and vegetable processing
+731318,Dairy and egg processing
+731319,"Grain, sugar, oil and fat processing"
+7314,"Fibers, textiles and fabric industries"
+731415,Fiber production
+731416,Thread and yarn processing
+731417,Fabric and leather production
+7315,Manufacturing support services
+731515,Assembly services
+731516,Packaging services
+731517,Material treatment
+731518,Converting services
+731519,Printing industry services
+731520,Filling services
+731521,Manufacturing equipment maintenance and repair services
+7316,Machinery and transportation equipment manufacturing
+731615,Machinery manufacturing
+731616,Transportation equipment manufacturing
+7317,Electrical and precision instrument manufacturing
+731715,Electrical goods manufacturing
+731716,Precision instrument manufacturing
+7318,Machining and processing services
+731810,Machining services
+731811,Coating services
+731812,Forming services
+731813,Heat treatment services
+731819,Welding services
+76,"Cleaning, decontamination and waste treatment services"
+7610,Decontamination services
+761015,Disinfection
+761016,Hazardous material decontamination
+7611,Janitorial and cleaning services
+761115,General building and office cleaning and maintenance services
+761116,Building component cleaning services
+761118,Transport vehicle cleaning
+7612,Refuse disposal and treatment
+761215,Refuse collection and disposal
+761216,Non-hazardous waste disposal
+761217,Liquid waste treatment
+761219,Hazardous waste disposal
+761220,Landfill services
+761221,Waste to fuel blending services
+761222,Waste incineration services
+761223,Recycling services
+761224,Refuse disposal and treatment fees
+7613,Toxic and hazardous waste cleanup
+761315,Nuclear waste treatment
+761316,Toxic spill cleanup
+761317,Oil spill cleanup
+77,Environmental services
+7710,Environmental management
+771015,Environmental impact assessment
+771016,Environmental planning
+771017,Environmental advisory services
+771018,Environmental auditing
+771019,Pollution investigation services
+771020,Environmental reporting services
+7711,Environmental protection
+771115,Environmental safety services
+771116,Environmental rehabilitation
+7712,"Pollution tracking, control and rehabilitation"
+771215,Air pollution
+771216,Soil pollution
+771217,Water pollution
+7713,"Pollutant tracking, monitoring or rehabilitation services"
+771316,Noise pollution
+771317,Toxic substance pollution
+78,"Transportation, storage and mail services"
+7810,Mail and cargo transport
+781015,Air freight transport
+781016,Rail freight transport
+781017,Marine freight transport
+781018,Road freight transport
+781019,Intermodal freight transport
+781020,Spacecraft freight transport
+781021,Pipeline services
+781022,"Postal, parcel and courier services"
+7811,Passenger transport
+781115,Air passenger transport
+781116,Rail passenger transport
+781117,Marine passenger transport
+781118,Road passenger transport
+781119,Space transport
+7812,Material packing and handling
+781215,Packing
+781216,Material handling services
+7813,Storage
+781315,Agricultural product warehousing
+781316,General goods storage
+781317,Bulk storage
+781318,Specialized warehousing and storage
+7814,Transport services
+781415,Transport arrangement services
+781416,Inspection
+781417,Navigation services
+781418,Terminal services
+781419,Shipping container rental services
+7818,Transportation repair or maintenance services
+781815,Vehicle maintenance and repair services
+781816,Panel and paint services
+781817,Vehicle fueling support and vehicle storage services
+781818,Aircraft maintenance and repair services
+781819,Navigation equipment maintenance and repair services
+80,"Management, business professional and administrative services"
+8010,Management advisory services
+801015,Business and corporate management consulting services
+801016,Project management
+801017,Industrial management
+8011,Human resources services
+801115,Human resources development
+801116,Temporary personnel services
+801117,Personnel recruitment
+8012,Legal services
+801215,Criminal law services
+801216,Business law services
+801217,Civil liability services
+801218,Family law services
+801219,Legal contingency fee services
+8013,Real estate services
+801315,Property or building rental and leasing
+801316,Property and building sales
+801317,Escrow and title services
+801318,Real estate management services
+8014,Marketing and distribution
+801415,Market research
+801416,Sales and business promotion activities
+801417,Distribution
+801418,Mailing services
+801419,Trade shows and exhibits
+8015,Trade policy and services
+801515,Trade facilitation
+801516,International trade services
+8016,Business administration services
+801615,Management support services
+801616,Business facilities oversight
+801617,Asset recovery services
+801618,Office equipment rental or leasing services
+81,"Engineering, research and technology based services"
+8110,Professional engineering services
+811015,Civil engineering
+811016,Mechanical engineering
+811017,Electrical and electronic engineering
+811018,Chemical engineering
+811019,Oil and gas engineering
+811020,Mining engineering
+811021,Ocean engineering
+811022,Transportation engineering
+811023,Aeronautical engineering
+811024,Electrical power transmission engineering
+811025,Permitting services
+811026,Sampling services
+811027,Instrumented control system design and engineering services
+8111,Computer services
+811115,Software or hardware engineering
+811116,Computer programmers
+811117,Management information systems (MIS)
+811118,System and system component administration services
+811119,Information retrieval systems
+811120,Data services
+811121,Internet services
+811122,Software maintenance and support
+811123,Computer hardware maintenance and support
+811124,Computer hardware rental or leasing services
+811125,Computer software license rental or leasing services
+8112,Economics
+811215,Economic analysis
+811216,Monetary systems and issuance
+8113,Statistics
+811315,Methodology and analysis
+8114,Manufacturing technologies
+811415,Quality control
+811416,Supply chain management
+811417,Production planning and control
+811418,Facilities management
+811419,Manufacturing technology research and development services
+8115,Earth science services
+811515,Meteorology
+811516,Cartography
+811517,Geology
+811518,Oceanography and hydrology
+811519,Geophysics
+8116,Information technology service delivery
+811615,Access management services
+811616,Email and messaging services
+811617,Telecommunication services
+811618,Voice and data or multimedia equipment or platform rental or leasing services
+82,"Editorial, design, graphic and fine art services"
+8210,Advertising
+821015,Print advertising
+821016,Broadcast advertising
+821017,Aerial advertising
+821018,Advertising agency services
+821019,Media placement and fulfillment
+8211,Writing and translations
+821115,Technical writing
+821116,Non-technical writing
+821117,Creative writing
+821118,Editorial and support services
+821119,News and publicity services
+821120,In-person language interpretation services
+8212,Reproduction services
+821215,Printing
+821216,Engraving
+821217,Photocopying
+821218,Publishing
+821219,Bookbinding
+8213,Photographic services
+821315,Film processing services
+821316,Photographers and cinematographers
+8214,Graphic design
+821415,Art design services
+821416,Graphic display services
+8215,Professional artists and performers
+821515,Visual arts services
+821516,Circus performers
+821517,Performing arts professionals
+83,Public utilities and public sector related services
+8310,Utilities
+831015,Water and sewer utilities
+831016,Oil and gas utilities
+831018,Electric utilities
+831019,Energy conservation
+8311,Telecommunications media services
+831115,Local and long distance telephone communications
+831116,Mobile communications services
+831117,Facsimile and telegraph services
+831118,Television services
+831119,Radio services
+831122,Enhanced telecommunications services
+831123,Fiber telecommunications services
+831124,Switched dial-up and leased dedicated line circuit telecommunications services
+831125,Backbone capacities
+831126,Customer access
+8312,Information services
+831215,Libraries
+831216,Information centers
+831217,Mass communication services
+84,Financial and insurance services
+8410,Development finance
+841015,Development assistance
+841016,Aid financing
+841017,Debt management
+8411,Accounting and auditing services
+841115,Accounting services
+841116,Audit services
+841117,Corporate finance
+841118,Taxation issues and preparation
+8412,Banking and investment
+841215,Banking institutions
+841216,"Funds transfer, clearance and exchange services"
+841217,Investment advice
+841218,Securities and commodities markets services
+841219,Mortgage banking
+841220,Safe deposit box services
+8413,Insurance and retirement services
+841315,"Insurance services for structures, property and possessions"
+841316,"Life, health and accident insurance"
+841317,Pension funds
+841318,Retirement funds
+8414,Credit agencies
+841415,Government credit agencies
+841416,Personal credit agencies
+841417,Business credit agencies
+85,Healthcare services
+8510,Comprehensive health services
+851015,Healthcare centers
+851016,Healthcare provider support persons
+851017,Health administration services
+8511,Disease prevention and control
+851115,Communicable disease prevention and control
+851116,Non-communicable disease prevention and control
+851117,Disease vector management and control
+8512,Medical practice
+851215,Primary care practitioner services
+851216,Medical doctor specialist services
+851217,Healthcare provider specialist services
+851218,Medical laboratories
+851219,Pharmacists
+851220,Dental services
+851221,Rehabilitation services
+851222,Individual health screening and assessment services
+8513,"Medical science, research and experimentation"
+851315,Experimental medicine services
+851316,Medical ethics
+851317,Medical science and research
+8514,Alternative and holistic medicine
+851415,Healers
+851416,Herbal treatments
+851417,Homeopathic practice
+8515,Food and nutrition services
+851515,Food technology
+851516,Nutrition issues
+851517,Food policy planning and aid
+8516,"Medical surgical equipment maintenance, refurbishment and repair services"
+851615,Medical or surgical equipment repair
+8517,Death and dying support services
+851715,Funeral and associated services
+851716,Hospice care
+86,Education and training services
+8610,Vocational training
+861015,"Agriculture, forestry and other natural resources training services"
+861016,Scientific vocational training services
+861017,Non-scientific vocational training services
+861018,In-service training and workforce development
+8611,Alternative educational systems
+861115,Distance learning services
+861116,Adult education
+861117,Language schooling
+861118,Student exchanges
+8612,Educational institutions
+861215,Elementary and secondary schools
+861216,Junior colleges
+861217,Universities and polytechnics
+861218,Professional schools
+8613,Specialized educational services
+861315,Fine arts
+861316,Music and drama
+861317,"Vehicle, ship and aircraft driving and piloting"
+861318,Military education
+861319,Schools for people with disabilities
+861320,Management education and training services
+8614,Educational facilities
+861415,Educational guidance services
+861416,Student organizations
+861417,Educational technology
+90,"Travel, food, lodging and entertainment services"
+9010,Restaurants and catering
+901015,Eating and drinking establishments
+901016,Banquet and catering services
+901017,Cafeteria services
+901018,Take-out and delivery food services
+9011,"Hotels, lodging and meeting facilities"
+901115,Hotels and motels and inns
+901116,Meeting facilities
+901117,Camping facilities
+901118,Hotel rooms
+9012,Travel facilitation
+901215,Travel agents
+901216,Travel document assistance
+901217,Guides and interpreters
+901218,Travel emergency assistance services
+9013,Performing arts
+901315,Live performances
+901316,Recorded performances or films
+9014,Commercial sports
+901415,Professional sporting events
+901416,Sporting event promotion and sponsorship
+901417,Amateur and recreational sports
+9015,Entertainment services
+901515,Tourist attractions
+901516,Traveling shows
+901517,Amusement parks
+901518,Carnivals and fairs
+901519,Gambling and betting establishments
+901520,Night clubs and dance halls
+901521,Concierge services
+91,Personal and domestic services
+9110,Personal appearance
+911015,"Spa, workout and rejuvenation facilities"
+911016,Face and body care
+911017,Hair care
+911018,Clothing rental
+911019,Fashion consultants
+9111,Domestic and personal assistance
+911115,Laundry services
+911116,Household assistance and care
+911117,Consumer buying and bartering services
+911118,Personal item care and storage
+911119,Respite care services
+92,"National defense, public order, security and safety services"
+9210,Public order and safety
+921015,Police services
+921016,Fire services
+921017,Jail and prison systems
+921018,Court systems
+921019,Rescue services
+9211,Military services and national defense
+921115,International peacekeeping and security
+921116,Disarmament
+921117,Military science and research
+921118,Military personnel and discipline
+921119,Military police
+921120,Military zones
+921121,Nuclear warfare
+921122,Military tactics
+921123,Military bases
+921124,Armed conflicts and incidents
+9212,Security and personal safety
+921215,Guard services
+921216,Detective services
+921217,Security system services
+921218,Armored car and valuables transport services
+921219,Marine security services
+93,Politics and civic affairs services
+9310,Political systems and institutions
+931015,Political bodies
+931016,Political officials
+931017,Legislative bodies and practice
+9311,Socio-political conditions
+931115,Political movements
+931116,Political representation and participation
+9312,International relations
+931215,Diplomacy
+931216,International relations and cooperation
+931217,International organizations
+9313,Humanitarian aid and relief
+931315,Refugee programs
+931316,Food and nutrition policy planning and programs
+931317,Health programs
+931318,Disaster preparedness and relief
+9314,Community and social services
+931415,Social development and services
+931416,Population
+931417,Culture
+931418,Employment
+931419,Rural development
+931420,Urban development
+931421,Regional development
+9315,Public administration and finance services
+931515,Public administration
+931516,Public finance
+931517,Currencies
+9316,Taxation
+931615,Income tax
+931616,Taxes other than income tax
+931617,Tax administration
+931618,Taxation issues
+9317,Trade policy and regulation
+931715,Trade policy
+931716,International trade
+931717,Customs administration and compliance
+931718,Trade analysis
+94,Organizations and clubs
+9410,Work related organizations
+941015,Business associations
+941016,Professional associations
+941017,Staff associations
+941018,Trade unions
+9411,Religious organizations
+941117,Religious residences
+941118,Pilgrimage organizations and services
+941119,Missionary services
+941120,Denominational services
+9412,Clubs
+941215,Sports clubs
+941216,Hobby clubs
+941217,Amateur clubs
+941218,Social clubs
+9413,"Civic organizations, associations and movements"
+941315,Non-governmental organizations
+941316,Charity organizations
+941317,Green associations
+941318,Movements
+941319,Animal protection associations
+941320,Human rights advocacy and defense associations
+95,"Land, buildings, structures and thoroughfares"
+9510,Land parcels
+951015,Residential lots
+951016,Commercial lots
+951017,Industrial lots
+951018,Government land lots
+951019,Agricultural land
+9511,Thoroughfares
+951115,Limited traffic thoroughfares
+951116,Open traffic thoroughfares
+9512,Permanent buildings and structures
+951215,Commercial and entertainment buildings and structures
+951216,Transport buildings and structures
+951217,Public buildings and structures
+951218,Utility buildings and structures
+951219,Educational and administrative buildings and structures
+951220,Hospital buildings and structures
+951221,Accommodation buildings and structures
+951223,Health and sports buildings and structures
+951224,Industrial buildings and structures
+951225,"Farming, crop and fishing buildings and structures"
+951226,Religious buildings and structures
+951227,Defense buildings and structures
+9513,Portable buildings and structures
+951315,Platforms and grandstands
+951316,Portable commercial and industrial buildings and structures
+951317,Tents and membrane structures
+9514,Prefabricated buildings and structures
+951415,Prefabricated farm buildings and structures
+951416,Prefabricated residential buildings and structures
+951417,Prefabricated commercial and industrial buildings and structures
+951418,Prefabricated emergency and relief buildings and structures
+951419,Prefabricated medical buildings and structures
