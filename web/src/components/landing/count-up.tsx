@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Lang } from "@/i18n/lang";
 import { animateProgress } from "@/lib/ease";
-import { formatCop, formatInt, formatPercent, formatTrillions } from "@/lib/format";
+import { formatCop, formatInt, formatPercent } from "@/lib/format";
 import { useMotionAllowed } from "@/lib/motion";
 import { startsBelowFold, useInViewOnce } from "@/lib/use-in-view-once";
 
-type CountFormat = "int" | "percent" | "trillions" | "cop";
+type CountFormat = "int" | "percent" | "cop";
 
 function format(value: number, kind: CountFormat, lang: Lang): string {
   if (kind === "percent") return formatPercent(value, lang);
-  if (kind === "trillions") return formatTrillions(value, lang);
   if (kind === "cop") return formatCop(value, lang);
   return formatInt(value, lang);
 }

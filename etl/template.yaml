@@ -1,0 +1,70 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: mipyme daily ETL. Downloads SECOP II open data, loads the backend's tables and revalidates the cache.
+
+Parameters:
+  AppName:
+    Type: String
+    Default: mipyme
+  EnvironmentName:
+    Type: String
+    AllowedValues: [preview, production]
+  BranchName:
+    Type: String
+    Description: The backend branch the load writes to (mvp for git deploys of mvp, main for production).
+  DatosGovAppToken:
+    Type: String
+    NoEcho: true
+
+Resources:
+  EtlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub mipyme-etl-${EnvironmentName}
+      CodeUri: build/package/
+      Handler: mipyme_etl.handler.handler
+      Runtime: python3.13
+      Architectures: [arm64]
+      MemorySize: 512
+      Timeout: 900
+      LoggingConfig:
+        LogGroup: !Ref EtlLogGroup
+      Environment:
+        Variables:
+          AMPLIFY_APP: !Ref AppName
+          AMPLIFY_ENV: !Ref EnvironmentName
+          AMPLIFY_BRANCH: !Ref BranchName
+          DATOS_GOV_APP_TOKEN: !Ref DatosGovAppToken
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: FindRelayAndUsage
+              Effect: Allow
+              Action: amplifygen3:GetBranch
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/branch/${BranchName}
+            - Sid: ConnectToBranch
+              Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/branch/${BranchName}
+            - Sid: FindActiveDeployments
+              Effect: Allow
+              Action: amplifygen3:GetAlias
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/alias/${EnvironmentName}
+            - Sid: RevalidateCache
+              Effect: Allow
+              Action: amplifygen3:StartCacheRevalidation
+              Resource: !Sub arn:aws:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/${EnvironmentName}/deployment/*
+            - Sid: MintRelayToken
+              Effect: Allow
+              Action: signin:CreateOAuth2Token
+              Resource: !Sub arn:aws:signin:${AWS::Region}:${AWS::AccountId}:service-principal/amplifygen3.amazonaws.com
+
+  EtlLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/mipyme-etl-${EnvironmentName}
+      RetentionInDays: 14
+
+Outputs:
+  FunctionName:
+    Value: !Ref EtlFunction

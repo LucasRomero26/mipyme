@@ -46,7 +46,7 @@
   .deal img { width: clamp(64px, 19.3cqw, 112px); height: clamp(64px, 19.3cqw, 112px); object-fit: cover; border-radius: clamp(12px, 3.1cqw, 18px); flex: none; }
   .deal > div { min-width: 0; }
   .deal .k { display: block; font-size: clamp(10px, 2.07cqw, 12px); font-weight: 600; color: var(--slate); margin-bottom: 2px; }
-  .deal .t { font-size: clamp(12px, 2.6cqw, 15px); font-weight: 600; line-height: 1.3; }
+  .deal .t { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(12px, 2.6cqw, 15px); font-weight: 600; line-height: 1.3; }
   .deal .e { font-size: clamp(10px, 2.07cqw, 12px); color: var(--slate); margin-top: 2px; line-height: 1.35; }
   .deal .v { font-size: clamp(17px, 4.5cqw, 26px); font-weight: 600; letter-spacing: -0.02em; margin-top: 0.25em; line-height: 1.1; }
   .deal .tag { margin-top: 0.5em; background: var(--white); }
@@ -68,6 +68,7 @@
   .live .cell:first-child { border-left: 0; padding-left: 0; }
   .live .v { font-size: clamp(24px, 2.6vw, 32px); font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
   .live .v.pending { color: var(--slate); }
+  .live .stale { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--amber-soft); color: #6E4700; font-size: 13px; line-height: 1.35; }
   .live .v b, .argument .big b { font-weight: inherit; }
   .live .l { font-size: 14px; color: var(--slate); }
   .live .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: middle; }

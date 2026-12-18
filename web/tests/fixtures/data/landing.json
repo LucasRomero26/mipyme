@@ -1,0 +1,14 @@
+[
+  {
+    "openCount": 262,
+    "openValue": 7067825248275,
+    "updatedAt": "2026-12-18T10:00:00Z",
+    "featured": {
+      "id": "CO1.REQ.0000001",
+      "name": "Mantenimiento de la infraestructura física de la sede educativa rural",
+      "entity": "MUNICIPIO DE EJEMPLO",
+      "basePrice": 115000000,
+      "deadline": "2026-12-21T13:00:00Z"
+    }
+  }
+]

@@ -1,7 +1,7 @@
 import { dictionaries, translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { formatCop, formatPercent, formatTime } from "@/lib/format";
-import type { LandingFigures } from "@/lib/landing-figures";
+import type { LandingFigures } from "@/lib/data/landing";
+import { formatCop, formatPercent } from "@/lib/format";
 import { localePath } from "@/lib/routes";
 import { cssVars } from "@/lib/css-vars";
 import { CheckIcon, PersonIcon } from "../icons";
@@ -12,6 +12,7 @@ import { CountUp } from "./count-up";
 import { Finder } from "./finder";
 import { HeroShowcase } from "./hero-showcase";
 import { HowItWorks } from "./how-it-works";
+import { LastUpdate } from "./last-update";
 import { PriceBand } from "./price-band";
 import { Reveal } from "./reveal";
 import "./landing.css";
@@ -61,7 +62,7 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
                 ))}
               </ul>
             </div>
-            <HeroShowcase lang={lang} />
+            <HeroShowcase lang={lang} featured={figures?.featured ?? null} />
           </div>
         </section>
 
@@ -78,11 +79,11 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
               <div className="l">{t("liveMoney")}</div>
             </div>
             <div className="cell">
-              {figures ? <div className="v num"><CountUp value={figures.singleBidderShare} kind="percent" lang={lang} /></div> : pending}
+              {pending}
               <div className="l">{t("liveSingle")}</div>
             </div>
             <div className="cell">
-              {figures ? <div className="v num">{t("today", { t: formatTime(new Date(figures.updatedAt), lang) })}</div> : pending}
+              {figures ? <LastUpdate updatedAt={figures.updatedAt} lang={lang} /> : pending}
               <div className="l">{t("liveUpdated")}</div>
             </div>
           </div>
@@ -104,9 +105,7 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
               <h2>{t("argTitle")}</h2>
               <p>{t("argText")}</p>
               <div className="arg-money">
-                <div className={`big num${figures ? "" : " pending"}`}>
-                  {figures ? <CountUp value={figures.awardedTrillions} kind="trillions" lang={lang} delay={300} ms={1800} /> : t("dataPending")}
-                </div>
+                <div className="big num pending">{t("dataPending")}</div>
                 <div className="big-l">{t("argMoneyL")}</div>
               </div>
             </div>

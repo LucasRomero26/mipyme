@@ -54,3 +54,9 @@ Goal: before writing the real app, prove on the Amplify Basic plan (us-east-2) t
 - Lambda, EventBridge Scheduler, CloudWatch Logs, CloudFormation, S3 (SAM artifacts, 23 MB): month to date, Lambda 0.0000012 USD offset by a data transfer credit; everything else 0.
 - Cost Explorer API requests cost 0.01 USD each: three were made (about 0.03 USD, covered by credits). Read billing in the console instead.
 - **Net cost of the spike: 0 USD.**
+
+## 2026-12-18: MVP, first real data
+
+- **The processes dataset can fall behind.** On 18 December, `p6dx-8zbt` had been refreshed the day before, yet its newest publication was from 10 December, and publications had dropped from about 6,000 a day to a handful since 5 December. The contracts dataset was up to date (16 December). With short offer windows, almost every *mínima cuantía* (the MiPyme's typical process) had already closed by the time it reached the open data: only 1 of the 262 open competitive processes was a *mínima cuantía*. The ETL now records the newest publication it sees, alongside its own load time.
+- **A third of open processes link to SECOP's login page.** 128 of 353 rows with a future deadline had a `urlproceso` pointing to the login screen instead of the opportunity detail. For those the app keeps the process reference to offer a SECOP search.
+- **Next.js keeps `unstable_cache` results between builds** (`.next/cache/fetch-cache`). A build without data cached "no data", and the next build with data reused it. The Amplify build command now deletes that folder first, so a deployment never prerenders an older load.

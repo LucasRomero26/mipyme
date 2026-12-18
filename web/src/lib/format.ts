@@ -33,6 +33,10 @@ export function formatTime(date: Date, lang: Lang): string {
   return new Intl.DateTimeFormat(intlLocale(lang), { hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE }).format(date);
 }
 
+export function formatDayMonth(date: Date, lang: Lang): string {
+  return new Intl.DateTimeFormat(intlLocale(lang), { day: "numeric", month: "short", timeZone: TIME_ZONE }).format(date);
+}
+
 export function formatShortMonth(monthIndex: number, year: number, lang: Lang): string {
   return new Intl.DateTimeFormat(intlLocale(lang), { month: "short", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, monthIndex, 15)))

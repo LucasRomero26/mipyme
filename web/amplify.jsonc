@@ -1,12 +1,20 @@
 {
   "name": "mipyme",
-  "deploy": {
-    "install": "npm ci",
-    "build": "npx @aws-amplifygen3/adapter-nextjs",
-    "output_directory": ".amplify"
-  },
   "env": {
     "production": {},
     "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "rm -rf .next/cache/fetch-cache && npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "mipyme",
+      "emailAndPassword": {
+        "enabled": false
+      }
+    }
   }
 }

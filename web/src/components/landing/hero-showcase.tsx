@@ -6,14 +6,44 @@ import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { cssVars } from "@/lib/css-vars";
 import { animateProgress } from "@/lib/ease";
-import { formatCop } from "@/lib/format";
+import type { FeaturedProcess } from "@/lib/data/landing";
+import { formatCop, formatDayMonth } from "@/lib/format";
+import { daysLeft } from "@/lib/freshness";
 import { useMotionAllowed } from "@/lib/motion";
+import { useNow } from "@/lib/use-now";
 import { CheckMark } from "../icons";
 
 const SINGLE_BIDDER_IN_TEN = 4;
 
-export function HeroShowcase({ lang }: { lang: Lang }) {
+// Shown until the first load brings a real open process.
+const ILLUSTRATIVE_DAYS_LEFT = 12;
+const ILLUSTRATIVE_PRICE = 143_900_000;
+
+type Deal = { name: string; entity: string; basePrice: number; closing: string };
+
+// The featured process while it still takes offers; the illustrative one before the first load, or once the
+// cached page outlives the featured deadline.
+function useDeal(lang: Lang, featured: FeaturedProcess | null): Deal {
   const t = translator(lang);
+  const now = useNow();
+  const illustrative = {
+    name: t("dealTitle"),
+    entity: t("dealEntity"),
+    basePrice: ILLUSTRATIVE_PRICE,
+    closing: t("closesIn", { n: ILLUSTRATIVE_DAYS_LEFT }),
+  };
+  if (!featured) return illustrative;
+  const deadline = new Date(featured.deadline);
+  if (!now) return { ...featured, closing: t("closesOn", { d: formatDayMonth(deadline, lang) }) };
+  if (deadline <= now) return illustrative;
+  const days = daysLeft(deadline, now);
+  const closing = days === 0 ? t("closesToday") : days === 1 ? t("closesTomorrow") : t("closesIn", { n: days });
+  return { ...featured, closing };
+}
+
+export function HeroShowcase({ lang, featured }: { lang: Lang; featured: FeaturedProcess | null }) {
+  const t = translator(lang);
+  const deal = useDeal(lang, featured);
   const ref = useRef<HTMLDivElement>(null);
   const motion = useMotionAllowed();
   const [ready, setReady] = useState(false);
@@ -78,10 +108,10 @@ export function HeroShowcase({ lang }: { lang: Lang }) {
         <Image src="/img/contrato.webp" alt="" width={480} height={480} sizes="112px" />
         <div>
           <small className="k">{t("dealKicker")}</small>
-          <div className="t">{t("dealTitle")}</div>
-          <div className="e">{t("dealEntity")}</div>
-          <div className="v num">{formatCop(143_900_000, lang)}</div>
-          <span className="tag">{t("closesIn", { n: 12 })}</span>
+          <div className="t">{deal.name}</div>
+          <div className="e">{deal.entity}</div>
+          <div className="v num">{formatCop(deal.basePrice, lang)}</div>
+          <span className="tag">{deal.closing}</span>
         </div>
       </div>
     </div>
