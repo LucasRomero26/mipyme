@@ -2,6 +2,7 @@ import argparse
 import os
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import boto3
@@ -81,13 +82,16 @@ def revalidate(target: Target, tags: list[str], paths: list[str]) -> dict:
     return {"deployments": deployment_ids, "warm_seconds": _warm(alias["Url"], paths, revalidated_at)}
 
 
+# Each sector's planned purchases is its own path, so dozens are warmed after every daily load.
+WARM_WORKERS = 4
+
+
 def _warm(site: str, paths: list[str], revalidated_at: float, seconds_per_path: int = 120) -> dict:
     # The first visit after a revalidation gets the old copy and rebuilds it in the background, which wakes the
     # database. Visiting here moves that wake into the load, while the database is already awake (ADR 0001).
     # A copy younger than the revalidation (its Age header) proves the path was rebuilt. A failed visit does not
     # fail the run: the load is already committed.
-    seconds: dict[str, float | str] = {}
-    for path in paths:
+    def visit(path: str) -> float | str:
         give_up_at = time.time() + seconds_per_path
         try:
             while True:
@@ -97,15 +101,15 @@ def _warm(site: str, paths: list[str], revalidated_at: float, seconds_per_path: 
                     age = int(response.headers.get("Age") or 0)
                 elapsed = time.time() - revalidated_at
                 if age < elapsed - 1:
-                    seconds[path] = round(elapsed, 1)
-                    break
+                    return round(elapsed, 1)
                 if time.time() > give_up_at:
-                    seconds[path] = "not rebuilt in time"
-                    break
+                    return "not rebuilt in time"
                 time.sleep(5)
         except OSError as error:
-            seconds[path] = f"failed: {error}"
-    return seconds
+            return f"failed: {error}"
+
+    with ThreadPoolExecutor(max_workers=WARM_WORKERS) as pool:
+        return dict(zip(paths, pool.map(visit, paths), strict=True))
 
 
 def database_usage(target: Target) -> dict:
