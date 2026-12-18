@@ -1,12 +1,5 @@
 [
   {
-    "category": "471318",
-    "contracts": 412,
-    "singleBidder": 149,
-    "medianBidders": 2,
-    "level": "some"
-  },
-  {
     "category": "471317",
     "contracts": 88,
     "singleBidder": 45,
@@ -14,11 +7,25 @@
     "level": "low"
   },
   {
+    "category": "471318",
+    "contracts": 412,
+    "singleBidder": 149,
+    "medianBidders": 2,
+    "level": "some"
+  },
+  {
     "category": "502017",
     "contracts": 3,
     "singleBidder": 2,
     "medianBidders": 1,
     "level": "insufficient"
+  },
+  {
+    "category": "721029",
+    "contracts": 1406,
+    "singleBidder": 611,
+    "medianBidders": 2,
+    "level": "some"
   },
   {
     "category": "721410",

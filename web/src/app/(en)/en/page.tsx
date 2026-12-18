@@ -1,5 +1,6 @@
 import { Landing } from "@/components/landing/landing";
 import { getLandingFigures } from "@/lib/data/landing";
+import { getWeeklyFigures } from "@/lib/data/weekly-figures";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata("en", "/");
@@ -8,5 +9,6 @@ export const metadata = pageMetadata("en", "/");
 export const revalidate = 604800;
 
 export default async function EnglishHome() {
-  return <Landing lang="en" figures={await getLandingFigures()} />;
+  const [figures, weekly] = await Promise.all([getLandingFigures(), getWeeklyFigures()]);
+  return <Landing lang="en" figures={figures} weekly={weekly} />;
 }

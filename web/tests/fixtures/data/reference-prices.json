@@ -1,0 +1,58 @@
+[
+  {
+    "code": "471318",
+    "method": "minima_cuantia",
+    "contracts": 212,
+    "p25": 18000000,
+    "median": 30000000,
+    "p75": 52000000
+  },
+  {
+    "code": "4713",
+    "method": "minima_cuantia",
+    "contracts": 640,
+    "p25": 15000000,
+    "median": 26000000,
+    "p75": 48000000
+  },
+  {
+    "code": "721029",
+    "method": "minima_cuantia",
+    "contracts": 749,
+    "p25": 23940392,
+    "median": 36652121,
+    "p75": 58462272
+  },
+  {
+    "code": "7210",
+    "method": "minima_cuantia",
+    "contracts": 1980,
+    "p25": 22000000,
+    "median": 34000000,
+    "p75": 55000000
+  },
+  {
+    "code": "761115",
+    "method": "subasta_inversa",
+    "contracts": 64,
+    "p25": 120000000,
+    "median": 190000000,
+    "p75": 300000000
+  },
+  {
+    "code": "7611",
+    "method": "menor_cuantia",
+    "contracts": 27,
+    "p25": 150000000,
+    "median": 230000000,
+    "p75": 340000000
+  },
+  {
+    "code": "801015",
+    "method": "concurso_meritos",
+    "contracts": 310,
+    "p25": 95000000,
+    "median": 180000000,
+    "p75": 420000000
+  }
+]

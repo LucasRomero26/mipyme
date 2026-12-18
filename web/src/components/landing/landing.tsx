@@ -1,10 +1,14 @@
 import { dictionaries, translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import type { LandingFigures } from "@/lib/data/landing";
-import { formatCop, formatPercent } from "@/lib/format";
+import type { WeeklyFigures } from "@/lib/data/weekly-figures";
+import { formatCop, formatInt, formatPercent } from "@/lib/format";
+import { bandPositions, type ReferencePrice } from "@/lib/reference-price";
 import { localePath } from "@/lib/routes";
 import { cssVars } from "@/lib/css-vars";
 import { CheckIcon, PersonIcon } from "../icons";
+import { LEVEL_LABELS } from "../results/labels";
+import { PriceBand } from "../price-band";
 import { RichText } from "../rich-text";
 import { SiteFooter } from "../site/site-footer";
 import { SiteHeader } from "../site/site-header";
@@ -13,7 +17,6 @@ import { Finder } from "./finder";
 import { HeroShowcase } from "./hero-showcase";
 import { HowItWorks } from "./how-it-works";
 import { LastUpdate } from "./last-update";
-import { PriceBand } from "./price-band";
 import { Reveal } from "./reveal";
 import "./landing.css";
 
@@ -33,12 +36,22 @@ function Checks({ items }: { items: string[] }) {
   );
 }
 
-export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures | null }) {
+// The pin marks the typical value, since the example has no contract of its own.
+function bandProps(price: ReferencePrice) {
+  const { lo, hi, at } = bandPositions(price, price.median);
+  return { low: lo, high: hi, at };
+}
+
+type Props = { lang: Lang; figures: LandingFigures | null; weekly: WeeklyFigures | null };
+
+export function Landing({ lang, figures, weekly }: Props) {
   const t = translator(lang);
   const cop = (v: number) => formatCop(v, lang);
   const search = "#buscar";
   const pending = <span className="v num pending">{t("dataPending")}</span>;
   let aloneOrder = 0;
+  const competition = weekly?.exampleCompetition ?? null;
+  const price = weekly?.examplePrice ?? null;
 
   return (
     <>
@@ -79,7 +92,13 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
               <div className="l">{t("liveMoney")}</div>
             </div>
             <div className="cell">
-              {pending}
+              {weekly?.contracts ? (
+                <div className="v num">
+                  <CountUp value={weekly.singleBidder / weekly.contracts} kind="percent" lang={lang} />
+                </div>
+              ) : (
+                pending
+              )}
               <div className="l">{t("liveSingle")}</div>
             </div>
             <div className="cell">
@@ -105,8 +124,12 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
               <h2>{t("argTitle")}</h2>
               <p>{t("argText")}</p>
               <div className="arg-money">
-                <div className="big num pending">{t("dataPending")}</div>
-                <div className="big-l">{t("argMoneyL")}</div>
+                {weekly ? (
+                  <div className="big num">{cop(weekly.awardedValue)}</div>
+                ) : (
+                  <div className="big num pending">{t("dataPending")}</div>
+                )}
+                <div className="big-l">{weekly ? t("argMoneyL", { year: String(weekly.valueYear) }) : t("argMoneyLPending")}</div>
               </div>
             </div>
             <figure className="arg-viz">
@@ -141,25 +164,40 @@ export function Landing({ lang, figures }: { lang: Lang; figures: LandingFigures
                   <h3>{t("exCaseTitle")}</h3>
                   <p>{t("exCaseSub")}</p>
                 </div>
-                <span className="hw-tag">{t("lvlLow")}</span>
+                {competition && <span className={`hw-tag ${competition.level}`}>{t(LEVEL_LABELS[competition.level])}</span>}
               </div>
               <div className="ex-stats">
-                <div className="rv" style={cssVars({ d: ".15s" })}><CountUp value={41} lang={lang} delay={400} className="num" /><span>{t("exStat1")}</span></div>
-                <div className="rv hi" style={cssVars({ d: ".25s" })}><CountUp value={0.62} kind="percent" lang={lang} delay={500} className="num" /><span>{t("exStat2")}</span></div>
-                <div className="rv" style={cssVars({ d: ".35s" })}><CountUp value={151e6} kind="cop" lang={lang} delay={600} className="num" /><span>{t("exStat3")}</span></div>
+                <div className="rv" style={cssVars({ d: ".15s" })}>
+                  {competition ? <CountUp value={competition.contracts} lang={lang} delay={400} className="num" /> : pending}
+                  <span>{t("exStat1")}</span>
+                </div>
+                <div className="rv hi" style={cssVars({ d: ".25s" })}>
+                  {competition?.contracts ? (
+                    <CountUp value={competition.singleBidder / competition.contracts} kind="percent" lang={lang} delay={500} className="num" />
+                  ) : (
+                    pending
+                  )}
+                  <span>{t("exStat2")}</span>
+                </div>
+                <div className="rv" style={cssVars({ d: ".35s" })}>
+                  {price ? <CountUp value={price.median} kind="cop" lang={lang} delay={600} className="num" /> : pending}
+                  <span>{t("exStat3")}</span>
+                </div>
               </div>
-              <div className="ex-price">
-                <div className="hw-h"><span>{t("exPriceT")}</span></div>
-                <PriceBand
-                  low={29} high={74} at={47}
-                  typicalLabel={t("pbTypical")} typical={cop(151e6)}
-                  lowLabel={t("pbLow")} rangeLabel={t("rangeLabel")} highLabel={t("pbHigh")}
-                  lowTick={cop(92e6)} highTick={cop(238e6)}
-                />
-                <p className="ex-foot">
-                  <RichText template={dictionaries[lang].exFoot} values={{ lo: <b>{cop(92e6)}</b>, hi: <b>{cop(238e6)}</b> }} />
-                </p>
-              </div>
+              {price && (
+                <div className="ex-price">
+                  <div className="hw-h"><span>{t("exPriceT")}</span></div>
+                  <PriceBand
+                    {...bandProps(price)}
+                    typicalLabel={t("pbTypical")} typical={cop(price.median)}
+                    lowLabel={t("pbLow")} rangeLabel={t("rangeLabel")} highLabel={t("pbHigh")}
+                    lowTick={cop(price.p25)} highTick={cop(price.p75)}
+                  />
+                  <p className="ex-foot">
+                    <RichText template={dictionaries[lang].exFoot} values={{ n: formatInt(price.contracts, lang), lo: <b>{cop(price.p25)}</b>, hi: <b>{cop(price.p75)}</b> }} />
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </Reveal>

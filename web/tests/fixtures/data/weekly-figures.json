@@ -1,0 +1,20 @@
+[
+  {
+    "contracts": 182410,
+    "singleBidder": 65670,
+    "valueYear": 2025,
+    "awardedValue": 41250000000000,
+    "exampleCompetition": {
+      "contracts": 1406,
+      "singleBidder": 611,
+      "medianBidders": 2,
+      "level": "some"
+    },
+    "examplePrice": {
+      "contracts": 749,
+      "p25": 23940392,
+      "median": 36652121,
+      "p75": 58462272
+    }
+  }
+]

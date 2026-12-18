@@ -11,6 +11,7 @@ import { dayRelation, daysLeft, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/fre
 import { lastSearch, openedFromResults } from "@/lib/last-search";
 import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcess, type OpenProcessesFile } from "@/lib/open-processes-file";
 import { durationLabel, findProcess, SECOP_SEARCH_URL } from "@/lib/process-detail";
+import { findReferencePrice } from "@/lib/reference-price";
 import { localePath, processPath } from "@/lib/routes";
 import { decodeSectorIndicators, sectorIndicatorsUrl } from "@/lib/sector-indicators-file";
 import { useNow } from "@/lib/use-now";
@@ -19,6 +20,7 @@ import { dueLabel, LEVEL_LABELS, METHOD_LABELS, placeOf } from "../results/label
 import { useDataFile } from "../results/use-data-file";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { CompetitionCard, type Figures } from "./competition-card";
+import { PriceCard, type PriceFigures } from "./price-card";
 
 const SOON_DAYS = 3;
 const MESSAGE_MS = 5000;
@@ -103,6 +105,11 @@ function Detail({ lang, process: p, updatedAt }: { lang: Lang; process: OpenProc
     ? null
     : sectorFile.status === "ready"
       ? { status: "ready", competition: sectorFile.data.categories.get(category) ?? null }
+      : { status: sectorFile.status };
+  const priceFigures: PriceFigures | null = !category
+    ? null
+    : sectorFile.status === "ready"
+      ? { status: "ready", found: findReferencePrice(sectorFile.data.prices, category, p.method) }
       : { status: sectorFile.status };
   const weeklyAt = indicators.status === "ready" ? indicators.data.updatedAt : null;
   const competitionStale = !!weeklyAt && !!now && isStale(new Date(weeklyAt), now, WEEKLY_STALE_AFTER_MS);
@@ -200,6 +207,16 @@ function Detail({ lang, process: p, updatedAt }: { lang: Lang; process: OpenProc
               if (sectorFile.status === "error") sectorFile.retry();
             }}
           />
+          {priceFigures && category && (
+            <PriceCard
+              lang={lang}
+              category={categoryLabel(category, categories, lang)}
+              method={p.method}
+              value={p.price}
+              figures={priceFigures}
+              onRetry={sectorFile.retry}
+            />
+          )}
         </div>
         <aside className="col">
           <section className="card rv">

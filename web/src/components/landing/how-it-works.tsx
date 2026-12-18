@@ -8,7 +8,7 @@ import { useMediaQuery, useMotionAllowed } from "@/lib/motion";
 import { cssVars } from "@/lib/css-vars";
 import { CheckMark, PersonIcon } from "../icons";
 import { RichText } from "../rich-text";
-import { PriceBand } from "./price-band";
+import { PriceBand } from "../price-band";
 
 const STEP_MS = 6500;
 const STEPS = [1, 2, 3, 4] as const;

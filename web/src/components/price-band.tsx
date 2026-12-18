@@ -1,4 +1,5 @@
 import { cssVars } from "@/lib/css-vars";
+import "./price-band.css";
 
 type Props = {
   low: number;
@@ -13,7 +14,7 @@ type Props = {
   highTick: string;
 };
 
-// Positions are percentages of the bar's width: the usual range spans low..high and the pin sits at `at`.
+// Positions are percentages of the bar's width (see bandPositions): the usual range spans low..high, the pin sits at `at`.
 export function PriceBand(p: Props) {
   const style = cssVars({ lo: `${p.low}%`, hi: `${p.high}%`, at: `${p.at}%` });
   return (

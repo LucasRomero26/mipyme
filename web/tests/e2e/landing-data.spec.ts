@@ -49,3 +49,30 @@ test("warns about old data in English too", async ({ page }) => {
   await page.goto("/en");
   await expect(page.getByRole("status")).toContainText("This data is more than 2 days old");
 });
+
+// The weekly fixture load: 65,670 of 182,410 contracts had one bidder, and facility maintenance (721029) had 611 of
+// 1,406, with mínima cuantía contracts usually paid between 23.9 and 58.5 million.
+test("shows the national single-bidder share, last year's awarded value and the example card's real figures", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-18T15:00:00Z"));
+  await page.goto("/");
+  await expect(page.locator(".live")).toContainText(/36\s?%/);
+  await expect(page.locator(".arg-money")).toContainText("$41,3 billones");
+  await expect(page.locator(".arg-money")).toContainText("publicados en 2025");
+  const card = page.locator(".ex-card");
+  await expect(card).toContainText("Mantenimiento y reparación de instalaciones");
+  await expect(card).toContainText("Competencia media");
+  await expect(card.locator(".ex-stats")).toContainText("1.406");
+  await expect(card.locator(".ex-stats")).toContainText(/43\s?%/);
+  await expect(card.locator(".ex-stats")).toContainText("$36,7 M");
+  await expect(card.locator(".pb-ticks")).toHaveText(["$23,9 M$58,5 M"]);
+  await expect(card.locator(".ex-foot")).toContainText("la mitad de los 749 contratos de mínima cuantía");
+});
+
+test("shows the example card in English", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-18T15:00:00Z"));
+  await page.goto("/en");
+  const card = page.locator(".ex-card");
+  await expect(card).toContainText("Facility maintenance and repair");
+  await expect(card).toContainText("Some competition");
+  await expect(card.locator(".ex-foot")).toContainText("COP 23.9M");
+});

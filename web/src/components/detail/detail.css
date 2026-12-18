@@ -87,9 +87,21 @@
   .toast { position: fixed; left: 50%; bottom: 96px; z-index: 950; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 14px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .toast.on { opacity: 1; }
 
+  .card-h { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+  .verdict { margin-top: 2px; }
+  .verdict.within { background: var(--green-soft); color: var(--green-ink); box-shadow: none; }
+  .price .price-band { margin-top: 18px; padding-top: 42px; }
+  .price .pb-bar { height: 34px; }
+  .note { margin-top: 6px; font-size: 14px; color: var(--slate); }
+  .note b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .note + .note { margin-top: 4px; font-size: 13px; }
+
   @media (prefers-reduced-motion: no-preference) {
     .rv { animation: dt-rise .6s var(--ease) both; }
     .people svg { animation: dt-pop .45s var(--ease) both; animation-delay: calc(.3s + var(--k) * 70ms); }
+    .pb-z { animation: dt-grow-x .6s var(--ease) both; animation-delay: calc(.5s + var(--k) * 120ms); }
+    .pb-pin { animation: dt-rise .6s var(--ease) .9s both; }
+    .pb-ticks span { animation: dt-fade .5s ease 1s both; }
   }
   @media (prefers-reduced-motion: reduce) {
     .skel i { animation: none; }
@@ -122,4 +134,6 @@
 
 @keyframes dt-rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes dt-pop { from { opacity: 0; transform: scale(.5); } 60% { transform: scale(1.1); } }
+@keyframes dt-grow-x { from { transform: scaleX(0); } }
+@keyframes dt-fade { from { opacity: 0; } }
 @keyframes dt-shimmer { to { background-position: -200% 0; } }

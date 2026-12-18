@@ -155,6 +155,49 @@ test("warns when the competition figures are out of date", async ({ page }) => {
   await expect(stale).toBeVisible();
 });
 
+// Reference prices in the fixture: cleaning solutions (471318) by mínima cuantía 18 to 52 million, typically 30;
+// cleaning services (761115) by subasta inversa 120 to 300 million; their family (7611) by menor cuantía 150 to 340.
+const priceCard = (page: Page) => page.locator(".price");
+
+test("marks a value within the usual range of its category and method", async ({ page }) => {
+  await openAt(page, CLEANING);
+  const card = priceCard(page);
+  await expect(card.getByRole("heading", { level: 2 })).toHaveText("¿Cuánto se paga?");
+  await expect(card).toContainText("Contratos de Soluciones de limpieza y desinfección adjudicados por mínima cuantía.");
+  await expect(card.locator(".verdict")).toHaveText("Dentro de lo normal");
+  await expect(card.locator(".pb-pin")).toHaveText("Este contrato$45 M");
+  await expect(card.locator(".pb-ticks")).toHaveText("$18 M$52 M");
+  await expect(card).toContainText("la mitad de estos contratos se pagó entre $18 M y $52 M. Valor típico: $30 M.");
+  await expect(card).toContainText("Muestra: 212 contratos de 2024 a 2026.");
+  await expect(card).not.toContainText("familia");
+});
+
+test("marks a value above the usual range, in English too", async ({ page }) => {
+  await openAt(page, "/proceso/CO1-REQ-9000003");
+  await expect(priceCard(page).locator(".verdict")).toHaveText("Por encima de lo normal");
+  await openAt(page, "/en/proceso/CO1-REQ-9000003");
+  await expect(priceCard(page).locator(".verdict")).toHaveText("Above the usual range");
+  await expect(priceCard(page)).toContainText("awarded through reverse auction");
+});
+
+test("falls back to the family when the category has too few contracts, and says so", async ({ page }) => {
+  await openAt(page, "/proceso/CO1-REQ-9000010");
+  const card = priceCard(page);
+  await expect(card).toContainText("Contratos de la familia de");
+  await expect(card).toContainText("se usan los de su familia de productos");
+  await expect(card.locator(".pb-ticks")).toHaveText("$150 M$340 M");
+  await expect(card.locator(".verdict")).toHaveText("Dentro de lo normal");
+});
+
+test("says there is not enough data when the family also falls short", async ({ page }) => {
+  await openAt(page, "/proceso/CO1-REQ-9000007");
+  const card = priceCard(page);
+  await expect(card).toContainText("Datos insuficientes");
+  await expect(card).toContainText("hacen falta al menos 5");
+  await expect(card.locator(".price-band")).toHaveCount(0);
+  await expect(card.locator(".verdict")).toHaveCount(0);
+});
+
 test("no horizontal overflow at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await openAt(page, CLEANING);
