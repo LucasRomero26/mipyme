@@ -1,0 +1,32 @@
+"""Raw dataset rows shaped like the SECOP II API returns them, shared by the ETL tests."""
+
+from datetime import UTC, datetime
+
+NOW = datetime(2026, 12, 18, 10, 0, tzinfo=UTC)  # 5:00 a.m. in Bogotá
+
+
+def process(**overrides) -> dict:
+    row = {
+        "id_del_proceso": "CO1.REQ.1",
+        "referencia_del_proceso": "MC-001-2026",
+        "entidad": "ALCALDIA MUNICIPIO DE EJEMPLO",
+        "codigo_entidad": "700000001",
+        "nit_entidad": "800000001",
+        "ordenentidad": "Territorial",
+        "departamento_entidad": "Valle del Cauca",
+        "ciudad_entidad": "Buga",
+        "ciudad_de_la_unidad_de": "Buga",
+        "modalidad_de_contratacion": "Mínima cuantía",
+        "nombre_del_procedimiento": "Suministro de elementos de aseo",
+        "codigo_principal_de_categoria": "V1.47131700",
+        "precio_base": "45000000",
+        "fecha_de_publicacion_del": "2026-12-15T09:00:00.000",
+        "fecha_de_ultima_publicaci": "2026-12-15T09:00:00.000",
+        "fecha_de_recepcion_de": "2026-12-22T09:00:00.000",
+        "estado_del_procedimiento": "Publicado",
+        "urlproceso": {
+            "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.1"
+        },
+    }
+    row.update(overrides)
+    return row

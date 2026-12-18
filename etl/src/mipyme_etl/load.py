@@ -29,7 +29,7 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
     # dead rows to bloat storage.
     landing = tables.landing
     with psycopg.connect(conninfo) as conn, conn.transaction():
-        conn.execute("truncate public.landing_figures, public.entities, public.open_processes")
+        conn.execute("truncate public.landing_figures, public.entities, public.open_processes, public.categories")
         with conn.cursor().copy("copy public.entities (code, name, nit, national, department) from stdin") as copy:
             for e in tables.entities:
                 copy.write_row((e.code, e.name, e.nit, e.national, e.department))
@@ -54,6 +54,11 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
                         p.url,
                     )
                 )
+        with conn.cursor().copy(
+            "copy public.categories (code, name_es, name_en, synonyms, open_count) from stdin"
+        ) as copy:
+            for c in tables.catalogue.categories:
+                copy.write_row((c.code, c.es, c.en, list(c.synonyms), c.open_count))
         conn.execute(
             "insert into public.landing_figures (open_count, open_value, featured) values (%s, %s, %s)",
             (landing.open_count, landing.open_value, _featured_json(landing.featured)),

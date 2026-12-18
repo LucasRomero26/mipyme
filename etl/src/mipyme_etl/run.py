@@ -6,7 +6,7 @@ from mipyme_etl.daily import build_daily
 
 # Cache tags and paths the web app serves from the daily tables; keep in step with the web app's data module.
 DAILY_TAG = "daily"
-DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes"]
+DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes", "/api/categories"]
 
 
 def daily(target: amplify.Target) -> dict:
@@ -20,6 +20,12 @@ def daily(target: amplify.Target) -> dict:
     return {
         "rows_downloaded": len(rows),
         "open_processes": tables.landing.open_count,
+        "categories": len(tables.catalogue.categories),
+        # Classes shown in Spanish on the English site, named after their family or sector, or left out for having no
+        # name: regenerate or extend the reference data files.
+        "untranslated_categories": tables.catalogue.untranslated,
+        "categories_named_by_parent": tables.catalogue.named_by_parent,
+        "unnamed_categories": tables.catalogue.unnamed,
         "newest_publication": tables.newest_publication.isoformat() if tables.newest_publication else None,
         "cache": cache,
         "usage": usage,
