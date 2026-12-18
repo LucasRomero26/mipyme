@@ -39,7 +39,8 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
                 copy.write_row((e.code, e.name, e.nit, e.national, e.department))
         with conn.cursor().copy(
             """copy public.open_processes
-               (id, reference, name, entity_code, city, method, category, base_price, published_at, deadline, url)
+               (id, reference, name, entity_code, city, method, category, base_price, published_at, deadline, url,
+                duration_amount, duration_unit)
                from stdin"""
         ) as copy:
             for p in tables.open_processes:
@@ -56,6 +57,8 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
                         p.published_at,
                         p.deadline,
                         p.url,
+                        p.duration and p.duration.amount,
+                        p.duration and p.duration.unit,
                     )
                 )
         # One row per sector an item touches, so each sector's file reads its own rows.
@@ -103,12 +106,17 @@ def _figures(c: Competition) -> tuple:
 def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> None:
     # Same single-transaction swap as the daily load.
     with psycopg.connect(conninfo) as conn, conn.transaction():
-        conn.execute("truncate public.entity_indicators, public.town_indicators")
+        conn.execute("truncate public.entity_indicators, public.category_indicators, public.town_indicators")
         with conn.cursor().copy(
             "copy public.entity_indicators (code, contracts, single_bidder, median_bidders, level) from stdin"
         ) as copy:
             for e in tables.entities:
                 copy.write_row((e.code, *_figures(e.competition)))
+        with conn.cursor().copy(
+            "copy public.category_indicators (category, contracts, single_bidder, median_bidders, level) from stdin"
+        ) as copy:
+            for c in tables.categories:
+                copy.write_row((c.code, *_figures(c.competition)))
         with conn.cursor().copy(
             """copy public.town_indicators
                  (department, city, latitude, longitude, contracts, single_bidder, median_bidders, level)

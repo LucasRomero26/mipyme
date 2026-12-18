@@ -27,6 +27,8 @@ def process(**overrides) -> dict:
         "urlproceso": {
             "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.1"
         },
+        "duracion": "3",
+        "unidad_de_duracion": "Mes(es)",
     }
     row.update(overrides)
     return row
@@ -43,6 +45,7 @@ def awarded(**overrides) -> dict:
         "ciudad_de_la_unidad_de": "Buga",
         "modalidad_de_contratacion": "Mínima cuantía",
         "fecha_de_publicacion_del": "2025-03-10T09:00:00.000",
+        "codigo_principal_de_categoria": "V1.47131700",
         "adjudicado": "Si",
         "proveedores_unicos_con": "1",
     }

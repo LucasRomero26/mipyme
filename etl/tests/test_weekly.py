@@ -145,3 +145,31 @@ def test_reports_a_town_it_cannot_place_and_keeps_its_figures_without_coordinate
 
 def test_places_a_town_spelled_with_a_damaged_character():
     assert town(awarded_many([1, 2], ciudad_entidad="Tulu\ufffd"), "Tuluá").competition.contracts == 2
+
+
+def category(rows: list[dict], code: str = "471317"):
+    return next(c.competition for c in build_weekly(rows).categories if c.code == code)
+
+
+def test_counts_each_category_nationwide_across_entities_towns_and_commodities_of_the_class():
+    rows = awarded_many([1, 1, 2], "A") + awarded_many(
+        [3, 4],
+        "B",
+        codigo_entidad="700000009",
+        ordenentidad="Nacional",
+        ciudad_entidad="Bogotá",
+        codigo_principal_de_categoria="V1.47131704",
+    )
+    found = category(rows)
+    assert (found.contracts, found.single_bidder, found.median_bidders, found.level) == (5, 2, 2, Level.SOME)
+
+
+def test_keeps_categories_apart_and_skips_processes_without_a_valid_category():
+    rows = (
+        awarded_many([1, 1], "A")
+        + awarded_many([2], "B", codigo_principal_de_categoria="V1.72103300")
+        + awarded_many([1], "C", codigo_principal_de_categoria="sin dato")
+    )
+    found = {c.code: c.competition.contracts for c in build_weekly(rows).categories}
+    assert found == {"471317": 2, "721033": 1}
+    assert category(rows).level == Level.INSUFFICIENT

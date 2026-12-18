@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 
 from mipyme_etl.methods import Method, competitive_method, plausible_price
 from mipyme_etl.places import department
@@ -28,10 +29,21 @@ COLUMNS = [
     "fecha_de_recepcion_de",
     "estado_del_procedimiento",
     "urlproceso",
+    "duracion",
+    "unidad_de_duracion",
 ]
 
 # A whitelist: an unknown status is safer hidden than shown as open.
 _TAKING_OFFERS = {match_key(status) for status in ("Publicado", "Borrador", "En aprobación", "Aprobado")}
+
+
+_DURATION_UNITS: dict[str, Literal["day", "month", "year"]] = {"dias": "day", "meses": "month", "anos": "year"}
+
+
+@dataclass(frozen=True)
+class Duration:
+    amount: int
+    unit: Literal["day", "month", "year"]
 
 
 @dataclass(frozen=True)
@@ -57,6 +69,7 @@ class OpenProcess:
     published_at: datetime | None
     deadline: datetime
     url: str | None
+    duration: Duration | None
 
 
 def open_processes(rows: list[dict], now: datetime) -> list[OpenProcess]:
@@ -100,4 +113,15 @@ def _to_open_process(row: dict, now: datetime) -> OpenProcess | None:
         published_at=bogota_time(row.get("fecha_de_publicacion_del")),
         deadline=deadline,
         url=public_link(row.get("urlproceso")),
+        duration=_duration(row.get("duracion"), row.get("unidad_de_duracion")),
     )
+
+
+def _duration(amount: object, unit: str | None) -> Duration | None:
+    """SECOP writes units as "Mes(es)", "día(s)" or "Año(s)"; zero and "No Especificado" mean nobody said."""
+    known = _DURATION_UNITS.get(match_key((unit or "").replace("(", "").replace(")", "")))
+    try:
+        number = int(float(amount))
+    except (TypeError, ValueError):
+        return None
+    return Duration(number, known) if known and number > 0 else None
