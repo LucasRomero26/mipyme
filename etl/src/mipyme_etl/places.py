@@ -1,6 +1,6 @@
 import re
 
-from mipyme_etl.text import match_key
+from mipyme_etl.text import DAMAGED, match_key
 
 # Colombia's 32 departments and the capital district, named as the web app's region filter names them.
 DEPARTMENTS = [
@@ -43,9 +43,6 @@ _BY_KEY = {match_key(name): name for name in DEPARTMENTS} | {
     match_key("Distrito Capital de Bogotá"): "Bogotá D.C.",
     match_key("Bogotá"): "Bogotá D.C.",
 }
-
-
-DAMAGED = "\ufffd"
 
 
 def department(spelling: str | None) -> str | None:

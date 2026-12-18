@@ -1,8 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from mipyme_etl.places import DAMAGED
-from mipyme_etl.text import clean, match_key
+from mipyme_etl.text import DAMAGED, clean, match_key
 
 DATASET = "pqwj-3fi4"
 COLUMNS = ["iddepto", "nommpio", "mpiolatitud", "mpiolongitud"]
