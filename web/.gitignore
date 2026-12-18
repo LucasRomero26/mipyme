@@ -1,0 +1,14 @@
+/node_modules
+/.next/
+/out/
+/build
+/coverage
+/test-results/
+/playwright-report/
+/.amplify/
+.env*
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.DS_Store
