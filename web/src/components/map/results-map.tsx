@@ -41,6 +41,8 @@ const CONTROLS_CLEARANCE_PX = 62;
 const MOVE_THRESHOLD_PX = 3;
 const VIEW_ANIMATION_MS = 600;
 const CARD_GAP_PX = 14;
+// The bubbles pop in over at most this many stagger steps, however many towns there are.
+const POP_STEPS = 20;
 
 // Bubble radius in screen pixels, growing with the square root of the results so area tracks the count.
 const radius = (count: number) => Math.min(26, 5 + 3.2 * Math.sqrt(count));
@@ -409,7 +411,7 @@ export function ResultsMap(props: Props) {
                   selected && selected !== town.key ? "dim" : "",
                   lit?.key === town.key ? "hl" : "",
                 ].join(" ")}
-                style={cssVars({ k })}
+                style={cssVars({ k: Math.floor((k * POP_STEPS) / Math.max(towns.length, POP_STEPS)) })}
                 cx={town.longitude}
                 cy={-town.latitude}
                 data-px={radius(town.items.length)}
