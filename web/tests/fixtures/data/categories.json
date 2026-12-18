@@ -1,0 +1,276 @@
+[
+  {
+    "code": "151015",
+    "es": "Petróleo y Destilados",
+    "en": "Petroleum and distillates",
+    "synonyms": [
+      "combustible",
+      "gasolina",
+      "acpm",
+      "diésel",
+      "fuel",
+      "gasoline",
+      "petrol",
+      "diesel"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "432115",
+    "es": "Computadores",
+    "en": "Computers",
+    "synonyms": [
+      "computadores",
+      "computadoras",
+      "portátiles",
+      "equipos de cómputo",
+      "servidores",
+      "tabletas",
+      "laptops",
+      "desktops",
+      "pcs",
+      "servers",
+      "tablets"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "441216",
+    "es": "Suministros de escritorio",
+    "en": "Desk supplies",
+    "synonyms": [
+      "papelería",
+      "útiles de oficina",
+      "útiles escolares",
+      "kits escolares",
+      "stationery",
+      "office supplies",
+      "school supplies"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "471318",
+    "es": "Soluciones de limpieza y desinfección",
+    "en": "Cleaning and disinfecting solutions",
+    "synonyms": [
+      "detergente",
+      "jabón",
+      "hipoclorito",
+      "límpido",
+      "desinfectante",
+      "gel antibacterial",
+      "alcohol",
+      "insumos de aseo",
+      "detergent",
+      "soap",
+      "bleach",
+      "disinfectant",
+      "hand sanitizer",
+      "cleaning products"
+    ],
+    "openCount": 2
+  },
+  {
+    "code": "502017",
+    "es": "Café y té",
+    "en": "Coffee and tea",
+    "synonyms": [
+      "café",
+      "tinto",
+      "aromáticas",
+      "insumos de cafetería",
+      "coffee",
+      "tea"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "511015",
+    "es": "Antibióticos",
+    "en": "Antibiotics",
+    "synonyms": [],
+    "openCount": 1
+  },
+  {
+    "code": "531027",
+    "es": "Uniformes",
+    "en": "Uniforms",
+    "synonyms": [
+      "dotación",
+      "uniformes",
+      "ropa de trabajo",
+      "overoles",
+      "workwear",
+      "work clothes",
+      "uniforms"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "721029",
+    "es": "Servicios de mantenimiento y reparación de instalaciones",
+    "en": "Facility maintenance and repair services",
+    "synonyms": [
+      "mantenimiento de edificaciones",
+      "mantenimiento locativo",
+      "reparaciones locativas",
+      "adecuaciones",
+      "building maintenance",
+      "facility repairs",
+      "refurbishment"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "721410",
+    "es": "Servicios de construcción de autopistas y carreteras",
+    "en": "Highway and road construction services",
+    "synonyms": [
+      "vías",
+      "pavimentación",
+      "carreteras",
+      "placa huella",
+      "obra vial",
+      "roads",
+      "paving",
+      "road works"
+    ],
+    "openCount": 2
+  },
+  {
+    "code": "721417",
+    "es": "Servicios de alquiler o arrendamiento de equipo y maquinaria de construcción",
+    "en": "Construction machinery and equipment rental or leasing services",
+    "synonyms": [
+      "alquiler de maquinaria",
+      "maquinaria amarilla",
+      "volqueta",
+      "heavy machinery rental",
+      "equipment hire",
+      "dump truck"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "721515",
+    "es": "Servicios de sistemas eléctricos",
+    "en": "Electrical system services",
+    "synonyms": [],
+    "openCount": 1
+  },
+  {
+    "code": "761115",
+    "es": "Servicios de limpieza y mantenimiento de edificios generales y de oficinas",
+    "en": "General building and office cleaning and maintenance services",
+    "synonyms": [
+      "aseo",
+      "servicio de aseo",
+      "aseo y cafetería",
+      "servicios generales",
+      "janitorial",
+      "cleaning services",
+      "housekeeping",
+      "office cleaning"
+    ],
+    "openCount": 2
+  },
+  {
+    "code": "781118",
+    "es": "Transporte de pasajeros por carretera",
+    "en": "Road passenger transport",
+    "synonyms": [
+      "transporte escolar",
+      "transporte de pasajeros",
+      "buses",
+      "busetas",
+      "alquiler de vehículos",
+      "school transport",
+      "bus service",
+      "shuttle",
+      "vehicle hire"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "801015",
+    "es": "Servicios de consultoría de negocios y administración corporativa",
+    "en": "Business and corporate management consulting services",
+    "synonyms": [
+      "consultoría",
+      "asesoría",
+      "consultor",
+      "consulting",
+      "consultancy",
+      "advisory"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "811015",
+    "es": "Ingeniería civil",
+    "en": "Civil engineering",
+    "synonyms": [
+      "interventoría",
+      "estudios y diseños",
+      "diseños",
+      "topografía",
+      "construction supervision",
+      "engineering design",
+      "surveying"
+    ],
+    "openCount": 2
+  },
+  {
+    "code": "811125",
+    "es": "Servicios de alquiler o arrendamiento de licencias de software de computador",
+    "en": "Computer software license rental or leasing services",
+    "synonyms": [],
+    "openCount": 1
+  },
+  {
+    "code": "851615",
+    "es": "Reparación de equipo médico o quirúrgico",
+    "en": "Medical or surgical equipment repair",
+    "synonyms": [],
+    "openCount": 1
+  },
+  {
+    "code": "861017",
+    "es": "Servicios de capacitación vocacional no - científica",
+    "en": "Non-scientific vocational training services",
+    "synonyms": [],
+    "openCount": 1
+  },
+  {
+    "code": "921215",
+    "es": "Servicios de guardias",
+    "en": "Guard services",
+    "synonyms": [
+      "vigilancia",
+      "seguridad privada",
+      "celaduría",
+      "vigilantes",
+      "guardas",
+      "security guards",
+      "guarding",
+      "private security"
+    ],
+    "openCount": 1
+  },
+  {
+    "code": "931316",
+    "es": "Planeación y programas de políticas de alimentación y nutrición",
+    "en": "Food and nutrition policy planning and programs",
+    "synonyms": [
+      "pae",
+      "alimentación escolar",
+      "programa de alimentación escolar",
+      "complemento alimentario",
+      "school meals",
+      "school feeding",
+      "school lunch program"
+    ],
+    "openCount": 1
+  }
+]

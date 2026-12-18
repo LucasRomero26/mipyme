@@ -6,7 +6,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "50201706",
     "price": 12000000.0,
     "deadline": "2026-12-18T14:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000001"
@@ -18,7 +18,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "47131805",
     "price": 45000000.0,
     "deadline": "2026-12-18T20:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000002"
@@ -30,7 +30,7 @@
     "entityCode": "700000004",
     "city": "Bogotá",
     "method": "subasta_inversa",
-    "category": null,
+    "category": "76111501",
     "price": 380000000.0,
     "deadline": "2026-12-19T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000003"
@@ -42,7 +42,7 @@
     "entityCode": "700000002",
     "city": "Medellín",
     "method": "licitacion_publica",
-    "category": null,
+    "category": "72141003",
     "price": 2400000000.0,
     "deadline": "2026-12-21T13:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000004"
@@ -54,7 +54,7 @@
     "entityCode": "700000003",
     "city": "Popayán",
     "method": "menor_cuantia",
-    "category": null,
+    "category": "85161501",
     "price": null,
     "deadline": "2026-12-23T22:00:00Z",
     "url": null
@@ -66,7 +66,7 @@
     "entityCode": "700000005",
     "city": "Tuluá",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "44121600",
     "price": 18500000.0,
     "deadline": "2026-12-24T16:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000006"
@@ -78,7 +78,7 @@
     "entityCode": "700000002",
     "city": "Medellín",
     "method": "concurso_meritos",
-    "category": null,
+    "category": "81101500",
     "price": 640000000.0,
     "deadline": "2026-12-26T21:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000007"
@@ -90,7 +90,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "licitacion_publica",
-    "category": null,
+    "category": "93131608",
     "price": 1150000000.0,
     "deadline": "2026-12-28T17:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000008"
@@ -102,7 +102,7 @@
     "entityCode": "700000004",
     "city": "Bogotá",
     "method": "subasta_inversa",
-    "category": null,
+    "category": "81112501",
     "price": 95000000.0,
     "deadline": "2026-12-29T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000009"
@@ -114,7 +114,7 @@
     "entityCode": "700000002",
     "city": "Medellín",
     "method": "menor_cuantia",
-    "category": null,
+    "category": "76111501",
     "price": 210000000.0,
     "deadline": "2026-12-30T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000010"
@@ -126,7 +126,7 @@
     "entityCode": "700000005",
     "city": "Tuluá",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "72102900",
     "price": 72000000.0,
     "deadline": "2027-01-04T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000011"
@@ -138,7 +138,7 @@
     "entityCode": "700000006",
     "city": "Bogotá",
     "method": "menor_cuantia",
-    "category": null,
+    "category": "53102700",
     "price": 160000000.0,
     "deadline": "2027-01-05T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000012"
@@ -150,7 +150,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "concurso_meritos",
-    "category": null,
+    "category": "80101500",
     "price": 480000000.0,
     "deadline": "2027-01-06T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000013"
@@ -162,7 +162,7 @@
     "entityCode": "700000003",
     "city": "Popayán",
     "method": "subasta_inversa",
-    "category": null,
+    "category": "15101500",
     "price": 130000000.0,
     "deadline": "2027-01-07T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000014"
@@ -174,7 +174,7 @@
     "entityCode": "700000005",
     "city": "Tuluá",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "47131805",
     "price": 22000000.0,
     "deadline": "2027-01-08T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000015"
@@ -186,7 +186,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "licitacion_publica",
-    "category": null,
+    "category": "72141003",
     "price": 890000000.0,
     "deadline": "2027-01-11T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000016"
@@ -198,7 +198,7 @@
     "entityCode": "700000006",
     "city": "Bogotá",
     "method": "licitacion_publica",
-    "category": null,
+    "category": "92121500",
     "price": 1700000000.0,
     "deadline": "2027-01-12T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000017"
@@ -210,7 +210,7 @@
     "entityCode": "700000004",
     "city": "Bogotá",
     "method": "subasta_inversa",
-    "category": null,
+    "category": "43211503",
     "price": 310000000.0,
     "deadline": "2027-01-13T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000018"
@@ -222,7 +222,7 @@
     "entityCode": "700000002",
     "city": "Medellín",
     "method": "menor_cuantia",
-    "category": null,
+    "category": "72151500",
     "price": 275000000.0,
     "deadline": "2027-01-14T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000019"
@@ -234,7 +234,7 @@
     "entityCode": "700000003",
     "city": "Popayán",
     "method": "subasta_inversa",
-    "category": null,
+    "category": "51101500",
     "price": 520000000.0,
     "deadline": "2027-01-15T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000020"
@@ -246,7 +246,7 @@
     "entityCode": "700000001",
     "city": "Buga",
     "method": "licitacion_publica",
-    "category": null,
+    "category": "78111800",
     "price": 760000000.0,
     "deadline": "2027-01-18T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000021"
@@ -258,7 +258,7 @@
     "entityCode": "700000005",
     "city": "Tuluá",
     "method": "minima_cuantia",
-    "category": null,
+    "category": "86101700",
     "price": 35000000.0,
     "deadline": "2027-01-19T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000022"
@@ -270,7 +270,7 @@
     "entityCode": "700000002",
     "city": "Medellín",
     "method": "menor_cuantia",
-    "category": null,
+    "category": "72141700",
     "price": 190000000.0,
     "deadline": "2027-01-20T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000023"
@@ -282,7 +282,7 @@
     "entityCode": "700000003",
     "city": "Popayán",
     "method": "concurso_meritos",
-    "category": null,
+    "category": "81101500",
     "price": 410000000.0,
     "deadline": "2027-01-21T15:00:00Z",
     "url": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID=CO1.NTC.9000024"

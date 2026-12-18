@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeOpenProcesses, encodeOpenProcesses, type OpenProcess } from "./open-processes-file";
-import { matchProcesses, parseQuery, queryToSearch, type Query } from "./results";
+import { DEFAULT_QUERY, matchProcesses, parseQuery, queryToSearch, type Query } from "./results";
 
 const NOW = new Date("2026-12-18T15:00:00Z");
 
@@ -20,7 +20,7 @@ function process(overrides: Partial<OpenProcess> = {}): OpenProcess {
   };
 }
 
-const query = (overrides: Partial<Query> = {}): Query => ({ q: "", region: "", amount: "", sort: "due", ...overrides });
+const query = (overrides: Partial<Query> = {}): Query => ({ ...DEFAULT_QUERY, ...overrides });
 const ids = (list: OpenProcess[]) => list.map((p) => p.id);
 
 describe("matchProcesses", () => {
@@ -29,6 +29,12 @@ describe("matchProcesses", () => {
     expect(ids(matchProcesses(list, query({ q: "ASEO elementos" }), NOW))).toEqual(["CO1.REQ.1"]);
     expect(matchProcesses(list, query({ q: "aseo buga" }), NOW)).toEqual([]);
     expect(ids(matchProcesses(list, query({ q: "pavimentacion" }), NOW))).toEqual(["b"]);
+  });
+
+  it("filters by the chosen category's class and no longer by the typed words", () => {
+    const list = [process(), process({ id: "b", category: "47131810" }), process({ id: "c", category: null })];
+    expect(ids(matchProcesses(list, query({ category: "471317" }), NOW))).toEqual(["CO1.REQ.1"]);
+    expect(ids(matchProcesses(list, query({ category: "471318", q: "aseo" }), NOW))).toEqual(["b"]);
   });
 
   it("keeps national entities in every region", () => {
@@ -64,6 +70,12 @@ describe("the query in the URL", () => {
   it("reads the landing finder's parameters and ignores unknown values", () => {
     expect(parseQuery(new URLSearchParams("q=aseo&r=Valle+del+Cauca&a=x&orden=y"))).toEqual(query({ q: "aseo", region: "Valle del Cauca" }));
     expect(parseQuery(new URLSearchParams("r=Atlantis"))).toEqual(query());
+  });
+
+  it("reads a chosen category, which takes the place of the typed words", () => {
+    expect(parseQuery(new URLSearchParams("q=aseo&c=761115"))).toEqual(query({ category: "761115" }));
+    expect(parseQuery(new URLSearchParams("q=aseo&c=7611"))).toEqual(query({ q: "aseo" }));
+    expect(queryToSearch(query({ q: "aseo", category: "761115", region: "Cauca" }))).toBe("?c=761115&r=Cauca");
   });
 
   it("writes only what differs from the defaults", () => {
