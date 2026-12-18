@@ -48,6 +48,9 @@ MAX_PRICE = {
     Method.LICITACION_PUBLICA: 10_000_000_000_000,
     Method.CONCURSO_MERITOS: 1_000_000_000_000,
 }
+# Below this a value is a placeholder, such as the merit contests awarded for 1 peso; it applies to base prices and
+# planned values too.
+MIN_PRICE = 100_000
 
 
 def competitive_method(spelling: str | None) -> Method | None:
@@ -60,4 +63,4 @@ def plausible_price(raw: object, method: Method) -> float | None:
         price = float(raw)
     except (TypeError, ValueError):
         return None
-    return price if 0 < price <= MAX_PRICE[method] else None
+    return price if MIN_PRICE <= price <= MAX_PRICE[method] else None

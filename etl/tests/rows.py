@@ -48,6 +48,7 @@ def awarded(**overrides) -> dict:
         "codigo_principal_de_categoria": "V1.47131700",
         "adjudicado": "Si",
         "proveedores_unicos_con": "1",
+        "valor_total_adjudicacion": "30000000",
     }
     row.update(overrides)
     return row
@@ -58,6 +59,13 @@ def awarded_many(bidders: list[int], id_prefix: str = "P", **overrides) -> list[
     return [
         awarded(id_del_proceso=f"{id_prefix}{i}", proveedores_unicos_con=str(n), **overrides)
         for i, n in enumerate(bidders)
+    ]
+
+
+def awarded_values(values: list[str | None], id_prefix: str = "V", **overrides) -> list[dict]:
+    """One awarded process per awarded value, with distinct ids."""
+    return [
+        awarded(id_del_proceso=f"{id_prefix}{i}", valor_total_adjudicacion=v, **overrides) for i, v in enumerate(values)
     ]
 
 

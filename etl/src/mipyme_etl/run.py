@@ -10,7 +10,8 @@ DAILY_TAG = "daily"
 DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes", "/api/categories"]
 PLANNED_PURCHASES_PATH = "/api/planned-purchases/{sector}"
 WEEKLY_TAG = "weekly"
-WEEKLY_PATHS = ["/api/entity-indicators"]
+# The landing shows the national single-bidder share and the example card's figures.
+WEEKLY_PATHS = ["/api/entity-indicators", "/", "/en"]
 SECTOR_INDICATORS_PATH = "/api/sector-indicators/{sector}"
 
 
@@ -60,13 +61,14 @@ def weekly(target: amplify.Target) -> dict:
     rows = download.awarded_rows()
     tables = build_weekly(rows, download.town_rows())
     load.replace_weekly(amplify.relay_conninfo(target), tables, datetime.now(UTC))
-    sectors = sorted({c.code[:2] for c in tables.categories})
+    sectors = sorted({c.code[:2] for c in tables.categories} | {p.code[:2] for p in tables.prices})
     sector_paths = [SECTOR_INDICATORS_PATH.format(sector=sector) for sector in sectors]
     cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS + sector_paths)
     return {
         "rows_downloaded": len(rows),
         "entities": len(tables.entities),
         "categories": len(tables.categories),
+        "reference_prices": len(tables.prices),
         "towns": len(tables.towns),
         "processes_without_a_town": tables.processes_without_a_town,
         "unplaced_towns": tables.unplaced_towns,

@@ -93,7 +93,12 @@ def test_keeps_the_public_link_only_when_it_opens_the_opportunity_detail():
 
 @pytest.mark.parametrize(
     ("method", "price"),
-    [("Mínima cuantía", "577000000000000"), ("Licitación pública", "577000000000000000"), ("Mínima cuantía", "0")],
+    [
+        ("Mínima cuantía", "577000000000000"),
+        ("Licitación pública", "577000000000000000"),
+        ("Mínima cuantía", "0"),
+        ("Mínima cuantía", "1"),
+    ],
 )
 def test_treats_impossible_base_prices_as_unknown(method, price):
     [opened] = build_daily([process(modalidad_de_contratacion=method, precio_base=price)], NOW).open_processes

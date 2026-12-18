@@ -106,7 +106,10 @@ def _figures(c: Competition) -> tuple:
 def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> None:
     # Same single-transaction swap as the daily load.
     with psycopg.connect(conninfo) as conn, conn.transaction():
-        conn.execute("truncate public.entity_indicators, public.category_indicators, public.town_indicators")
+        conn.execute(
+            """truncate public.entity_indicators, public.category_indicators, public.town_indicators,
+                        public.reference_prices, public.national_figures"""
+        )
         with conn.cursor().copy(
             "copy public.entity_indicators (code, contracts, single_bidder, median_bidders, level) from stdin"
         ) as copy:
@@ -124,6 +127,22 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
         ) as copy:
             for t in tables.towns:
                 copy.write_row((t.department, t.city, t.latitude, t.longitude, *_figures(t.competition)))
+        with conn.cursor().copy(
+            "copy public.reference_prices (code, method, contracts, p25, median, p75) from stdin"
+        ) as copy:
+            for p in tables.prices:
+                copy.write_row((p.code, p.method.value, p.contracts, p.p25, p.median, p.p75))
+        national = tables.national
+        conn.execute(
+            """insert into public.national_figures (contracts, single_bidder, value_year, awarded_value)
+               values (%s, %s, %s, %s)""",
+            (
+                national.competition.contracts,
+                national.competition.single_bidder,
+                national.value_year,
+                national.awarded_value,
+            ),
+        )
         conn.execute(
             """insert into public.load_log (kind, loaded_at) values ('weekly', %s)
                on conflict (kind) do update set loaded_at = excluded.loaded_at""",
