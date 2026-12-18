@@ -22,8 +22,10 @@ import {
   type Sort,
   withCompetition,
 } from "@/lib/results";
+import { inTown, regionPlaces, townsOnMap } from "@/lib/results-map";
 import { useNow } from "@/lib/use-now";
-import { SearchIcon, WarnIcon } from "../icons";
+import { MapIcon, SearchIcon, WarnIcon } from "../icons";
+import { ResultsMap } from "../map/results-map";
 import { CategoryField } from "../search/category-field";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
@@ -71,6 +73,30 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     [processes, query, nowMs],
   );
   const busy = query === null || open.status === "loading" || indicators.status === "loading" || !now;
+
+  const searchKey = queryToSearch(current);
+  // A chosen town belongs to one search: a new search starts with the whole region again.
+  const [townChoice, setTownChoice] = useState<{ search: string; key: string | null }>({ search: "", key: null });
+  const [hoveredTown, setHoveredTown] = useState<string | null>(null);
+  const [showMap, setShowMap] = useState(false);
+  const split = useRef<HTMLDivElement>(null);
+  const towns = indicatorData?.towns;
+  const mapTowns = useMemo(() => (found && towns ? townsOnMap(found, towns) : []), [found, towns]);
+  const placesToFit = useMemo(() => regionPlaces(towns ?? [], current.region), [towns, current.region]);
+  const nationalCount = useMemo(() => found?.filter((p) => p.entity.national).length ?? 0, [found]);
+  const chosenTown = mapTowns.find((t) => townChoice.search === searchKey && t.key === townChoice.key) ?? null;
+  const listed = useMemo(() => (found && chosenTown ? inTown(found, chosenTown.key) : found), [found, chosenTown]);
+  const chooseTown = (key: string | null) => setTownChoice({ search: searchKey, key });
+  // The chip's list is replaced, so focus moves to the first result rather than being lost.
+  const clearTown = () => {
+    chooseTown(null);
+    requestAnimationFrame(() => split.current?.querySelector<HTMLElement>(".res")?.focus({ preventScroll: true }));
+  };
+
+  const switchView = (map: boolean) => {
+    setShowMap(map);
+    requestAnimationFrame(() => split.current?.scrollIntoView({ block: "start" }));
+  };
 
   // The catalogue names the chosen category and, when the typed words match no process name in any region or amount
   // (English words, say), offers categories instead.
@@ -212,25 +238,52 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
         <p className="visually-hidden" role="status">
           {busy ? t("loadingResults") : count}
         </p>
-        <div id="panel-open" role="tabpanel" aria-labelledby="tab-open" className="list-col">
-          {busy ? (
-            <ResultsSkeleton />
-          ) : found && now ? (
-            <ResultList
-              key={queryToSearch(current)}
-              lang={lang}
-              query={current}
-              items={found}
-              now={now}
-              onSearchCountry={() => navigate({ ...current, region: "" }, "push")}
-              onClearFilters={() => navigate({ ...current, amount: "", lowOnly: false }, "push")}
-              categoryLabel={chosenLabel}
-              suggestions={suggestions}
-              onPickCategory={pickCategory}
-            />
-          ) : (
-            <ResultsError lang={lang} onRetry={open.retry} />
-          )}
+        <div ref={split} className={showMap ? "split show-map" : "split"}>
+          <div id="panel-open" role="tabpanel" aria-labelledby="tab-open" className="list-col">
+            {busy ? (
+              <ResultsSkeleton />
+            ) : listed && now ? (
+              <ResultList
+                key={`${searchKey}|${chosenTown?.key ?? ""}`}
+                lang={lang}
+                query={current}
+                items={listed}
+                now={now}
+                onSearchCountry={() => navigate({ ...current, region: "" }, "push")}
+                onClearFilters={() => navigate({ ...current, amount: "", lowOnly: false }, "push")}
+                categoryLabel={chosenLabel}
+                suggestions={suggestions}
+                onPickCategory={pickCategory}
+                town={chosenTown?.name ?? null}
+                onClearTown={clearTown}
+                highlightedTown={hoveredTown}
+                onHoverTown={setHoveredTown}
+              />
+            ) : (
+              <ResultsError lang={lang} onRetry={open.retry} />
+            )}
+          </div>
+          <ResultsMap
+            lang={lang}
+            towns={busy ? [] : mapTowns}
+            regionPlaces={placesToFit}
+            region={current.region}
+            busy={busy}
+            now={now}
+            selected={chosenTown?.key ?? null}
+            onSelect={chooseTown}
+            highlighted={hoveredTown}
+            onHover={setHoveredTown}
+            townsMissing={competitionMissing}
+            nationalCount={nationalCount}
+            onShowList={showMap ? () => switchView(false) : undefined}
+          />
+        </div>
+        <div className="view-toggle-bar">
+          <button type="button" className="btn view-toggle" onClick={() => switchView(!showMap)}>
+            <MapIcon />
+            <span>{t(showMap ? "viewList" : "viewMap")}</span>
+          </button>
         </div>
       </div>
     </>

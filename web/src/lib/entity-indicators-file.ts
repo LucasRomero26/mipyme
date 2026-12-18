@@ -3,15 +3,22 @@ export const ENTITY_INDICATORS_URL = "/api/entity-indicators";
 export type Level = "low" | "some" | "high" | "insufficient";
 
 // From the awarded competitive processes of 2024 to 2026 (glossary: single-bidder share, competition level).
-export type Competition = { contracts: number; singleBidder: number; medianBidders: number; level: Level };
+// The median is null only for a town with no awarded process yet.
+export type Competition = { contracts: number; singleBidder: number; medianBidders: number | null; level: Level };
 
 export type EntityIndicator = Competition & { code: string };
-export type TownIndicator = Competition & { department: string; city: string };
+// Coordinates are null for a town Divipola does not list: it is left off the map.
+export type TownIndicator = Competition & {
+  department: string;
+  city: string;
+  latitude: number | null;
+  longitude: number | null;
+};
 
 // The cached file the browser downloads: rows as arrays, to keep it small.
-type Figures = [contracts: number, singleBidder: number, medianBidders: number, level: Level];
+type Figures = [contracts: number, singleBidder: number, medianBidders: number | null, level: Level];
 type EntityRow = [code: string, ...Figures];
-type TownRow = [department: string, city: string, ...Figures];
+type TownRow = [department: string, city: string, latitude: number | null, longitude: number | null, ...Figures];
 
 export type EntityIndicatorsFile = { updatedAt: string | null; entities: EntityRow[]; towns: TownRow[] };
 
@@ -33,7 +40,7 @@ export function encodeEntityIndicators(
   return {
     updatedAt,
     entities: entities.map((e) => [e.code, ...figures(e)]),
-    towns: towns.map((t) => [t.department, t.city, ...figures(t)]),
+    towns: towns.map((t) => [t.department, t.city, t.latitude, t.longitude, ...figures(t)]),
   };
 }
 
@@ -41,6 +48,12 @@ export function decodeEntityIndicators(file: EntityIndicatorsFile): Indicators {
   return {
     updatedAt: file.updatedAt,
     entities: new Map(file.entities.map(([code, ...rest]) => [code, competition(rest)])),
-    towns: file.towns.map(([department, city, ...rest]) => ({ department, city, ...competition(rest) })),
+    towns: file.towns.map(([department, city, latitude, longitude, ...rest]) => ({
+      department,
+      city,
+      latitude,
+      longitude,
+      ...competition(rest),
+    })),
   };
 }

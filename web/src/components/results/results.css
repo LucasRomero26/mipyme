@@ -129,5 +129,105 @@
   }
 }
 
+.results {
+  .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 28px; align-items: start; scroll-margin-top: calc(var(--top) + 12px); }
+  .split .list-col { max-width: none; }
+  .place { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--slate); }
+  .place button { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .place button span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.18); font-size: 14px; line-height: 1; }
+  .res.hl { box-shadow: 0 0 0 1.5px var(--ink), 0 24px 48px -26px rgba(23,33,43,.35); }
+
+  .map-card { position: sticky; top: calc(var(--top) + 20px); height: calc(100vh - var(--top) - 40px); min-height: 460px; margin-bottom: 48px; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 30px 60px -28px rgba(23,33,43,.3); }
+  .map-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 20px 0; font-size: 15px; font-weight: 600; }
+  .map-head small { font-size: 13px; font-weight: 500; color: var(--slate); }
+  .map-box { position: relative; flex: 1; min-height: 0; }
+  .map-box > svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .map-box > svg.grabbing { cursor: grabbing; }
+  .dept { fill: var(--paper); stroke: #C9D3DC; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .3s; }
+  .dept.on { fill: var(--blue-soft); }
+  .bub { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; transform-box: fill-box; transform-origin: center; transition: opacity .2s; }
+  .bub:focus { outline: none; }
+  .bub:focus-visible { stroke: var(--ink); stroke-width: 2.5; }
+  .bub.low, .ring.low { fill: var(--amber); }
+  .bub.some, .ring.some { fill: var(--blue); }
+  .bub.high, .ring.high, .ring.insufficient { fill: var(--slate-2); }
+  .bub.insufficient { fill: var(--white); stroke: var(--slate-2); stroke-width: 2; }
+  .bub.dim { opacity: .28; }
+  .bub.hl { stroke-width: 3; filter: drop-shadow(0 3px 6px rgba(23,33,43,.28)); }
+  .bub.insufficient.hl { stroke: var(--slate); }
+  .ring { stroke: none; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+  .map-tip { position: absolute; z-index: 2; padding: 7px 11px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.35; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); }
+  .map-tip b { display: block; font-size: 13px; }
+  .map-ctrl { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; overflow: hidden; border-radius: 12px; background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 8px 18px -10px rgba(23,33,43,.4); }
+  .map-ctrl button { display: grid; place-items: center; width: 38px; height: 38px; border: 0; background: none; cursor: pointer; font-size: 20px; font-weight: 500; line-height: 1; color: var(--ink); }
+  .map-ctrl button + button { border-top: 1px solid var(--line); }
+  .map-ctrl button:hover { background: var(--paper); }
+  .map-ctrl svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .map-msg { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 14px; color: var(--slate); }
+  .map-msg.note { place-items: end center; padding-bottom: 28px; pointer-events: none; }
+  .map-msg.loading::before { content: ""; position: absolute; inset: 18px; border-radius: 18px; background: linear-gradient(90deg, var(--paper) 25%, #EDF1F4 50%, var(--paper) 75%) 0 0 / 200% 100%; animation: rs-shimmer 1.3s linear infinite; z-index: -1; }
+  .map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 12px 20px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--slate); }
+  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .map-legend i { width: 10px; height: 10px; border-radius: 50%; }
+  .map-legend i.low { background: var(--amber); }
+  .map-legend i.some { background: var(--blue); }
+  .map-legend i.high { background: var(--slate-2); }
+  .map-legend i.insufficient { box-shadow: inset 0 0 0 1.5px var(--slate-2); }
+  .map-legend .size i { width: auto; height: auto; border-radius: 0; display: inline-flex; align-items: center; gap: 2px; }
+  .map-legend .size b { display: block; border-radius: 50%; background: var(--slate-2); }
+  .map-legend .nat-note { flex-basis: 100%; }
+
+  .pop { position: absolute; z-index: 4; width: min(272px, calc(100% - 24px)); padding: 14px; border-radius: 18px; background: var(--white); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -18px rgba(23,33,43,.45); }
+  .pop:focus { outline: none; }
+  .pop:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  .pop::after { content: ""; position: absolute; left: var(--ax, 50%); width: 14px; height: 14px; background: var(--white); transform: translateX(-50%) rotate(45deg); }
+  .pop.above::after { bottom: -7px; box-shadow: 1px 1px 0 var(--line); }
+  .pop.below::after { top: -7px; box-shadow: -1px -1px 0 var(--line); }
+  .pop-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--paper); cursor: pointer; font-size: 18px; line-height: 1; color: var(--slate); }
+  .pop-x:hover { color: var(--ink); background: #EDF1F4; }
+  .pop-h { padding-right: 34px; }
+  .pop-h > span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+  .pop-h b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .pop-h small { font-size: 13px; color: var(--slate); }
+  .pop ul { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .pop ul + .btn { margin-top: 10px; }
+  .pop li > a, .pop li > div { display: grid; gap: 1px; padding: 8px 11px; border-radius: 12px; background: var(--paper); color: inherit; text-decoration: none; }
+  .pop li > a:hover { background: #EDF1F4; }
+  .pop-n { overflow: hidden; font-size: 13px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+  .pop-m { font-size: 12px; color: var(--slate); }
+  .pop-m em { font-style: normal; font-weight: 600; color: var(--ink); }
+  .pop .btn { width: 100%; }
+
+  .view-toggle-bar { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bubs .bub { animation: rs-pop .5s var(--ease) both; animation-delay: calc(var(--k) * 35ms + 150ms); }
+    .ring { animation: rs-halo 2.2s ease-out infinite; }
+    .pop.in { animation: rs-pop-in .32s var(--ease) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .map-msg.loading::before { animation: none; }
+  }
+
+  @media (max-width: 980px) {
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .map-card { display: none; position: relative; top: auto; height: calc(100svh - var(--top) - 100px); min-height: 380px; margin-bottom: 0; }
+    .split.show-map .map-card { display: flex; }
+    .split.show-map .list-col { display: none; }
+    /* Sticky inside the page, so the button floats over the list but parks below it, never over the footer. */
+    .view-toggle-bar { position: sticky; bottom: 20px; z-index: 5; display: flex; justify-content: center; padding: 16px 0 20px; pointer-events: none; }
+    .view-toggle { pointer-events: auto; box-shadow: 0 14px 30px -12px rgba(23,33,43,.55); }
+    .view-toggle svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  }
+  @media (max-width: 640px) {
+    .map-legend { gap: 4px 12px; padding: 10px 14px 12px; font-size: 11px; }
+    .pop.sheet { top: auto; right: 8px; bottom: 8px; left: 8px; width: auto; }
+    .pop.sheet::after { display: none; }
+  }
+}
+
 @keyframes rs-rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes rs-shimmer { to { background-position: -200% 0; } }
+@keyframes rs-pop { from { opacity: 0; transform: scale(.4); } 60% { transform: scale(1.1); } }
+@keyframes rs-pop-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+@keyframes rs-halo { from { opacity: .35; transform: scale(1); } to { opacity: 0; transform: scale(2.1); } }

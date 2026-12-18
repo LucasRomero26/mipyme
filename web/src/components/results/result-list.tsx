@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { cssVars } from "@/lib/css-vars";
-import { formatCop, formatInt, formatTime } from "@/lib/format";
+import { formatCop, formatInt } from "@/lib/format";
 import { daysLeft } from "@/lib/freshness";
-import type { Level } from "@/lib/entity-indicators-file";
 import type { Method } from "@/lib/open-processes-file";
 import { categoryName } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
 import type { ListedProcess, Query } from "@/lib/results";
+import { townKey } from "@/lib/results-map";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
+import { dueLabel, LEVEL_LABELS } from "./labels";
 
 const PAGE_SIZE = 10;
 const SOON_DAYS = 3;
@@ -34,10 +35,16 @@ type Props = {
   categoryLabel: string;
   suggestions: Category[];
   onPickCategory: (category: Category) => void;
+  // The town chosen on the map, which the list is filtered to.
+  town: string | null;
+  onClearTown: () => void;
+  highlightedTown: string | null;
+  onHoverTown: (key: string | null) => void;
 };
 
 export function ResultList(props: Props) {
   const { lang, query, items, now, onSearchCountry, onClearFilters, categoryLabel, suggestions, onPickCategory } = props;
+  const { town, onClearTown, highlightedTown, onHoverTown } = props;
   const t = translator(lang);
   const [shown, setShown] = useState(PAGE_SIZE);
   const list = useRef<HTMLDivElement>(null);
@@ -101,10 +108,31 @@ export function ResultList(props: Props) {
     setShown(shown + PAGE_SIZE);
   };
 
+  const onPointerOver = (event: PointerEvent) => {
+    const key = (event.target as Element).closest<HTMLElement>(".res")?.dataset.town ?? null;
+    if (key !== highlightedTown) onHoverTown(key);
+  };
+
   return (
-    <div className="list" ref={list}>
+    <div className="list" ref={list} onPointerOver={onPointerOver} onPointerLeave={() => onHoverTown(null)}>
+      {town && (
+        <div className="place">
+          <span>{t("inPlace")}</span>
+          <button type="button" aria-label={t("clearPlace", { c: town })} onClick={onClearTown}>
+            {town}
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      )}
       {page.map((p, i) => (
-        <ProcessCard key={p.id} lang={lang} process={p} now={now} order={i % PAGE_SIZE} />
+        <ProcessCard
+          key={p.id}
+          lang={lang}
+          process={p}
+          now={now}
+          order={i % PAGE_SIZE}
+          highlighted={!town && highlightedTown !== null && townKey(p) === highlightedTown}
+        />
       ))}
       {items.length > page.length && (
         <button className="btn light more" type="button" onClick={showMore}>
@@ -120,29 +148,29 @@ export function ResultList(props: Props) {
   );
 }
 
-const LEVEL_LABELS: Record<Level, MessageKey> = { low: "lvlLow", some: "lvlSome", high: "lvlHigh", insufficient: "lvlNa" };
+type CardProps = { lang: Lang; process: ListedProcess; now: Date; order: number; highlighted: boolean };
 
-function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: ListedProcess; now: Date; order: number }) {
+function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
   const t = translator(lang);
   const titleId = useId();
-  const deadline = new Date(p.deadline);
-  const days = daysLeft(deadline, now);
-  const due =
-    days === 0
-      ? t("closesTodayAt", { t: formatTime(deadline, lang) })
-      : days === 1
-        ? t("closesTomorrow")
-        : t("closesIn", { n: formatInt(days, lang) });
+  const days = daysLeft(new Date(p.deadline), now);
   // A national entity's own town says nothing about where it buys, so only the badge is shown.
-  const place = p.entity.national ? null : [p.city, p.entity.department].filter(Boolean).join(", ");
+  const town = p.city === p.entity.department ? null : p.city;
+  const place = p.entity.national ? null : [town, p.entity.department].filter(Boolean).join(", ");
   // An entity with no awarded process on record shows the same pill as one with too few.
   const level = p.competition?.level ?? "insufficient";
 
   return (
-    <article className="res" tabIndex={-1} aria-labelledby={titleId} style={cssVars({ k: order })}>
+    <article
+      className={highlighted ? "res hl" : "res"}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      style={cssVars({ k: order })}
+      data-town={townKey(p) ?? undefined}
+    >
       <div className="res-top">
         <span className={days <= SOON_DAYS ? "pill soon" : "pill"}>
-          <time dateTime={p.deadline}>{due}</time>
+          <time dateTime={p.deadline}>{dueLabel(p.deadline, now, lang)}</time>
         </span>
         {p.entity.national && <span className="pill nat">{t("national")}</span>}
         <span className={`pill lvl ${level}`}>{t(LEVEL_LABELS[level])}</span>

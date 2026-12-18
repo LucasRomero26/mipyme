@@ -18,7 +18,9 @@ async function readEntityIndicatorsFile(): Promise<EntityIndicatorsFile | null> 
     readRows<EntityIndicator>("entity-indicators", `select code, ${FIGURES} from public.entity_indicators order by code`),
     readRows<TownIndicator>(
       "town-indicators",
-      `select department, city, ${FIGURES} from public.town_indicators order by department, city`,
+      `select department, city, latitude::float8 as latitude, longitude::float8 as longitude, ${FIGURES}
+         from public.town_indicators
+        order by department, city`,
     ),
     readLoadedAt("weekly"),
   ]);
