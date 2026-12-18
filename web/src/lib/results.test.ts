@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Competition, Level } from "./entity-indicators-file";
 import { decodeOpenProcesses, encodeOpenProcesses, type OpenProcess } from "./open-processes-file";
-import { DEFAULT_QUERY, matchProcesses, parseQuery, queryToSearch, type Query } from "./results";
+import { DEFAULT_QUERY, type ListedProcess, matchProcesses, parseQuery, queryToSearch, type Query, withCompetition } from "./results";
 
 const NOW = new Date("2026-12-18T15:00:00Z");
 
-function process(overrides: Partial<OpenProcess> = {}): OpenProcess {
+function openProcess(): OpenProcess {
   return {
     id: "CO1.REQ.1",
     reference: "MC-001",
@@ -16,12 +17,19 @@ function process(overrides: Partial<OpenProcess> = {}): OpenProcess {
     price: 45_000_000,
     deadline: "2026-12-22T14:00:00Z",
     url: null,
-    ...overrides,
   };
 }
 
+const process = (overrides: Partial<ListedProcess> = {}): ListedProcess => ({ ...openProcess(), competition: null, ...overrides });
+
 const query = (overrides: Partial<Query> = {}): Query => ({ ...DEFAULT_QUERY, ...overrides });
-const ids = (list: OpenProcess[]) => list.map((p) => p.id);
+const ids = (list: ListedProcess[]) => list.map((p) => p.id);
+const figures = (level: Level, singleBidder: number, contracts = 20): Competition => ({
+  contracts,
+  singleBidder,
+  medianBidders: 2,
+  level,
+});
 
 describe("matchProcesses", () => {
   it("matches every word of the search in the process name, ignoring accents and case", () => {
@@ -66,6 +74,41 @@ describe("matchProcesses", () => {
   });
 });
 
+describe("competition", () => {
+  const low = process({ id: "low", competition: figures("low", 12) });
+  const lower = process({ id: "lower", competition: figures("low", 18) });
+  const some = process({ id: "some", competition: figures("some", 6) });
+  const high = process({ id: "high", competition: figures("high", 2) });
+  const few = process({ id: "few", competition: figures("insufficient", 3, 3) });
+  const unknown = process({ id: "unknown" });
+
+  it("keeps only low-competition entities when asked", () => {
+    const list = [some, low, few, unknown, high];
+    expect(ids(matchProcesses(list, query({ lowOnly: true }), NOW))).toEqual(["low"]);
+  });
+
+  it("sorts by least competition: the highest single-bidder share first, too little data last", () => {
+    const list = [unknown, high, few, some, low, lower];
+    expect(ids(matchProcesses(list, query({ sort: "competition" }), NOW))).toEqual([
+      "lower",
+      "low",
+      "some",
+      "high",
+      "few",
+      "unknown",
+    ]);
+  });
+
+  it("joins each process to its entity's figures by entity code", () => {
+    const [joined, missing] = withCompetition(
+      [process(), process({ id: "b", entity: { ...process().entity, code: "2" } })],
+      new Map([["1", figures("low", 12)]]),
+    );
+    expect(joined.competition?.level).toBe("low");
+    expect(missing.competition).toBeNull();
+  });
+});
+
 describe("the query in the URL", () => {
   it("reads the landing finder's parameters and ignores unknown values", () => {
     expect(parseQuery(new URLSearchParams("q=aseo&r=Valle+del+Cauca&a=x&orden=y"))).toEqual(query({ q: "aseo", region: "Valle del Cauca" }));
@@ -78,6 +121,13 @@ describe("the query in the URL", () => {
     expect(queryToSearch(query({ q: "aseo", category: "761115", region: "Cauca" }))).toBe("?c=761115&r=Cauca");
   });
 
+  it("reads and writes the low-competition switch and the competition sort", () => {
+    const parsed = parseQuery(new URLSearchParams("competencia=poca&orden=competencia"));
+    expect(parsed).toEqual(query({ lowOnly: true, sort: "competition" }));
+    expect(queryToSearch(parsed)).toBe("?competencia=poca&orden=competencia");
+    expect(parseQuery(new URLSearchParams("competencia=mucha")).lowOnly).toBe(false);
+  });
+
   it("writes only what differs from the defaults", () => {
     expect(queryToSearch(query())).toBe("");
     expect(queryToSearch(query({ q: "aseo", amount: "m", sort: "value" }))).toBe("?q=aseo&a=m&orden=valor");
@@ -86,11 +136,11 @@ describe("the query in the URL", () => {
 
 describe("the open processes file", () => {
   it("round-trips processes through compact rows and drops rows whose entity is missing", () => {
-    const { entity, ...rest } = process();
+    const { entity, ...rest } = openProcess();
     const file = encodeOpenProcesses("2026-12-18T10:00:00Z", [entity], [
       { ...rest, entityCode: entity.code },
       { ...rest, id: "orphan", entityCode: "missing" },
     ]);
-    expect(decodeOpenProcesses(file)).toEqual([process()]);
+    expect(decodeOpenProcesses(file)).toEqual([openProcess()]);
   });
 });

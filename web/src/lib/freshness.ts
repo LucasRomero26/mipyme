@@ -2,6 +2,8 @@ import { TIME_ZONE } from "./format";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const DAILY_STALE_AFTER_MS = 2 * DAY_MS;
+// The weekly run loads on Sundays, so two days of slack before the warning.
+export const WEEKLY_STALE_AFTER_MS = 9 * DAY_MS;
 
 export type DayRelation = "today" | "yesterday" | "earlier";
 

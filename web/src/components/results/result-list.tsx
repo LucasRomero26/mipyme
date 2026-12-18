@@ -6,10 +6,11 @@ import type { Lang } from "@/i18n/lang";
 import { cssVars } from "@/lib/css-vars";
 import { formatCop, formatInt, formatTime } from "@/lib/format";
 import { daysLeft } from "@/lib/freshness";
-import type { Method, OpenProcess } from "@/lib/open-processes-file";
+import type { Level } from "@/lib/entity-indicators-file";
+import type { Method } from "@/lib/open-processes-file";
 import { categoryName } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
-import type { Query } from "@/lib/results";
+import type { ListedProcess, Query } from "@/lib/results";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
 
 const PAGE_SIZE = 10;
@@ -26,7 +27,7 @@ const METHOD_LABELS: Record<Method, MessageKey> = {
 type Props = {
   lang: Lang;
   query: Query;
-  items: OpenProcess[];
+  items: ListedProcess[];
   now: Date;
   onSearchCountry: () => void;
   onClearFilters: () => void;
@@ -57,7 +58,7 @@ export function ResultList(props: Props) {
         ? t("emptyWords", { q: query.q, r: region })
         : categoryLabel
           ? t("emptyCategory", { c: categoryLabel, r: region })
-          : query.region || query.amount
+          : query.region || query.amount || query.lowOnly
             ? t("emptyFilters", { r: region })
             : t("emptyNone");
     return (
@@ -76,14 +77,14 @@ export function ResultList(props: Props) {
             ))}
           </div>
         )}
-        {(query.region || query.amount) && (
+        {(query.region || query.amount || query.lowOnly) && (
           <div className="row">
             {query.region && (
               <button className="btn" type="button" onClick={onSearchCountry}>
                 {t("emptyAll")}
               </button>
             )}
-            {query.amount && (
+            {(query.amount || query.lowOnly) && (
               <button className="btn light" type="button" onClick={onClearFilters}>
                 {t("emptyClear")}
               </button>
@@ -119,7 +120,9 @@ export function ResultList(props: Props) {
   );
 }
 
-function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: OpenProcess; now: Date; order: number }) {
+const LEVEL_LABELS: Record<Level, MessageKey> = { low: "lvlLow", some: "lvlSome", high: "lvlHigh", insufficient: "lvlNa" };
+
+function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: ListedProcess; now: Date; order: number }) {
   const t = translator(lang);
   const titleId = useId();
   const deadline = new Date(p.deadline);
@@ -132,6 +135,8 @@ function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: Op
         : t("closesIn", { n: formatInt(days, lang) });
   // A national entity's own town says nothing about where it buys, so only the badge is shown.
   const place = p.entity.national ? null : [p.city, p.entity.department].filter(Boolean).join(", ");
+  // An entity with no awarded process on record shows the same pill as one with too few.
+  const level = p.competition?.level ?? "insufficient";
 
   return (
     <article className="res" tabIndex={-1} aria-labelledby={titleId} style={cssVars({ k: order })}>
@@ -140,6 +145,7 @@ function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: Op
           <time dateTime={p.deadline}>{due}</time>
         </span>
         {p.entity.national && <span className="pill nat">{t("national")}</span>}
+        <span className={`pill lvl ${level}`}>{t(LEVEL_LABELS[level])}</span>
       </div>
       <h3 id={titleId}>{p.name ?? p.reference}</h3>
       <p className="who">{[p.entity.name, place].filter(Boolean).join(" · ")}</p>

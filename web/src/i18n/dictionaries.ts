@@ -103,6 +103,9 @@ const es = {
   exPriceT: "¿Cuánto se paga?",
   exFoot: "Lo normal: la mitad de estos contratos se pagó entre {lo} y {hi}.",
   lvlLow: "Poca competencia",
+  lvlSome: "Competencia media",
+  lvlHigh: "Mucha competencia",
+  lvlNa: "Datos insuficientes",
 
   audTitle: "¿Para quién es?",
   aud1T: "Para empresas pequeñas y medianas",
@@ -182,6 +185,11 @@ const es = {
   sortBy: "Ordenar",
   sortDue: "Cierran primero",
   sortValue: "Mayor valor",
+  sortComp: "Menos competencia",
+  lowOnly: "Solo poca competencia",
+  staleCompetition:
+    "Las cifras de competencia tienen más de 9 días porque la actualización semanal se retrasó. Siguen sirviendo como guía.",
+  missingCompetition: "Las cifras de competencia no están disponibles por ahora. Los contratos abiertos sí están al día.",
   closesTodayAt: "Cierra hoy, {t}",
   national: "Entidad nacional",
   valueUnknown: "Valor sin publicar",
@@ -325,6 +333,9 @@ const en: Dictionary = {
   exPriceT: "What does it pay?",
   exFoot: "Usual range: half of these contracts paid between {lo} and {hi}.",
   lvlLow: "Low competition",
+  lvlSome: "Some competition",
+  lvlHigh: "High competition",
+  lvlNa: "Not enough data",
 
   audTitle: "Who is it for?",
   aud1T: "For small and medium businesses",
@@ -404,6 +415,11 @@ const en: Dictionary = {
   sortBy: "Sort by",
   sortDue: "Closing soonest",
   sortValue: "Highest value",
+  sortComp: "Least competition",
+  lowOnly: "Low competition only",
+  staleCompetition:
+    "The competition figures are more than 9 days old because the weekly update is late. They still work as a guide.",
+  missingCompetition: "The competition figures are not available right now. The open contracts are up to date.",
   closesTodayAt: "Closes today, {t}",
   national: "National agency",
   valueUnknown: "Value not published",

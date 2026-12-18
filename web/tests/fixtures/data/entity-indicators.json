@@ -1,0 +1,37 @@
+[
+  {
+    "code": "700000001",
+    "contracts": 20,
+    "singleBidder": 12,
+    "medianBidders": 1,
+    "level": "low"
+  },
+  {
+    "code": "700000002",
+    "contracts": 20,
+    "singleBidder": 7,
+    "medianBidders": 2,
+    "level": "some"
+  },
+  {
+    "code": "700000003",
+    "contracts": 20,
+    "singleBidder": 2,
+    "medianBidders": 4,
+    "level": "high"
+  },
+  {
+    "code": "700000004",
+    "contracts": 300,
+    "singleBidder": 30,
+    "medianBidders": 5,
+    "level": "high"
+  },
+  {
+    "code": "700000005",
+    "contracts": 3,
+    "singleBidder": 2,
+    "medianBidders": 1,
+    "level": "insufficient"
+  }
+]

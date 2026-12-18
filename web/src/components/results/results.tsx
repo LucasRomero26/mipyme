@@ -6,20 +6,36 @@ import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { DEPARTMENTS } from "@/lib/departments";
 import { formatCop, formatDayMonth, formatInt, formatTime } from "@/lib/format";
-import { dayRelation, isStale } from "@/lib/freshness";
+import { type Competition, decodeEntityIndicators, ENTITY_INDICATORS_URL } from "@/lib/entity-indicators-file";
+import { dayRelation, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
 import { suggestCategories } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
-import { type Amount, AMOUNTS, DEFAULT_QUERY, matchProcesses, parseQuery, type Query, queryToSearch, type Sort } from "@/lib/results";
+import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcessesFile } from "@/lib/open-processes-file";
+import {
+  type Amount,
+  AMOUNTS,
+  DEFAULT_QUERY,
+  matchProcesses,
+  parseQuery,
+  type Query,
+  queryToSearch,
+  type Sort,
+  withCompetition,
+} from "@/lib/results";
 import { useNow } from "@/lib/use-now";
 import { SearchIcon, WarnIcon } from "../icons";
 import { CategoryField } from "../search/category-field";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
-import { useOpenProcesses } from "./use-open-processes";
+import { useDataFile } from "./use-data-file";
 
 const AMOUNT_OPTIONS: Amount[] = ["", "s", "m", "l"];
 const EMPTY_STATE_SUGGESTIONS = 3;
-const SORT_LABELS: Record<Sort, MessageKey> = { due: "sortDue", value: "sortValue" };
+const SORT_LABELS: Record<Sort, MessageKey> = { due: "sortDue", value: "sortValue", competition: "sortComp" };
+
+const NO_FIGURES = new Map<string, Competition>();
+
+const readOpenProcesses = (file: OpenProcessesFile) => ({ processes: decodeOpenProcesses(file), updatedAt: file.updatedAt });
 
 export function ResultsFromUrl({ lang }: { lang: Lang }) {
   const params = useSearchParams();
@@ -32,7 +48,8 @@ export function ResultsFromUrl({ lang }: { lang: Lang }) {
 export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const t = translator(lang);
   const pathname = usePathname();
-  const data = useOpenProcesses(query !== null);
+  const open = useDataFile(OPEN_PROCESSES_URL, readOpenProcesses, query !== null);
+  const indicators = useDataFile(ENTITY_INDICATORS_URL, decodeEntityIndicators, query !== null);
   const now = useNow();
   const nowMs = now?.getTime();
   const [editing, setEditing] = useState(false);
@@ -40,12 +57,20 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const form = useRef<HTMLFormElement>(null);
   const current = query ?? DEFAULT_QUERY;
 
-  const processes = data.status === "ready" ? data.processes : null;
+  const openData = open.status === "ready" ? open.data : null;
+  const indicatorData = indicators.status === "ready" ? indicators.data : null;
+  // Competition figures enrich the list but never hold it back: without them every entity shows too little data.
+  const competitionMissing = indicators.status === "error" || (indicatorData !== null && !indicatorData.updatedAt);
+  const figures = indicatorData?.entities ?? NO_FIGURES;
+  const processes = useMemo(
+    () => (openData && indicators.status !== "loading" ? withCompetition(openData.processes, figures) : null),
+    [openData, indicators.status, figures],
+  );
   const found = useMemo(
     () => (processes && query && nowMs !== undefined ? matchProcesses(processes, query, new Date(nowMs)) : null),
     [processes, query, nowMs],
   );
-  const busy = query === null || data.status === "loading" || !now;
+  const busy = query === null || open.status === "loading" || indicators.status === "loading" || !now;
 
   // The catalogue names the chosen category and, when the typed words match no process name in any region or amount
   // (English words, say), offers categories instead.
@@ -55,7 +80,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
       current.q !== "" &&
       !!processes &&
       nowMs !== undefined &&
-      matchProcesses(processes, { ...current, region: "", amount: "" }, new Date(nowMs)).length === 0,
+      matchProcesses(processes, { ...current, region: "", amount: "", lowOnly: false }, new Date(nowMs)).length === 0,
     [found, current, processes, nowMs],
   );
   const { categories, index } = useCategories(current.category !== "" || wordsFoundNothing);
@@ -78,7 +103,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     const fields = new URLSearchParams();
     for (const [name, value] of new FormData(form)) fields.set(name, String(value));
     const chosen = category ? { q: "", category: category.code } : {};
-    navigate({ ...parseQuery(fields), ...chosen, sort: current.sort }, "push");
+    navigate({ ...parseQuery(fields), ...chosen, lowOnly: current.lowOnly, sort: current.sort }, "push");
     setEditing(false);
   };
 
@@ -143,7 +168,15 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
               {t("searchBtn")}
             </button>
           </form>
-          {data.status === "ready" && data.updatedAt && now && <Freshness lang={lang} updatedAt={data.updatedAt} now={now} />}
+          {openData?.updatedAt && now && (
+            <Freshness
+              lang={lang}
+              updatedAt={openData.updatedAt}
+              competitionUpdatedAt={indicatorData?.updatedAt ?? null}
+              competitionMissing={competitionMissing}
+              now={now}
+            />
+          )}
         </div>
       </section>
 
@@ -155,6 +188,15 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
               <b className="num">{found ? formatInt(found.length, lang) : "–"}</b>
             </button>
           </div>
+          <button
+            type="button"
+            className="toggle"
+            aria-pressed={current.lowOnly}
+            onClick={() => navigate({ ...current, lowOnly: !current.lowOnly }, "replace")}
+          >
+            <i aria-hidden="true" />
+            <span>{t("lowOnly")}</span>
+          </button>
           <label className="sort">
             <span>{t("sortBy")}</span>
             <select value={current.sort} onChange={(e) => navigate({ ...current, sort: e.target.value as Sort }, "replace")}>
@@ -181,13 +223,13 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
               items={found}
               now={now}
               onSearchCountry={() => navigate({ ...current, region: "" }, "push")}
-              onClearFilters={() => navigate({ ...current, amount: "" }, "push")}
+              onClearFilters={() => navigate({ ...current, amount: "", lowOnly: false }, "push")}
               categoryLabel={chosenLabel}
               suggestions={suggestions}
               onPickCategory={pickCategory}
             />
           ) : (
-            <ResultsError lang={lang} onRetry={data.retry} />
+            <ResultsError lang={lang} onRetry={open.retry} />
           )}
         </div>
       </div>
@@ -204,12 +246,21 @@ function amountLabel(amount: Amount, lang: Lang): string {
   return t("amtBetween", { a: low, b: high });
 }
 
-function Freshness({ lang, updatedAt, now }: { lang: Lang; updatedAt: string; now: Date }) {
+type FreshnessProps = {
+  lang: Lang;
+  updatedAt: string;
+  competitionUpdatedAt: string | null;
+  competitionMissing: boolean;
+  now: Date;
+};
+
+function Freshness({ lang, updatedAt, competitionUpdatedAt, competitionMissing, now }: FreshnessProps) {
   const t = translator(lang);
   const at = new Date(updatedAt);
   const time = formatTime(at, lang);
   const relation = dayRelation(at, now);
   const stale = isStale(at, now);
+  const competitionStale = !!competitionUpdatedAt && isStale(new Date(competitionUpdatedAt), now, WEEKLY_STALE_AFTER_MS);
   const label =
     relation === "today"
       ? t("updatedToday", { t: time })
@@ -228,6 +279,12 @@ function Freshness({ lang, updatedAt, now }: { lang: Lang; updatedAt: string; no
         <p className="stale" role="status">
           <WarnIcon />
           <span>{t("staleResults")}</span>
+        </p>
+      )}
+      {(competitionStale || competitionMissing) && (
+        <p className="stale" role="status">
+          <WarnIcon />
+          <span>{t(competitionMissing ? "missingCompetition" : "staleCompetition")}</span>
         </p>
       )}
     </>

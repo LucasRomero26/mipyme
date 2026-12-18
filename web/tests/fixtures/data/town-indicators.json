@@ -1,0 +1,34 @@
+[
+  {
+    "department": "Antioquia",
+    "city": "Medellín",
+    "contracts": 20,
+    "singleBidder": 7,
+    "medianBidders": 2,
+    "level": "some"
+  },
+  {
+    "department": "Bogotá D.C.",
+    "city": "Bogotá",
+    "contracts": 300,
+    "singleBidder": 30,
+    "medianBidders": 5,
+    "level": "high"
+  },
+  {
+    "department": "Cauca",
+    "city": "Popayán",
+    "contracts": 20,
+    "singleBidder": 2,
+    "medianBidders": 4,
+    "level": "high"
+  },
+  {
+    "department": "Valle del Cauca",
+    "city": "Buga",
+    "contracts": 23,
+    "singleBidder": 14,
+    "medianBidders": 1,
+    "level": "low"
+  }
+]
