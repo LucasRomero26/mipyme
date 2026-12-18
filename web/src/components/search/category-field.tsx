@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, type Ref, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type Ref, type RefCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { categoryName, suggestCategories } from "@/lib/categories";
@@ -34,8 +34,13 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
   const [active, setActive] = useState(-1);
   const [announcement, setAnnouncement] = useState("");
   const list = useRef<HTMLUListElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const setInput = useMemo(() => bothRefs(input, inputRef), [inputRef]);
 
   const text = typed ?? (chosen ? categoryLabel(chosen, categories, lang) : defaultText);
+  // The input is uncontrolled so that words typed before the page becomes interactive survive hydration; the
+  // effects below keep its value in step with the text.
+  const [initialText] = useState(text);
   const suggestions = useMemo(() => (index && open ? suggestCategories(index, text) : []), [index, open, text]);
   const expanded = suggestions.length > 0;
 
@@ -52,13 +57,36 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded, suggestions.length, lang]);
 
+  // Words typed before the page became interactive never reached onChange: take them up once it is.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const early = input.current?.value;
+      if (early === undefined || early === initialText) return;
+      setTyped(early);
+      setChosen("");
+      setWanted(true);
+      setOpen(document.activeElement === input.current);
+    });
+    return () => cancelAnimationFrame(frame);
+    // Only once, on hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A chosen category is named once the catalogue arrives, and a picked one replaces the typed words.
+  useEffect(() => {
+    // Not on mount: the input already shows the initial text, or words typed before hydration.
+    if (input.current && typed === null && text !== initialText) input.current.value = text;
+  }, [typed, text, initialText]);
+
   useEffect(() => {
     if (active >= 0) list.current?.children[active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const pick = (category: Category) => {
+    const name = categoryName(category, lang);
+    if (input.current) input.current.value = name;
     setChosen(category.code);
-    setTyped(categoryName(category, lang));
+    setTyped(name);
     setOpen(false);
     setActive(-1);
     onPick?.(category);
@@ -97,10 +125,10 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
   return (
     <div className="combo">
       <input
-        ref={inputRef}
+        ref={setInput}
         id={id}
         name={chosen ? undefined : "q"}
-        value={text}
+        defaultValue={initialText}
         placeholder={placeholder}
         autoComplete="off"
         enterKeyHint="search"
@@ -139,4 +167,13 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
       <span className="visually-hidden" aria-live="polite">{announcement}</span>
     </div>
   );
+}
+
+function bothRefs<T>(own: Ref<T>, other: Ref<T> | undefined): RefCallback<T> {
+  return (element) => {
+    for (const ref of [own, other]) {
+      if (typeof ref === "function") ref(element);
+      else if (ref) ref.current = element;
+    }
+  };
 }
