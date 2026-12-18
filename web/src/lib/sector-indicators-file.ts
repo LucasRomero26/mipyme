@@ -14,25 +14,43 @@ export type PriceIndicator = ReferencePrice & { code: string; method: Method };
 
 type PriceRow = [code: string, method: Method, contracts: number, p25: number, median: number, p75: number];
 
+// The companies that won the most contracts of a family with an entity, most first, and how many each won.
+export type FrequentWinners = { contracts: number; winners: [company: string, won: number][] };
+
+export type WinnersIndicator = FrequentWinners & { entity: string; family: string };
+
+type WinnersRow = [entity: string, family: string, contracts: number, winners: [company: string, won: number][]];
+
+export const winnersKey = (entity: string, family: string) => `${entity} ${family}`;
+
 // The cached file for one sector, the first two digits of its categories' codes.
-export type SectorIndicatorsFile = { updatedAt: string | null; categories: CategoryRow[]; prices: PriceRow[] };
+export type SectorIndicatorsFile = {
+  updatedAt: string | null;
+  categories: CategoryRow[];
+  prices: PriceRow[];
+  winners: WinnersRow[];
+};
 
 export type SectorIndicators = {
   updatedAt: string | null;
   categories: Map<string, Competition>;
   // Keyed by priceKey.
   prices: Map<string, ReferencePrice>;
+  // Keyed by winnersKey.
+  winners: Map<string, FrequentWinners>;
 };
 
 export function encodeSectorIndicators(
   updatedAt: string | null,
   categories: CategoryIndicator[],
   prices: PriceIndicator[],
+  winners: WinnersIndicator[],
 ): SectorIndicatorsFile {
   return {
     updatedAt,
     categories: categories.map((c) => [c.category, c.contracts, c.singleBidder, c.medianBidders, c.level]),
     prices: prices.map((p) => [p.code, p.method, p.contracts, p.p25, p.median, p.p75]),
+    winners: winners.map((w) => [w.entity, w.family, w.contracts, w.winners]),
   };
 }
 
@@ -46,11 +64,14 @@ export function decodeSectorIndicators(file: SectorIndicatorsFile): SectorIndica
       ]),
     ),
     prices: new Map(
-      // A file cached before prices were added has none.
+      // A file cached before prices and winners were added has neither.
       (file.prices ?? []).map(([code, method, contracts, p25, median, p75]) => [
         priceKey(code, method),
         { contracts, p25, median, p75 },
       ]),
+    ),
+    winners: new Map(
+      (file.winners ?? []).map(([entity, family, contracts, winners]) => [winnersKey(entity, family), { contracts, winners }]),
     ),
   };
 }

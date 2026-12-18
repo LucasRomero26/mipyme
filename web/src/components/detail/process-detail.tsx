@@ -13,7 +13,7 @@ import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcess, type OpenPro
 import { durationLabel, findProcess, SECOP_SEARCH_URL } from "@/lib/process-detail";
 import { findReferencePrice } from "@/lib/reference-price";
 import { localePath, processPath } from "@/lib/routes";
-import { decodeSectorIndicators, sectorIndicatorsUrl } from "@/lib/sector-indicators-file";
+import { decodeSectorIndicators, sectorIndicatorsUrl, winnersKey } from "@/lib/sector-indicators-file";
 import { useNow } from "@/lib/use-now";
 import { BackIcon, CloudIcon, ExternalIcon, LinkIcon, SearchIcon, WarnIcon } from "../icons";
 import { dueLabel, LEVEL_LABELS, METHOD_LABELS, placeOf } from "../results/labels";
@@ -21,6 +21,7 @@ import { useDataFile } from "../results/use-data-file";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { CompetitionCard, type Figures } from "./competition-card";
 import { PriceCard, type PriceFigures } from "./price-card";
+import { WinnersCard, type WinnersFigures } from "./winners-card";
 
 const SOON_DAYS = 3;
 const MESSAGE_MS = 5000;
@@ -110,6 +111,11 @@ function Detail({ lang, process: p, updatedAt }: { lang: Lang; process: OpenProc
     ? null
     : sectorFile.status === "ready"
       ? { status: "ready", found: findReferencePrice(sectorFile.data.prices, category, p.method) }
+      : { status: sectorFile.status };
+  const winnersFigures: WinnersFigures | null = !category
+    ? null
+    : sectorFile.status === "ready"
+      ? { status: "ready", found: sectorFile.data.winners.get(winnersKey(p.entity.code, category.slice(0, 4))) ?? null }
       : { status: sectorFile.status };
   const weeklyAt = indicators.status === "ready" ? indicators.data.updatedAt : null;
   const competitionStale = !!weeklyAt && !!now && isStale(new Date(weeklyAt), now, WEEKLY_STALE_AFTER_MS);
@@ -214,6 +220,14 @@ function Detail({ lang, process: p, updatedAt }: { lang: Lang; process: OpenProc
               method={p.method}
               value={p.price}
               figures={priceFigures}
+              onRetry={sectorFile.retry}
+            />
+          )}
+          {winnersFigures && category && (
+            <WinnersCard
+              lang={lang}
+              category={categoryLabel(category, categories, lang)}
+              figures={winnersFigures}
               onRetry={sectorFile.retry}
             />
           )}

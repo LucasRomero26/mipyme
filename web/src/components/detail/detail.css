@@ -92,6 +92,12 @@
   .verdict.within { background: var(--green-soft); color: var(--green-ink); box-shadow: none; }
   .price .price-band { margin-top: 18px; padding-top: 42px; }
   .price .pb-bar { height: 34px; }
+  .wins { display: grid; gap: 14px; margin: 18px 0 14px; padding: 0; list-style: none; }
+  .wins li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; }
+  .wins b { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .wins span { font-size: 13px; color: var(--slate); white-space: nowrap; }
+  .wins i { grid-column: 1 / -1; position: relative; height: 8px; overflow: hidden; border-radius: 4px; background: var(--paper); }
+  .wins i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 4px; background: var(--ink-2); transform-origin: left; }
   .note { margin-top: 6px; font-size: 14px; color: var(--slate); }
   .note b { color: var(--ink); font-weight: 600; white-space: nowrap; }
   .note + .note { margin-top: 4px; font-size: 13px; }
@@ -102,6 +108,7 @@
     .pb-z { animation: dt-grow-x .6s var(--ease) both; animation-delay: calc(.5s + var(--k) * 120ms); }
     .pb-pin { animation: dt-rise .6s var(--ease) .9s both; }
     .pb-ticks span { animation: dt-fade .5s ease 1s both; }
+    .wins i::after { animation: dt-grow-x .8s var(--ease) both; animation-delay: calc(.7s + var(--k) * 120ms); }
   }
   @media (prefers-reduced-motion: reduce) {
     .skel i { animation: none; }

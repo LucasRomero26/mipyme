@@ -198,6 +198,31 @@ test("says there is not enough data when the family also falls short", async ({ 
   await expect(card.locator(".verdict")).toHaveCount(0);
 });
 
+// Frequent winners in the fixture: Buga's entity signed 20 cleaning supplies contracts (family 4713) with companies.
+const winnersCard = (page: Page) => page.locator(".card").filter({ has: page.getByRole("heading", { name: /Quién suele ganar|Who usually wins/ }) });
+
+test("shows the companies that most often win this family with this entity", async ({ page }) => {
+  await openAt(page, CLEANING);
+  const card = winnersCard(page);
+  await expect(card.getByRole("listitem")).toHaveText([
+    "DISTRIBUIDORA ASEO DEL VALLE SAS7 contratos",
+    "SUMINISTROS GUADALAJARA SAS4 contratos",
+    "LIMPIEZA INTEGRAL BUGA LTDA1 contrato",
+  ]);
+  await expect(card).toContainText("De 20 contratos que la entidad firmó con empresas.");
+  await expect(card).toContainText("Solo se muestran empresas.");
+  await openAt(page, `/en${CLEANING}`);
+  await expect(winnersCard(page)).toContainText("Only companies are shown.");
+  await expect(winnersCard(page).getByRole("listitem").first()).toContainText("7 contracts");
+});
+
+test("says when there are not enough contracts to show who wins", async ({ page }) => {
+  await openAt(page, "/proceso/CO1-REQ-9000007");
+  const card = winnersCard(page);
+  await expect(card).toContainText("hacen falta al menos 5");
+  await expect(card.getByRole("listitem")).toHaveCount(0);
+});
+
 test("no horizontal overflow at 320 px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await openAt(page, CLEANING);

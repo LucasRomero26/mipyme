@@ -1,0 +1,36 @@
+[
+  {
+    "entity": "700000001",
+    "family": "4713",
+    "contracts": 20,
+    "winners": [
+      [
+        "DISTRIBUIDORA ASEO DEL VALLE SAS",
+        7
+      ],
+      [
+        "SUMINISTROS GUADALAJARA SAS",
+        4
+      ],
+      [
+        "LIMPIEZA INTEGRAL BUGA LTDA",
+        1
+      ]
+    ]
+  },
+  {
+    "entity": "700000004",
+    "family": "7611",
+    "contracts": 9,
+    "winners": [
+      [
+        "SERVIASEO DE COLOMBIA SAS",
+        5
+      ],
+      [
+        "CASALIMPIA S.A.",
+        4
+      ]
+    ]
+  }
+]
