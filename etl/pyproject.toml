@@ -20,6 +20,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    # Lets local runs use `aws login` credentials; Lambda uses its execution role.
+    "botocore[crt]>=1.45.2",
     "pytest>=9",
     "ruff>=0.14",
 ]
