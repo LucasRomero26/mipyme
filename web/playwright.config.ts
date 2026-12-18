@@ -25,5 +25,7 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Files built on their first request, such as each sector's planned purchases, read the fixtures too.
+    env: { DATA_FIXTURES: "tests/fixtures/data" },
   },
 });

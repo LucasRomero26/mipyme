@@ -9,10 +9,10 @@ import { daysLeft } from "@/lib/freshness";
 import type { Method } from "@/lib/open-processes-file";
 import { categoryName } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
-import type { ListedProcess, Query } from "@/lib/results";
+import type { ListedItem, ListedPlannedPurchase, ListedProcess, Query, Tab } from "@/lib/results";
 import { townKey } from "@/lib/results-map";
 import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
-import { dueLabel, LEVEL_LABELS } from "./labels";
+import { dueLabel, LEVEL_LABELS, opensLabel, TAB_TEXT } from "./labels";
 
 const PAGE_SIZE = 10;
 const SOON_DAYS = 3;
@@ -28,7 +28,7 @@ const METHOD_LABELS: Record<Method, MessageKey> = {
 type Props = {
   lang: Lang;
   query: Query;
-  items: ListedProcess[];
+  items: ListedItem[];
   now: Date;
   onSearchCountry: () => void;
   onClearFilters: () => void;
@@ -57,24 +57,25 @@ export function ResultList(props: Props) {
     firstAdded.current = null;
   }, [shown]);
 
+  const text = TAB_TEXT[query.tab];
   if (!items.length) {
     const region = query.region || t("wholeCountry");
-    const text = suggestions.length
+    const message = suggestions.length
       ? t("emptyPick", { q: query.q })
       : query.q
         ? t("emptyWords", { q: query.q, r: region })
         : categoryLabel
-          ? t("emptyCategory", { c: categoryLabel, r: region })
+          ? t(text.emptyCategory, { c: categoryLabel, r: region })
           : query.region || query.amount || query.lowOnly
-            ? t("emptyFilters", { r: region })
-            : t("emptyNone");
+            ? t(text.emptyFilters, { r: region })
+            : t(text.emptyNone);
     return (
       <div className="state">
         <div className="mark">
           <SearchIcon />
         </div>
-        <h2>{t("emptyTitle")}</h2>
-        <p>{text}</p>
+        <h2>{t(text.emptyTitle)}</h2>
+        <p>{message}</p>
         {suggestions.length > 0 && (
           <div className="row">
             {suggestions.map((category) => (
@@ -124,16 +125,14 @@ export function ResultList(props: Props) {
           </button>
         </div>
       )}
-      {page.map((p, i) => (
-        <ProcessCard
-          key={p.id}
-          lang={lang}
-          process={p}
-          now={now}
-          order={i % PAGE_SIZE}
-          highlighted={!town && highlightedTown !== null && townKey(p) === highlightedTown}
-        />
-      ))}
+      {page.map((p, i) => {
+        const highlighted = !town && highlightedTown !== null && townKey(p) === highlightedTown;
+        return p.kind === "open" ? (
+          <ProcessCard key={p.id} lang={lang} process={p} now={now} order={i % PAGE_SIZE} highlighted={highlighted} />
+        ) : (
+          <PlannedCard key={p.id} lang={lang} purchase={p} order={i % PAGE_SIZE} highlighted={highlighted} />
+        );
+      })}
       {items.length > page.length && (
         <button className="btn light more" type="button" onClick={showMore}>
           {t("showMore")}
@@ -141,7 +140,7 @@ export function ResultList(props: Props) {
       )}
       <div className="notes">
         <span>{t("shownOf", { a: formatInt(page.length, lang), b: formatInt(items.length, lang) })}</span>
-        <span>{t("notePdf")}</span>
+        <span>{t(text.note)}</span>
         <span>{t("noteNational")}</span>
       </div>
     </div>
@@ -150,15 +149,22 @@ export function ResultList(props: Props) {
 
 type CardProps = { lang: Lang; process: ListedProcess; now: Date; order: number; highlighted: boolean };
 
+// Where the buying entity is; a national entity's own town says nothing about where it buys, so it shows only a badge.
+function placeOf(item: ListedItem): string | null {
+  if (item.entity.national) return null;
+  const town = item.city === item.entity.department ? null : item.city;
+  return [town, item.entity.department].filter(Boolean).join(", ") || null;
+}
+
+// An entity with no awarded process on record shows the same pill as one with too few.
+const levelOf = (item: ListedItem) => item.competition?.level ?? "insufficient";
+
 function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
   const t = translator(lang);
   const titleId = useId();
   const days = daysLeft(new Date(p.deadline), now);
-  // A national entity's own town says nothing about where it buys, so only the badge is shown.
-  const town = p.city === p.entity.department ? null : p.city;
-  const place = p.entity.national ? null : [town, p.entity.department].filter(Boolean).join(", ");
-  // An entity with no awarded process on record shows the same pill as one with too few.
-  const level = p.competition?.level ?? "insufficient";
+  const place = placeOf(p);
+  const level = levelOf(p);
 
   return (
     <article
@@ -196,6 +202,47 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
   );
 }
 
+type PlannedCardProps = { lang: Lang; purchase: ListedPlannedPurchase; order: number; highlighted: boolean };
+
+function PlannedCard({ lang, purchase: p, order, highlighted }: PlannedCardProps) {
+  const t = translator(lang);
+  const titleId = useId();
+  const level = levelOf(p);
+
+  return (
+    <article
+      className={highlighted ? "res hl" : "res"}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      style={cssVars({ k: order })}
+      data-town={townKey(p) ?? undefined}
+    >
+      <div className="res-top">
+        <span className="pill plan">
+          <time dateTime={p.month}>{opensLabel(p.month, lang)}</time>
+        </span>
+        {p.entity.national && <span className="pill nat">{t("national")}</span>}
+        <span className={`pill lvl ${level}`}>{t(LEVEL_LABELS[level])}</span>
+      </div>
+      <h3 id={titleId}>{p.name ?? t("noDescription")}</h3>
+      <p className="who">{[p.entity.name, placeOf(p)].filter(Boolean).join(" · ")}</p>
+      <div className="res-foot">
+        <span className="val num">
+          {p.price === null ? (
+            t("valueUnknown")
+          ) : (
+            <>
+              {formatCop(p.price, lang)}
+              <small>{t("estimated")}</small>
+            </>
+          )}
+        </span>
+        <span className="mod">{t(METHOD_LABELS[p.method])}</span>
+      </div>
+    </article>
+  );
+}
+
 export function ResultsSkeleton() {
   return (
     <div className="list" aria-busy="true">
@@ -211,14 +258,14 @@ export function ResultsSkeleton() {
   );
 }
 
-export function ResultsError({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
+export function ResultsError({ lang, kind, onRetry }: { lang: Lang; kind: Tab; onRetry: () => void }) {
   const t = translator(lang);
   return (
     <div className="state err" role="alert">
       <div className="mark">
         <CloudIcon />
       </div>
-      <h2>{t("errTitle")}</h2>
+      <h2>{t(TAB_TEXT[kind].errTitle)}</h2>
       <p>{t("errText")}</p>
       <div className="row">
         <button className="btn" type="button" onClick={onRetry}>

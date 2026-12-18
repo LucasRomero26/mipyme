@@ -1,0 +1,68 @@
+[
+  {
+    "sector": "47",
+    "id": "PAA.9000001",
+    "name": "Compra de insumos de aseo para las escuelas del municipio",
+    "entityCode": "700000001",
+    "city": "Buga",
+    "method": "minima_cuantia",
+    "categories": ["47131800"],
+    "price": 30000000.0,
+    "month": "2027-02"
+  },
+  {
+    "sector": "47",
+    "id": "PAA.9000002",
+    "name": "Servicio de aseo y suministro de productos de limpieza para las sedes",
+    "entityCode": "700000002",
+    "city": "Medellín",
+    "method": "menor_cuantia",
+    "categories": ["47131800", "76111500"],
+    "price": 250000000.0,
+    "month": "2027-01"
+  },
+  {
+    "sector": "76",
+    "id": "PAA.9000002",
+    "name": "Servicio de aseo y suministro de productos de limpieza para las sedes",
+    "entityCode": "700000002",
+    "city": "Medellín",
+    "method": "menor_cuantia",
+    "categories": ["47131800", "76111500"],
+    "price": 250000000.0,
+    "month": "2027-01"
+  },
+  {
+    "sector": "47",
+    "id": "PAA.9000003",
+    "name": "Adquisición de desinfectantes para las sedes regionales",
+    "entityCode": "700000004",
+    "city": "Bogotá D.C.",
+    "method": "subasta_inversa",
+    "categories": ["47131800"],
+    "price": null,
+    "month": "2026-12"
+  },
+  {
+    "sector": "47",
+    "id": "PAA.9000004",
+    "name": "Compra de papel higiénico y toallas para el hospital",
+    "entityCode": "700000003",
+    "city": "Popayán",
+    "method": "minima_cuantia",
+    "categories": ["47131700"],
+    "price": 20000000.0,
+    "month": "2027-03"
+  },
+  {
+    "sector": "76",
+    "id": "PAA.9000005",
+    "name": "Servicio de limpieza de oficinas del instituto",
+    "entityCode": "700000005",
+    "city": "Tuluá",
+    "method": "minima_cuantia",
+    "categories": ["76111500"],
+    "price": 60000000.0,
+    "month": "2027-04"
+  }
+]

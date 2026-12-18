@@ -4,7 +4,8 @@ import { MAINLAND, clampView, fitAspect, regionBounds, zoomAt } from "./map-view
 import type { ListedProcess } from "./results";
 import { inTown, regionPlaces, townKey, townsOnMap } from "./results-map";
 
-const process = (id: string, overrides: Partial<ListedProcess> = {}): ListedProcess => ({
+const process = (id: string, overrides: Partial<Omit<ListedProcess, "kind">> = {}): ListedProcess => ({
+  kind: "open",
   id,
   reference: null,
   name: id,

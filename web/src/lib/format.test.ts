@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCop, formatInt, formatPercent, formatTime, formatTrillions } from "./format";
+import { formatCop, formatInt, formatPercent, formatTime, formatTrillions, formatMonth } from "./format";
 
 const plain = (s: string) => s.replace(/\s/g, " ");
 
@@ -39,5 +39,12 @@ describe("formatTime", () => {
     const fiveAmBogota = new Date("2026-12-18T10:00:00Z");
     expect(plain(formatTime(fiveAmBogota, "es"))).toBe("5:00 a. m.");
     expect(plain(formatTime(fiveAmBogota, "en"))).toBe("5:00 AM");
+  });
+});
+
+describe("formatMonth", () => {
+  it("names a planned purchase's month in each language", () => {
+    expect(formatMonth("2027-02", "es")).toBe("febrero de 2027");
+    expect(formatMonth("2027-02", "en")).toBe("February 2027");
   });
 });

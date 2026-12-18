@@ -23,8 +23,22 @@ export type OpenProcess = {
   url: string | null;
 };
 
-// The cached file the browser downloads: rows as arrays and entities referenced by index, to keep it small.
-type EntityRow = [code: string, name: string | null, department: string | null, national: 0 | 1];
+// The cached files the browser downloads: rows as arrays and entities referenced by index, to keep them small.
+export type EntityRow = [code: string, name: string | null, department: string | null, national: 0 | 1];
+
+// The entities the rows name, as rows, and each one's index; entities no row names are left out.
+export function indexEntities(entities: Entity[], codes: string[]): { rows: EntityRow[]; index: Map<string, number> } {
+  const used = new Set(codes);
+  const listed = entities.filter((e) => used.has(e.code));
+  return {
+    rows: listed.map((e) => [e.code, e.name, e.department, e.national ? 1 : 0]),
+    index: new Map(listed.map((e, i) => [e.code, i])),
+  };
+}
+
+export function decodeEntities(rows: EntityRow[]): Entity[] {
+  return rows.map(([code, name, department, national]) => ({ code, name, department, national: national === 1 }));
+}
 type ProcessRow = [
   id: string,
   reference: string | null,
@@ -48,10 +62,13 @@ export function encodeOpenProcesses(
   entities: Entity[],
   processes: ProcessRecord[],
 ): OpenProcessesFile {
-  const index = new Map(entities.map((e, i) => [e.code, i]));
+  const { rows, index } = indexEntities(
+    entities,
+    processes.map((p) => p.entityCode),
+  );
   return {
     updatedAt,
-    entities: entities.map((e) => [e.code, e.name, e.department, e.national ? 1 : 0]),
+    entities: rows,
     processes: processes.flatMap((p) => {
       const entity = index.get(p.entityCode);
       return entity === undefined
@@ -62,12 +79,7 @@ export function encodeOpenProcesses(
 }
 
 export function decodeOpenProcesses(file: OpenProcessesFile): OpenProcess[] {
-  const entities = file.entities.map(([code, name, department, national]) => ({
-    code,
-    name,
-    department,
-    national: national === 1,
-  }));
+  const entities = decodeEntities(file.entities);
   return file.processes.map(([id, reference, name, entity, city, method, category, price, deadline, url]) => ({
     id,
     reference,

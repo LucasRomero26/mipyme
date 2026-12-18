@@ -6,7 +6,13 @@ import { readRows } from "./source";
 
 async function readOpenProcessesFile(): Promise<OpenProcessesFile | null> {
   const [entities, processes, loadedAt] = await Promise.all([
-    readRows<Entity>("entities", "select code, name, department, national from public.entities order by code"),
+    // The entities table also lists those with only planned purchases.
+    readRows<Entity>(
+      "entities",
+      `select code, name, department, national from public.entities
+        where code in (select entity_code from public.open_processes)
+        order by code`,
+    ),
     readRows<ProcessRecord>(
       "open-processes",
       `select id, reference, name, entity_code as "entityCode", city, method, category,

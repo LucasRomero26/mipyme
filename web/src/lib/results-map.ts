@@ -1,6 +1,6 @@
 import type { Level, TownIndicator } from "./entity-indicators-file";
 import type { Place } from "./map-view";
-import type { ListedProcess } from "./results";
+import type { ListedItem } from "./results";
 
 export type MapTown = {
   key: string;
@@ -9,13 +9,13 @@ export type MapTown = {
   latitude: number;
   longitude: number;
   level: Level;
-  items: ListedProcess[];
+  items: ListedItem[];
 };
 
 const placeKey = (department: string, city: string) => `${department}|${city}`;
 
 // National entities are not placed: their own town says nothing about where they buy.
-export function townKey(p: ListedProcess): string | null {
+export function townKey(p: ListedItem): string | null {
   return p.entity.national || !p.entity.department || !p.city ? null : placeKey(p.entity.department, p.city);
 }
 
@@ -29,7 +29,7 @@ export function regionPlaces(towns: TownIndicator[], region: string): Place[] {
 }
 
 // One bubble per town with results and coordinates, largest first; the colour is the town's own competition level.
-export function townsOnMap(items: ListedProcess[], towns: TownIndicator[]): MapTown[] {
+export function townsOnMap(items: ListedItem[], towns: TownIndicator[]): MapTown[] {
   const known = new Map(towns.map((t) => [placeKey(t.department, t.city), t]));
   const groups = new Map<string, MapTown>();
   for (const p of items) {
@@ -44,6 +44,6 @@ export function townsOnMap(items: ListedProcess[], towns: TownIndicator[]): MapT
   return [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.key.localeCompare(b.key));
 }
 
-export function inTown(items: ListedProcess[], key: string): ListedProcess[] {
+export function inTown<T extends ListedItem>(items: T[], key: string): T[] {
   return items.filter((p) => townKey(p) === key);
 }

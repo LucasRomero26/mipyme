@@ -160,7 +160,11 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
             onClick={() => pick(category)}
           >
             <span>{categoryName(category, lang)}</span>
-            <small className="num">{t("catOpenCount", { n: formatInt(category.openCount, lang) })}</small>
+            <small className="num">
+              {category.openCount
+                ? t("catOpenCount", { n: formatInt(category.openCount, lang) })
+                : t("catPlannedOnly")}
+            </small>
           </li>
         ))}
       </ul>

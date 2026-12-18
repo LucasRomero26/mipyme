@@ -42,3 +42,11 @@ export function formatShortMonth(monthIndex: number, year: number, lang: Lang): 
     .format(new Date(Date.UTC(year, monthIndex, 15)))
     .replace(".", "");
 }
+
+// A planned purchase's month, given as YYYY-MM: "febrero de 2027", "February 2027".
+export function formatMonth(month: string, lang: Lang): string {
+  const [year, number] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat(intlLocale(lang), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(year, number - 1, 15)),
+  );
+}

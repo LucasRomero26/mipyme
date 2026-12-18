@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { DEPARTMENTS } from "@/lib/departments";
@@ -11,16 +11,20 @@ import { dayRelation, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
 import { suggestCategories } from "@/lib/categories";
 import type { Category } from "@/lib/categories-file";
 import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcessesFile } from "@/lib/open-processes-file";
+import { decodePlannedPurchases, plannedPurchasesUrl, type PlannedPurchasesFile } from "@/lib/planned-purchases-file";
 import {
   type Amount,
   AMOUNTS,
   DEFAULT_QUERY,
-  matchProcesses,
+  type ListedItem,
+  matchResults,
   parseQuery,
+  plannedWithCompetition,
   type Query,
   queryToSearch,
   type Sort,
-  withCompetition,
+  type Tab,
+  processesWithCompetition,
 } from "@/lib/results";
 import { inTown, regionPlaces, townsOnMap } from "@/lib/results-map";
 import { useNow } from "@/lib/use-now";
@@ -28,16 +32,27 @@ import { MapIcon, SearchIcon, WarnIcon } from "../icons";
 import { ResultsMap } from "../map/results-map";
 import { CategoryField } from "../search/category-field";
 import { categoryLabel, useCategories } from "../search/use-categories";
+import { countLabel, TAB_TEXT } from "./labels";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
 import { useDataFile } from "./use-data-file";
 
 const AMOUNT_OPTIONS: Amount[] = ["", "s", "m", "l"];
 const EMPTY_STATE_SUGGESTIONS = 3;
-const SORT_LABELS: Record<Sort, MessageKey> = { due: "sortDue", value: "sortValue", competition: "sortComp" };
+const SORTS: Sort[] = ["due", "value", "competition"];
+const TABS: Tab[] = ["open", "planned"];
+
+function sortLabel(tab: Tab, sort: Sort): MessageKey {
+  const labels: Record<Sort, MessageKey> = { due: TAB_TEXT[tab].sortDue, value: "sortValue", competition: "sortComp" };
+  return labels[sort];
+}
 
 const NO_FIGURES = new Map<string, Competition>();
 
 const readOpenProcesses = (file: OpenProcessesFile) => ({ processes: decodeOpenProcesses(file), updatedAt: file.updatedAt });
+const readPlannedPurchases = (file: PlannedPurchasesFile) => ({
+  items: decodePlannedPurchases(file),
+  updatedAt: file.updatedAt,
+});
 
 export function ResultsFromUrl({ lang }: { lang: Lang }) {
   const params = useSearchParams();
@@ -50,14 +65,19 @@ export function ResultsFromUrl({ lang }: { lang: Lang }) {
 export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const t = translator(lang);
   const pathname = usePathname();
+  const current = query ?? DEFAULT_QUERY;
+  const tab = current.tab;
+  // Planned purchases come one sector at a time, so that tab needs a category (ADR 0004).
+  const sector = current.category.slice(0, 2);
+  const needsCategory = tab === "planned" && !sector;
   const open = useDataFile(OPEN_PROCESSES_URL, readOpenProcesses, query !== null);
+  const planned = useDataFile(plannedPurchasesUrl(sector), readPlannedPurchases, query !== null && !!sector);
   const indicators = useDataFile(ENTITY_INDICATORS_URL, decodeEntityIndicators, query !== null);
   const now = useNow();
   const nowMs = now?.getTime();
   const [editing, setEditing] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
-  const current = query ?? DEFAULT_QUERY;
 
   const openData = open.status === "ready" ? open.data : null;
   const indicatorData = indicators.status === "ready" ? indicators.data : null;
@@ -65,14 +85,26 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const competitionMissing = indicators.status === "error" || (indicatorData !== null && !indicatorData.updatedAt);
   const figures = indicatorData?.entities ?? NO_FIGURES;
   const processes = useMemo(
-    () => (openData && indicators.status !== "loading" ? withCompetition(openData.processes, figures) : null),
+    () => (openData && indicators.status !== "loading" ? processesWithCompetition(openData.processes, figures) : null),
     [openData, indicators.status, figures],
   );
-  const found = useMemo(
-    () => (processes && query && nowMs !== undefined ? matchProcesses(processes, query, new Date(nowMs)) : null),
+  const plannedData = planned.status === "ready" ? planned.data : null;
+  const plannedItems = useMemo(
+    () => (plannedData && indicators.status !== "loading" ? plannedWithCompetition(plannedData.items, figures) : null),
+    [plannedData, indicators.status, figures],
+  );
+  const foundOpen = useMemo(
+    () => (processes && query && nowMs !== undefined ? matchResults(processes, query, new Date(nowMs)) : null),
     [processes, query, nowMs],
   );
-  const busy = query === null || open.status === "loading" || indicators.status === "loading" || !now;
+  const foundPlanned = useMemo(
+    () => (plannedItems && query && nowMs !== undefined ? matchResults(plannedItems, query, new Date(nowMs)) : null),
+    [plannedItems, query, nowMs],
+  );
+  const found: ListedItem[] | null = tab === "open" ? foundOpen : foundPlanned;
+  const shownFile = tab === "open" ? open : planned;
+  const busy =
+    query === null || !now || indicators.status === "loading" || (!needsCategory && shownFile.status === "loading");
 
   const searchKey = queryToSearch(current);
   // A chosen town belongs to one search: a new search starts with the whole region again.
@@ -102,12 +134,13 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   // (English words, say), offers categories instead.
   const wordsFoundNothing = useMemo(
     () =>
-      found?.length === 0 &&
+      current.tab === "open" &&
+      foundOpen?.length === 0 &&
       current.q !== "" &&
       !!processes &&
       nowMs !== undefined &&
-      matchProcesses(processes, { ...current, region: "", amount: "", lowOnly: false }, new Date(nowMs)).length === 0,
-    [found, current, processes, nowMs],
+      matchResults(processes, { ...current, region: "", amount: "", lowOnly: false }, new Date(nowMs)).length === 0,
+    [foundOpen, current, processes, nowMs],
   );
   const { categories, index } = useCategories(current.category !== "" || wordsFoundNothing);
   const chosenLabel = current.category ? categoryLabel(current.category, categories, lang) : "";
@@ -129,7 +162,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     const fields = new URLSearchParams();
     for (const [name, value] of new FormData(form)) fields.set(name, String(value));
     const chosen = category ? { q: "", category: category.code } : {};
-    navigate({ ...parseQuery(fields), ...chosen, lowOnly: current.lowOnly, sort: current.sort }, "push");
+    navigate({ ...parseQuery(fields), ...chosen, lowOnly: current.lowOnly, sort: current.sort, tab: current.tab }, "push");
     setEditing(false);
   };
 
@@ -144,7 +177,39 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
 
   const region = current.region || t("allCountry");
   const summaryDetail = [region, current.amount && amountLabel(current.amount, lang)].filter(Boolean).join(" · ");
-  const count = found ? (found.length === 1 ? t("resultCountOne") : t("resultCount", { n: formatInt(found.length, lang) })) : "";
+  const count = found ? countLabel(tab, found.length, lang) : "";
+  // Each tab dates its own file: the open processes, or the chosen sector's planned purchases.
+  const updatedAt = tab === "open" || needsCategory ? openData?.updatedAt : plannedData?.updatedAt;
+
+  const tabCount = (kind: Tab) => {
+    const list = kind === "open" ? foundOpen : foundPlanned;
+    return list ? formatInt(list.length, lang) : "–";
+  };
+  const switchTab = (next: Tab, mode: "push" | "replace" = "push") => {
+    if (next === tab) return;
+    setHoveredTown(null);
+    navigate({ ...current, tab: next }, mode);
+  };
+  // The tabs pattern: arrow keys, Home and End move between tabs and show the one reached. Moving through the tabs
+  // with the keyboard replaces the history entry rather than adding one per key.
+  const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = TABS.indexOf(tab);
+    const moves: Record<string, number> = {
+      ArrowRight: (at + 1) % TABS.length,
+      ArrowLeft: (at - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    const next = TABS[moves[event.key]];
+    switchTab(next, "replace");
+    document.getElementById(`tab-${next}`)?.focus();
+  };
+  const pickFirst = () => {
+    setEditing(true);
+    input.current?.focus();
+  };
 
   return (
     <>
@@ -194,10 +259,10 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
               {t("searchBtn")}
             </button>
           </form>
-          {openData?.updatedAt && now && (
+          {updatedAt && now && (
             <Freshness
               lang={lang}
-              updatedAt={openData.updatedAt}
+              updatedAt={updatedAt}
               competitionUpdatedAt={indicatorData?.updatedAt ?? null}
               competitionMissing={competitionMissing}
               now={now}
@@ -208,11 +273,22 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
 
       <div className="wrap">
         <div className="toolbar">
-          <div className="tabs" role="tablist" aria-label={t("resultKinds")}>
-            <button type="button" role="tab" id="tab-open" aria-selected="true" aria-controls="panel-open">
-              <span>{t("tabOpen")}</span>
-              <b className="num">{found ? formatInt(found.length, lang) : "–"}</b>
-            </button>
+          <div className="tabs" role="tablist" aria-label={t("resultKinds")} onKeyDown={onTabKey}>
+            {TABS.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                role="tab"
+                id={`tab-${kind}`}
+                aria-selected={kind === tab}
+                aria-controls="results-panel"
+                tabIndex={kind === tab ? 0 : -1}
+                onClick={() => switchTab(kind)}
+              >
+                <span>{t(TAB_TEXT[kind].tab)}</span>
+                <b className="num">{tabCount(kind)}</b>
+              </button>
+            ))}
           </div>
           <button
             type="button"
@@ -226,9 +302,9 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
           <label className="sort">
             <span>{t("sortBy")}</span>
             <select value={current.sort} onChange={(e) => navigate({ ...current, sort: e.target.value as Sort }, "replace")}>
-              {(Object.keys(SORT_LABELS) as Sort[]).map((s) => (
+              {SORTS.map((s) => (
                 <option key={s} value={s}>
-                  {t(SORT_LABELS[s])}
+                  {t(sortLabel(tab, s))}
                 </option>
               ))}
             </select>
@@ -236,11 +312,24 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
         </div>
 
         <p className="visually-hidden" role="status">
-          {busy ? t("loadingResults") : count}
+          {needsCategory ? t("pickCategoryTitle") : busy ? t("loadingResults") : count}
         </p>
         <div ref={split} className={showMap ? "split show-map" : "split"}>
-          <div id="panel-open" role="tabpanel" aria-labelledby="tab-open" className="list-col">
-            {busy ? (
+          <div id="results-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="list-col">
+            {needsCategory ? (
+              <div className="state">
+                <div className="mark">
+                  <SearchIcon />
+                </div>
+                <h2>{t("pickCategoryTitle")}</h2>
+                <p>{t("pickCategoryText")}</p>
+                <div className="row">
+                  <button className="btn" type="button" onClick={pickFirst}>
+                    {t("pickCategoryBtn")}
+                  </button>
+                </div>
+              </div>
+            ) : busy ? (
               <ResultsSkeleton />
             ) : listed && now ? (
               <ResultList
@@ -260,11 +349,12 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
                 onHoverTown={setHoveredTown}
               />
             ) : (
-              <ResultsError lang={lang} onRetry={open.retry} />
+              <ResultsError lang={lang} kind={tab} onRetry={shownFile.retry} />
             )}
           </div>
           <ResultsMap
             lang={lang}
+            kind={tab}
             towns={busy ? [] : mapTowns}
             regionPlaces={placesToFit}
             region={current.region}

@@ -20,7 +20,8 @@ import {
 } from "@/lib/map-view";
 import { useMediaQuery } from "@/lib/motion";
 import type { MapTown } from "@/lib/results-map";
-import { dueLabel, LEVEL_LABELS } from "../results/labels";
+import type { Tab } from "@/lib/results";
+import { countLabel, LEVEL_LABELS, whenLabel } from "../results/labels";
 
 type Department = { name: string; d: string };
 type Shapes = Department[] | "loading" | "error";
@@ -49,6 +50,8 @@ const radius = (count: number) => Math.min(26, 5 + 3.2 * Math.sqrt(count));
 
 type Props = {
   lang: Lang;
+  // Open processes or planned purchases: the tab the list shows.
+  kind: Tab;
   towns: MapTown[];
   // The chosen region's towns, which the view fits; empty for the whole country.
   regionPlaces: Place[];
@@ -69,7 +72,7 @@ type Props = {
 
 export function ResultsMap(props: Props) {
   const { lang, towns, regionPlaces, region, busy, now, selected, onSelect, highlighted, onHover, onShowList } = props;
-  const { townsMissing, nationalCount } = props;
+  const { kind, townsMissing, nationalCount } = props;
   const t = translator(lang);
   const titleId = useId();
   const phone = useMediaQuery(PHONE);
@@ -354,7 +357,7 @@ export function ResultsMap(props: Props) {
     setTip({ key: town.key, x, y: circle.top - area.top });
   };
 
-  const openText = (count: number) => (count === 1 ? t("tipOpenOne") : t("tipOpen", { n: formatInt(count, lang) }));
+  const countText = (count: number) => countLabel(kind, count, lang, "town");
   const tipTown = tip && towns.find((town) => town.key === tip.key);
   const shown = phone && short ? 1 : 2;
 
@@ -419,7 +422,7 @@ export function ResultsMap(props: Props) {
                 tabIndex={0}
                 role="button"
                 aria-pressed={selected === town.key}
-                aria-label={`${town.name}, ${openText(town.items.length)}, ${t(LEVEL_LABELS[town.level])}`}
+                aria-label={`${town.name}, ${countText(town.items.length)}, ${t(LEVEL_LABELS[town.level])}`}
                 onPointerEnter={(event) => showTip(town, event.currentTarget)}
                 onFocus={() => reveal(town)}
                 onBlur={() => onHover(null)}
@@ -442,7 +445,7 @@ export function ResultsMap(props: Props) {
         {tipTown && tip && (
           <div className="map-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
             <b>{tipTown.name}</b>
-            {openText(tipTown.items.length)}
+            {countText(tipTown.items.length)}
           </div>
         )}
         <div className="map-ctrl" role="group" aria-label={t("mapZoom")}>
@@ -474,7 +477,7 @@ export function ResultsMap(props: Props) {
             <div className="pop-h">
               <b>{chosen.name}</b>
               <span>
-                <small>{openText(chosen.items.length)}</small>
+                <small>{countText(chosen.items.length)}</small>
                 <span className={`pill lvl ${chosen.level}`}>{t(LEVEL_LABELS[chosen.level])}</span>
               </span>
             </div>
@@ -482,16 +485,16 @@ export function ResultsMap(props: Props) {
               {chosen.items.slice(0, shown).map((p) => {
                 const body = (
                   <>
-                    <span className="pop-n">{p.name ?? p.reference}</span>
+                    <span className="pop-n">{p.name ?? (p.kind === "open" ? p.reference : null)}</span>
                     <span className="pop-m">
                       <em>{p.price === null ? t("valueUnknown") : formatCop(p.price, lang)}</em>
-                      {now && ` · ${dueLabel(p.deadline, now, lang)}`}
+                      {now && ` · ${whenLabel(p, now, lang)}`}
                     </span>
                   </>
                 );
                 return (
                   <li key={p.id}>
-                    {p.url ? (
+                    {p.kind === "open" && p.url ? (
                       <a href={p.url} target="_blank" rel="noopener noreferrer">
                         {body}
                         <span className="visually-hidden"> {t("newTab")}</span>
