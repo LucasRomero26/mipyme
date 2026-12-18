@@ -23,6 +23,8 @@ Early development for the AWS "Amplify Your Ideas" hackathon (Commercial Potenti
 
 Fuente: Colombia Compra Eficiente – SECOP II, [datos.gov.co](https://www.datos.gov.co). Data licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
+The results map places towns with MinSalud's Divipola town list ([datos.gov.co](https://www.datos.gov.co/resource/pqwj-3fi4), CC BY-SA 4.0) and draws department outlines simplified from [Natural Earth](https://www.naturalearthdata.com) (public domain) by `etl/scripts/build_department_shapes.py`.
+
 ## License
 
 [MIT](LICENSE)
