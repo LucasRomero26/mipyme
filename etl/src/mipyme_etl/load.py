@@ -14,7 +14,7 @@ def _featured_json(process: OpenProcess | None) -> str | None:
         {
             "id": process.id,
             "name": process.name,
-            "entity": process.entity,
+            "entity": process.entity.name,
             "basePrice": process.base_price,
             "deadline": process.deadline.astimezone(UTC).isoformat(timespec="seconds"),
         },
@@ -29,7 +29,31 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
     # dead rows to bloat storage.
     landing = tables.landing
     with psycopg.connect(conninfo) as conn, conn.transaction():
-        conn.execute("truncate public.landing_figures")
+        conn.execute("truncate public.landing_figures, public.entities, public.open_processes")
+        with conn.cursor().copy("copy public.entities (code, name, nit, national, department) from stdin") as copy:
+            for e in tables.entities:
+                copy.write_row((e.code, e.name, e.nit, e.national, e.department))
+        with conn.cursor().copy(
+            """copy public.open_processes
+               (id, reference, name, entity_code, city, method, category, base_price, published_at, deadline, url)
+               from stdin"""
+        ) as copy:
+            for p in tables.open_processes:
+                copy.write_row(
+                    (
+                        p.id,
+                        p.reference,
+                        p.name,
+                        p.entity.code,
+                        p.city,
+                        p.method.value,
+                        p.category,
+                        p.base_price,
+                        p.published_at,
+                        p.deadline,
+                        p.url,
+                    )
+                )
         conn.execute(
             "insert into public.landing_figures (open_count, open_value, featured) values (%s, %s, %s)",
             (landing.open_count, landing.open_value, _featured_json(landing.featured)),

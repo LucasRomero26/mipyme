@@ -116,6 +116,8 @@ header.top .right { margin-left: auto; display: flex; align-items: center; gap: 
   header.top .brand span { font-size: 21px; }
 }
 
+footer.app { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--slate); }
+footer.app .wrap { display: grid; gap: 4px; }
 footer.site { padding: 56px 0 40px; font-size: 14px; color: var(--slate); }
 footer.site .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; }
 footer.site .about { margin-top: 14px; max-width: 30em; }

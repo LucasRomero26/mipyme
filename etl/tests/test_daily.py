@@ -12,6 +12,7 @@ def process(**overrides) -> dict:
         "id_del_proceso": "CO1.REQ.1",
         "referencia_del_proceso": "MC-001-2026",
         "entidad": "ALCALDIA MUNICIPIO DE EJEMPLO",
+        "codigo_entidad": "700000001",
         "nit_entidad": "800000001",
         "ordenentidad": "Territorial",
         "departamento_entidad": "Valle del Cauca",
@@ -130,7 +131,7 @@ def test_never_fails_on_damaged_characters():
     [opened] = build_daily(
         [process(entidad="ALCALD\ufffdA DE SANTA M\ufffdNICA", precio_base="abc")], NOW
     ).open_processes
-    assert opened.entity == "ALCALD\ufffdA DE SANTA M\ufffdNICA"
+    assert opened.entity.name == "ALCALD\ufffdA DE SANTA M\ufffdNICA"
     assert opened.base_price is None
 
 
@@ -176,8 +177,8 @@ def test_flags_national_entities():
     [national, territorial] = build_daily(
         [process(ordenentidad="Nacional"), process(id_del_proceso="CO1.REQ.2")], NOW
     ).open_processes
-    assert national.national is True
-    assert territorial.national is False
+    assert national.entity.national is True
+    assert territorial.entity.national is False
 
 
 def test_drops_category_codes_that_are_not_eight_digits():
@@ -187,3 +188,48 @@ def test_drops_category_codes_that_are_not_eight_digits():
 
 def test_does_not_feature_processes_too_small_to_be_representative():
     assert build_daily([process(precio_base="5000000")], NOW).landing.featured is None
+
+
+@pytest.mark.parametrize(
+    ("spelling", "department"),
+    [
+        ("Distrito Capital de Bogotá", "Bogotá D.C."),
+        ("Atlántico", "Atlántico"),
+        ("SAN ANDRES, PROVIDENCIA Y SANTA CATALINA", "San Andrés, Providencia y Santa Catalina"),
+        ("No Definido", None),
+        ("Atl\ufffdntico", "Atlántico"),
+        ("\ufffd\ufffd", None),
+    ],
+)
+def test_names_departments_as_the_app_does(spelling, department):
+    [opened] = build_daily([process(departamento_entidad=spelling)], NOW).open_processes
+    assert opened.entity.department == department
+
+
+def test_lists_each_entity_of_the_open_processes_once():
+    rows = [
+        process(),
+        process(id_del_proceso="CO1.REQ.2"),
+        process(id_del_proceso="CO1.REQ.3", codigo_entidad="700000002", entidad="GOBERNACION DE EJEMPLO"),
+    ]
+    entities = build_daily(rows, NOW).entities
+    assert [(e.code, e.name) for e in entities] == [
+        ("700000001", "ALCALDIA MUNICIPIO DE EJEMPLO"),
+        ("700000002", "GOBERNACION DE EJEMPLO"),
+    ]
+    assert entities[0].department == "Valle del Cauca"
+    assert entities[0].national is False
+
+
+def test_keeps_the_town_of_each_process_when_units_of_one_entity_differ():
+    rows = [
+        process(),
+        process(id_del_proceso="CO1.REQ.2", ciudad_entidad="No Definido", ciudad_de_la_unidad_de="Tuluá"),
+    ]
+    assert [p.city for p in build_daily(rows, NOW).open_processes] == ["Buga", "Tuluá"]
+
+
+def test_falls_back_to_the_entity_nit_when_the_entity_code_is_missing():
+    [opened] = build_daily([process(codigo_entidad=None)], NOW).open_processes
+    assert opened.entity.code == "nit:800000001"
+    assert open_ids([process(codigo_entidad=None, nit_entidad=None)]) == []

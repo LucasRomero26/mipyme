@@ -1,0 +1,177 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { translator, type MessageKey } from "@/i18n/dictionaries";
+import type { Lang } from "@/i18n/lang";
+import { cssVars } from "@/lib/css-vars";
+import { formatCop, formatInt, formatTime } from "@/lib/format";
+import { daysLeft } from "@/lib/freshness";
+import type { Method, OpenProcess } from "@/lib/open-processes-file";
+import type { Query } from "@/lib/results";
+import { CloudIcon, ExternalIcon, SearchIcon } from "../icons";
+
+const PAGE_SIZE = 10;
+const SOON_DAYS = 3;
+
+const METHOD_LABELS: Record<Method, MessageKey> = {
+  minima_cuantia: "methodMinima",
+  menor_cuantia: "methodMenor",
+  subasta_inversa: "methodSubasta",
+  licitacion_publica: "methodLicitacion",
+  concurso_meritos: "methodConcurso",
+};
+
+type Props = {
+  lang: Lang;
+  query: Query;
+  items: OpenProcess[];
+  now: Date;
+  onSearchCountry: () => void;
+  onClearFilters: () => void;
+};
+
+export function ResultList({ lang, query, items, now, onSearchCountry, onClearFilters }: Props) {
+  const t = translator(lang);
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const list = useRef<HTMLDivElement>(null);
+  const firstAdded = useRef<number | null>(null);
+
+  // Keyboard and screen reader users continue from the first added result; the page itself does not move.
+  useEffect(() => {
+    if (firstAdded.current === null) return;
+    list.current?.querySelectorAll<HTMLElement>(".res")[firstAdded.current]?.focus({ preventScroll: true });
+    firstAdded.current = null;
+  }, [shown]);
+
+  if (!items.length) {
+    const region = query.region || t("wholeCountry");
+    const text = query.q
+      ? t("emptyWords", { q: query.q, r: region })
+      : query.region || query.amount
+        ? t("emptyFilters", { r: region })
+        : t("emptyNone");
+    return (
+      <div className="state">
+        <div className="mark">
+          <SearchIcon />
+        </div>
+        <h2>{t("emptyTitle")}</h2>
+        <p>{text}</p>
+        {(query.region || query.amount) && (
+          <div className="row">
+            {query.region && (
+              <button className="btn" type="button" onClick={onSearchCountry}>
+                {t("emptyAll")}
+              </button>
+            )}
+            {query.amount && (
+              <button className="btn light" type="button" onClick={onClearFilters}>
+                {t("emptyClear")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const page = items.slice(0, shown);
+  const showMore = () => {
+    firstAdded.current = shown;
+    setShown(shown + PAGE_SIZE);
+  };
+
+  return (
+    <div className="list" ref={list}>
+      {page.map((p, i) => (
+        <ProcessCard key={p.id} lang={lang} process={p} now={now} order={i % PAGE_SIZE} />
+      ))}
+      {items.length > page.length && (
+        <button className="btn light more" type="button" onClick={showMore}>
+          {t("showMore")}
+        </button>
+      )}
+      <div className="notes">
+        <span>{t("shownOf", { a: formatInt(page.length, lang), b: formatInt(items.length, lang) })}</span>
+        <span>{t("notePdf")}</span>
+        <span>{t("noteNational")}</span>
+      </div>
+    </div>
+  );
+}
+
+function ProcessCard({ lang, process: p, now, order }: { lang: Lang; process: OpenProcess; now: Date; order: number }) {
+  const t = translator(lang);
+  const titleId = useId();
+  const deadline = new Date(p.deadline);
+  const days = daysLeft(deadline, now);
+  const due =
+    days === 0
+      ? t("closesTodayAt", { t: formatTime(deadline, lang) })
+      : days === 1
+        ? t("closesTomorrow")
+        : t("closesIn", { n: formatInt(days, lang) });
+  // A national entity's own town says nothing about where it buys, so only the badge is shown.
+  const place = p.entity.national ? null : [p.city, p.entity.department].filter(Boolean).join(", ");
+
+  return (
+    <article className="res" tabIndex={-1} aria-labelledby={titleId} style={cssVars({ k: order })}>
+      <div className="res-top">
+        <span className={days <= SOON_DAYS ? "pill soon" : "pill"}>
+          <time dateTime={p.deadline}>{due}</time>
+        </span>
+        {p.entity.national && <span className="pill nat">{t("national")}</span>}
+      </div>
+      <h3 id={titleId}>{p.name ?? p.reference}</h3>
+      <p className="who">{[p.entity.name, place].filter(Boolean).join(" · ")}</p>
+      <div className="res-foot">
+        <span className="val num">{p.price === null ? t("valueUnknown") : formatCop(p.price, lang)}</span>
+        <span className="mod">{t(METHOD_LABELS[p.method])}</span>
+        <span className="acts">
+          {p.url ? (
+            <a className="btn sm light" href={p.url} target="_blank" rel="noopener noreferrer" aria-describedby={titleId}>
+              {t("seeSecop")}
+              <ExternalIcon />
+              <span className="visually-hidden"> {t("newTab")}</span>
+            </a>
+          ) : (
+            p.reference && <span className="ref">{t("reference", { r: p.reference })}</span>
+          )}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export function ResultsSkeleton() {
+  return (
+    <div className="list" aria-busy="true">
+      {Array.from({ length: 4 }, (_, i) => (
+        <div className="skel" key={i} aria-hidden="true">
+          <i style={{ width: "30%" }} />
+          <i style={{ width: "88%", height: 16 }} />
+          <i style={{ width: "55%" }} />
+          <i style={{ width: "40%", height: 18, marginTop: 8 }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ResultsError({ lang, onRetry }: { lang: Lang; onRetry: () => void }) {
+  const t = translator(lang);
+  return (
+    <div className="state err" role="alert">
+      <div className="mark">
+        <CloudIcon />
+      </div>
+      <h2>{t("errTitle")}</h2>
+      <p>{t("errText")}</p>
+      <div className="row">
+        <button className="btn" type="button" onClick={onRetry}>
+          {t("retry")}
+        </button>
+      </div>
+    </div>
+  );
+}

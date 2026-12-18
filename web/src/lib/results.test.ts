@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { decodeOpenProcesses, encodeOpenProcesses, type OpenProcess } from "./open-processes-file";
+import { matchProcesses, parseQuery, queryToSearch, type Query } from "./results";
+
+const NOW = new Date("2026-12-18T15:00:00Z");
+
+function process(overrides: Partial<OpenProcess> = {}): OpenProcess {
+  return {
+    id: "CO1.REQ.1",
+    reference: "MC-001",
+    name: "Suministro de elementos de aseo",
+    entity: { code: "1", name: "Alcaldía de Buga", department: "Valle del Cauca", national: false },
+    city: "Buga",
+    method: "minima_cuantia",
+    category: "47131700",
+    price: 45_000_000,
+    deadline: "2026-12-22T14:00:00Z",
+    url: null,
+    ...overrides,
+  };
+}
+
+const query = (overrides: Partial<Query> = {}): Query => ({ q: "", region: "", amount: "", sort: "due", ...overrides });
+const ids = (list: OpenProcess[]) => list.map((p) => p.id);
+
+describe("matchProcesses", () => {
+  it("matches every word of the search in the process name, ignoring accents and case", () => {
+    const list = [process(), process({ id: "b", name: "Obra de pavimentación" })];
+    expect(ids(matchProcesses(list, query({ q: "ASEO elementos" }), NOW))).toEqual(["CO1.REQ.1"]);
+    expect(matchProcesses(list, query({ q: "aseo buga" }), NOW)).toEqual([]);
+    expect(ids(matchProcesses(list, query({ q: "pavimentacion" }), NOW))).toEqual(["b"]);
+  });
+
+  it("keeps national entities in every region", () => {
+    const national = process({ id: "n", entity: { code: "2", name: "INVIAS", department: "Bogotá D.C.", national: true } });
+    const list = [process(), national, process({ id: "c", entity: { ...process().entity, department: "Cauca" } })];
+    expect(ids(matchProcesses(list, query({ region: "Valle del Cauca" }), NOW))).toEqual(["CO1.REQ.1", "n"]);
+  });
+
+  it("filters by amount bucket and drops unknown values when a bucket is chosen", () => {
+    const list = [process(), process({ id: "big", price: 900_000_000 }), process({ id: "unknown", price: null })];
+    expect(ids(matchProcesses(list, query({ amount: "s" }), NOW))).toEqual(["CO1.REQ.1"]);
+    expect(ids(matchProcesses(list, query({ amount: "l" }), NOW))).toEqual(["big"]);
+    expect(matchProcesses(list, query(), NOW)).toHaveLength(3);
+  });
+
+  it("hides processes whose deadline passed since the last load", () => {
+    const list = [process(), process({ id: "gone", deadline: "2026-12-18T14:00:00Z" })];
+    expect(ids(matchProcesses(list, query(), NOW))).toEqual(["CO1.REQ.1"]);
+  });
+
+  it("sorts by closing soonest or by highest value", () => {
+    const list = [
+      process({ id: "late", deadline: "2026-12-30T14:00:00Z", price: 900_000_000 }),
+      process({ id: "soon", deadline: "2026-12-19T14:00:00Z", price: 10_000_000 }),
+      process({ id: "unknown", deadline: "2026-12-20T14:00:00Z", price: null }),
+    ];
+    expect(ids(matchProcesses(list, query(), NOW))).toEqual(["soon", "unknown", "late"]);
+    expect(ids(matchProcesses(list, query({ sort: "value" }), NOW))).toEqual(["late", "soon", "unknown"]);
+  });
+});
+
+describe("the query in the URL", () => {
+  it("reads the landing finder's parameters and ignores unknown values", () => {
+    expect(parseQuery(new URLSearchParams("q=aseo&r=Valle+del+Cauca&a=x&orden=y"))).toEqual(query({ q: "aseo", region: "Valle del Cauca" }));
+    expect(parseQuery(new URLSearchParams("r=Atlantis"))).toEqual(query());
+  });
+
+  it("writes only what differs from the defaults", () => {
+    expect(queryToSearch(query())).toBe("");
+    expect(queryToSearch(query({ q: "aseo", amount: "m", sort: "value" }))).toBe("?q=aseo&a=m&orden=valor");
+  });
+});
+
+describe("the open processes file", () => {
+  it("round-trips processes through compact rows and drops rows whose entity is missing", () => {
+    const { entity, ...rest } = process();
+    const file = encodeOpenProcesses("2026-12-18T10:00:00Z", [entity], [
+      { ...rest, entityCode: entity.code },
+      { ...rest, id: "orphan", entityCode: "missing" },
+    ]);
+    expect(decodeOpenProcesses(file)).toEqual([process()]);
+  });
+});

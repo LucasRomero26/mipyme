@@ -29,7 +29,7 @@ def _featured(processes: list[OpenProcess], now: datetime) -> OpenProcess | None
         p
         for p in processes
         if p.name
-        and p.entity
+        and p.entity.name
         and p.base_price
         and low <= p.base_price <= high
         and p.deadline - now >= FEATURED_MIN_TIME_LEFT

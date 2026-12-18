@@ -6,7 +6,7 @@ from mipyme_etl.daily import build_daily
 
 # Cache tags and paths the web app serves from the daily tables; keep in step with the web app's data module.
 DAILY_TAG = "daily"
-DAILY_PATHS = ["/", "/en", "/api/landing"]
+DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes"]
 
 
 def daily(target: amplify.Target) -> dict:

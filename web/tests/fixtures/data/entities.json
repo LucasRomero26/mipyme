@@ -1,0 +1,38 @@
+[
+  {
+    "code": "700000001",
+    "name": "MUNICIPIO DE EJEMPLO",
+    "department": "Valle del Cauca",
+    "national": false
+  },
+  {
+    "code": "700000002",
+    "name": "GOBERNACIÓN DE EJEMPLO",
+    "department": "Antioquia",
+    "national": false
+  },
+  {
+    "code": "700000003",
+    "name": "HOSPITAL DE EJEMPLO",
+    "department": "Cauca",
+    "national": false
+  },
+  {
+    "code": "700000004",
+    "name": "AGENCIA NACIONAL DE EJEMPLO",
+    "department": "Bogotá D.C.",
+    "national": true
+  },
+  {
+    "code": "700000005",
+    "name": "INSTITUTO DE EJEMPLO",
+    "department": "Valle del Cauca",
+    "national": false
+  },
+  {
+    "code": "700000006",
+    "name": "EMPRESA DE SERVICIOS DE EJEMPLO",
+    "department": "Bogotá D.C.",
+    "national": false
+  }
+]
