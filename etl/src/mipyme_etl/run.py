@@ -59,16 +59,23 @@ def weekly(target: amplify.Target) -> dict:
     """The historical indicators. Between weekly runs their tables and cached file stay as this run left them."""
     started = time.monotonic()
     rows = download.awarded_rows()
-    tables = build_weekly(rows, download.town_rows())
+    contracts = download.contract_rows()
+    tables = build_weekly(rows, download.town_rows(), contracts)
     load.replace_weekly(amplify.relay_conninfo(target), tables, datetime.now(UTC))
-    sectors = sorted({c.code[:2] for c in tables.categories} | {p.code[:2] for p in tables.prices})
+    sectors = sorted(
+        {c.code[:2] for c in tables.categories}
+        | {p.code[:2] for p in tables.prices}
+        | {w.family[:2] for w in tables.winners}
+    )
     sector_paths = [SECTOR_INDICATORS_PATH.format(sector=sector) for sector in sectors]
     cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS + sector_paths)
     return {
         "rows_downloaded": len(rows),
+        "contracts_downloaded": len(contracts),
         "entities": len(tables.entities),
         "categories": len(tables.categories),
         "reference_prices": len(tables.prices),
+        "frequent_winners": len(tables.winners),
         "towns": len(tables.towns),
         "processes_without_a_town": tables.processes_without_a_town,
         "unplaced_towns": tables.unplaced_towns,

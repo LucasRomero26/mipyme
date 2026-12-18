@@ -108,7 +108,7 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
     with psycopg.connect(conninfo) as conn, conn.transaction():
         conn.execute(
             """truncate public.entity_indicators, public.category_indicators, public.town_indicators,
-                        public.reference_prices, public.national_figures"""
+                        public.reference_prices, public.frequent_winners, public.national_figures"""
         )
         with conn.cursor().copy(
             "copy public.entity_indicators (code, contracts, single_bidder, median_bidders, level) from stdin"
@@ -132,6 +132,12 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
         ) as copy:
             for p in tables.prices:
                 copy.write_row((p.code, p.method.value, p.contracts, p.p25, p.median, p.p75))
+        with conn.cursor().copy(
+            "copy public.frequent_winners (entity, family, contracts, rank, company, won) from stdin"
+        ) as copy:
+            for w in tables.winners:
+                for rank, winner in enumerate(w.winners, start=1):
+                    copy.write_row((w.entity, w.family, w.contracts, rank, winner.company, winner.contracts))
         national = tables.national
         conn.execute(
             """insert into public.national_figures (contracts, single_bidder, value_year, awarded_value)

@@ -108,3 +108,27 @@ def plan_header(**overrides) -> dict:
         "departamento_paa": "Valle del Cauca",
         "municipio_paa": "Buga",
     } | overrides
+
+
+def contract(**overrides) -> dict:
+    row = {
+        "id_contrato": "CO1.PCCNTR.100",
+        "codigo_entidad": "700000001",
+        "nit_entidad": "800000001",
+        "codigo_de_categoria_principal": "V1.47131805",
+        "modalidad_de_contratacion": "Mínima cuantía",
+        "fecha_de_firma": "2025-04-02T10:00:00.000",
+        "tipodocproveedor": "NIT",
+        "documento_proveedor": "900000001",
+        "proveedor_adjudicado": "ASEO TOTAL SAS",
+    }
+    row.update(overrides)
+    return row
+
+
+def contracts_won(company: str, nit: str, count: int, **overrides) -> list[dict]:
+    """`count` contracts won by one company, with distinct ids."""
+    return [
+        contract(id_contrato=f"{nit}-{i}", documento_proveedor=nit, proveedor_adjudicado=company, **overrides)
+        for i in range(count)
+    ]

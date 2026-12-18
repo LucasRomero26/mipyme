@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from mipyme_etl import open_processes, planned_purchases, socrata, towns, weekly
+from mipyme_etl import open_processes, planned_purchases, socrata, towns, weekly, winners
 from mipyme_etl.methods import PLAN_SPELLINGS, SPELLINGS
 from mipyme_etl.secop import BOGOTA
 
@@ -31,6 +31,26 @@ def awarded_rows() -> list[dict]:
                 f" AND modalidad_de_contratacion in ({methods})"
             ),
             order="id_del_proceso, :id",
+        )
+    )
+
+
+def contract_rows() -> list[dict]:
+    """Every competitive contract signed with a company from 2024 to 2026. The core applies the same rules again, so the
+    filter here only keeps the download small and natural persons' documents out of it."""
+    nit_shapes = " OR ".join(f"documento_proveedor like '{p}'" for p in winners.COMPANY_NIT_PATTERNS)
+    return list(
+        socrata.query_all(
+            winners.DATASET,
+            select=", ".join(winners.COLUMNS),
+            where=(
+                f"tipodocproveedor = '{winners.COMPANY_DOCUMENT}'"
+                f" AND fecha_de_firma >= '{weekly.FIRST_YEAR}-01-01T00:00:00'"
+                f" AND fecha_de_firma < '{weekly.LAST_YEAR + 1}-01-01T00:00:00'"
+                f" AND modalidad_de_contratacion in ({_quoted(winners.METHODS)})"
+                f" AND ({nit_shapes})"
+            ),
+            order="id_contrato, :id",
         )
     )
 

@@ -8,6 +8,7 @@ from mipyme_etl.places import department
 from mipyme_etl.secop import buyer_town, category_code, entity_code
 from mipyme_etl.text import clean, match_key
 from mipyme_etl.towns import Gazetteer, Town, label
+from mipyme_etl.winners import FrequentWinners, frequent_winners
 
 FIRST_YEAR, LAST_YEAR = 2024, 2026
 # The landing's "paid last year" figure needs a whole year of awards.
@@ -120,6 +121,7 @@ class WeeklyTables:
     towns: list[TownCompetition]
     # Per category and per family, each with its procurement method; only those with enough contracts.
     prices: list[ReferencePrice]
+    winners: list[FrequentWinners]
     national: NationalFigures
     # Processes of local entities counted for their entity but left off the towns, for an unknown department or town.
     processes_without_a_town: int
@@ -145,9 +147,12 @@ class _Awarded:
     value: float | None
 
 
-def build_weekly(awarded_rows: list[dict], town_rows: list[dict] | None = None) -> WeeklyTables:
-    """The historical indicators, from the awarded processes and Divipola's towns: the seam the competition rules are
-    tested at. Every Divipola town is listed, so the map can place open processes in towns with no awards yet."""
+def build_weekly(
+    awarded_rows: list[dict], town_rows: list[dict] | None = None, contract_rows: list[dict] | None = None
+) -> WeeklyTables:
+    """The historical indicators, from the awarded processes, Divipola's towns and the electronic contracts: the seam
+    the competition, price and winner rules are tested at. Every Divipola town is listed, so the map can place open
+    processes in towns with no awards yet."""
     gazetteer = Gazetteer(town_rows or [])
     # Placed towns are keyed by their Divipola name, the others by their spelling's match key.
     listed: dict[_TownKey, Town] = {(t.department, t.name, True): t for t in gazetteer.towns}
@@ -199,6 +204,7 @@ def build_weekly(awarded_rows: list[dict], town_rows: list[dict] | None = None) 
             for (code, method), values in sorted(by_price.items())
             if (price := reference_price(code, method, values))
         ],
+        winners=frequent_winners(contract_rows or [], FIRST_YEAR, LAST_YEAR, MIN_CONTRACTS),
         national=NationalFigures(competition(bidders), VALUE_YEAR, awarded_value),
         processes_without_a_town=without_a_town,
         unplaced_towns=[label(t.department, t.city) for t in towns if t.latitude is None],
