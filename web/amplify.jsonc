@@ -10,6 +10,8 @@
     "output_directory": ".amplify"
   },
   "backend": {
+    // Git deploys read the whole repository, so the folder is given from its root, not from this app folder.
+    "migrationsDir": "web/migrations",
     "auth": {
       "appName": "mipyme",
       "emailAndPassword": {
