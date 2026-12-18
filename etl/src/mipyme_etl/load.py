@@ -86,11 +86,12 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
             for e in tables.entities:
                 copy.write_row((e.code, *_figures(e.competition)))
         with conn.cursor().copy(
-            """copy public.town_indicators (department, city, contracts, single_bidder, median_bidders, level)
+            """copy public.town_indicators
+                 (department, city, latitude, longitude, contracts, single_bidder, median_bidders, level)
                from stdin"""
         ) as copy:
             for t in tables.towns:
-                copy.write_row((t.department, t.city, *_figures(t.competition)))
+                copy.write_row((t.department, t.city, t.latitude, t.longitude, *_figures(t.competition)))
         conn.execute(
             """insert into public.load_log (kind, loaded_at) values ('weekly', %s)
                on conflict (kind) do update set loaded_at = excluded.loaded_at""",

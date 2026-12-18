@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from mipyme_etl import open_processes, socrata, weekly
+from mipyme_etl import open_processes, socrata, towns, weekly
 from mipyme_etl.methods import SPELLINGS
 from mipyme_etl.secop import BOGOTA
 
@@ -33,3 +33,8 @@ def awarded_rows() -> list[dict]:
             order="id_del_proceso, :id",
         )
     )
+
+
+def town_rows() -> list[dict]:
+    """Every town in Divipola, with its department code and coordinates (about 1,100 rows)."""
+    return list(socrata.query_all(towns.DATASET, select=", ".join(towns.COLUMNS), order=":id"))

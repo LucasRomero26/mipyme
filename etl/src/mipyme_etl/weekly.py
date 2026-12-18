@@ -7,6 +7,7 @@ from mipyme_etl.methods import competitive_method
 from mipyme_etl.places import department
 from mipyme_etl.secop import buyer_town, entity_code
 from mipyme_etl.text import clean, match_key
+from mipyme_etl.towns import Gazetteer, Town, label
 
 FIRST_YEAR, LAST_YEAR = 2024, 2026
 
@@ -47,13 +48,14 @@ def competition_level(single_bidder: int, contracts: int) -> Level:
 class Competition:
     contracts: int
     single_bidder: int
-    median_bidders: float
+    median_bidders: float | None
     level: Level
 
 
 def competition(bidders: list[int]) -> Competition:
     single = sum(1 for b in bidders if b == 1)
-    return Competition(len(bidders), single, statistics.median(bidders), competition_level(single, len(bidders)))
+    median = statistics.median(bidders) if bidders else None
+    return Competition(len(bidders), single, median, competition_level(single, len(bidders)))
 
 
 @dataclass(frozen=True)
@@ -66,6 +68,9 @@ class EntityCompetition:
 class TownCompetition:
     department: str
     city: str
+    # None for a town Divipola does not list: it appears in the list but not on the map.
+    latitude: float | None
+    longitude: float | None
     competition: Competition
 
 
@@ -74,7 +79,12 @@ class WeeklyTables:
     entities: list[EntityCompetition]
     towns: list[TownCompetition]
     # Processes of local entities counted for their entity but left off the towns, for an unknown department or town.
-    unplaced: int
+    processes_without_a_town: int
+    # "Department: spelling" of the towns with figures that Divipola does not list.
+    unplaced_towns: list[str]
+
+
+_TownKey = tuple[str, str, bool]
 
 
 @dataclass(frozen=True)
@@ -86,35 +96,47 @@ class _Awarded:
     bidders: int
 
 
-def build_weekly(awarded_rows: list[dict]) -> WeeklyTables:
-    """The historical indicators, from the awarded processes: the seam the competition rules are tested at."""
-    processes = _awarded(awarded_rows)
+def build_weekly(awarded_rows: list[dict], town_rows: list[dict] | None = None) -> WeeklyTables:
+    """The historical indicators, from the awarded processes and Divipola's towns: the seam the competition rules are
+    tested at. Every Divipola town is listed, so the map can place open processes in towns with no awards yet."""
+    gazetteer = Gazetteer(town_rows or [])
+    # Placed towns are keyed by their Divipola name, the others by their spelling's match key.
+    listed: dict[_TownKey, Town] = {(t.department, t.name, True): t for t in gazetteer.towns}
     by_entity: defaultdict[str, list[int]] = defaultdict(list)
-    by_town: defaultdict[tuple[str, str], list[int]] = defaultdict(list)
-    spellings: defaultdict[tuple[str, str], Counter[str]] = defaultdict(Counter)
-    unplaced = 0
-    for p in processes:
+    by_town: defaultdict[_TownKey, list[int]] = defaultdict(list)
+    spellings: defaultdict[_TownKey, Counter[str]] = defaultdict(Counter)
+    without_a_town = 0
+    for p in _awarded(awarded_rows):
         by_entity[p.entity].append(p.bidders)
         # A national entity buys for the whole country, so its own town would distort that town's figures.
         if p.national:
             continue
-        if p.department and p.city:
-            town = (p.department, match_key(p.city))
-            by_town[town].append(p.bidders)
-            spellings[town][p.city] += 1
-        else:
-            unplaced += 1
+        if not p.department or not p.city:
+            without_a_town += 1
+            continue
+        placed = gazetteer.place(p.department, p.city)
+        key: _TownKey = (p.department, placed.name, True) if placed else (p.department, match_key(p.city), False)
+        by_town[key].append(p.bidders)
+        spellings[key][p.city] += 1
+    towns = sorted(
+        (
+            _town_competition(key, listed.get(key), spellings[key], by_town.get(key, []))
+            for key in by_town.keys() | listed
+        ),
+        key=lambda t: (t.department, t.city),
+    )
     return WeeklyTables(
         entities=[EntityCompetition(code, competition(b)) for code, b in sorted(by_entity.items())],
-        towns=sorted(
-            (
-                TownCompetition(dep, spellings[(dep, key)].most_common(1)[0][0], competition(b))
-                for (dep, key), b in by_town.items()
-            ),
-            key=lambda t: (t.department, t.city),
-        ),
-        unplaced=unplaced,
+        towns=towns,
+        processes_without_a_town=without_a_town,
+        unplaced_towns=[label(t.department, t.city) for t in towns if t.latitude is None],
     )
+
+
+def _town_competition(key: _TownKey, town: Town | None, spellings: Counter[str], bidders: list[int]) -> TownCompetition:
+    if town:
+        return TownCompetition(town.department, town.name, town.latitude, town.longitude, competition(bidders))
+    return TownCompetition(key[0], spellings.most_common(1)[0][0], None, None, competition(bidders))
 
 
 def _awarded(rows: list[dict]) -> list[_Awarded]:

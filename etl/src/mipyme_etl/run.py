@@ -16,7 +16,12 @@ def daily(target: amplify.Target) -> dict:
     started = time.monotonic()
     now = datetime.now(UTC)
     rows = download.open_process_rows(now)
-    tables = build_daily(rows, now)
+    # Divipola only names the towns, so open processes still load without it; the map then misses their towns.
+    try:
+        town_rows, towns_error = download.town_rows(), None
+    except (OSError, ValueError) as error:
+        town_rows, towns_error = [], repr(error)
+    tables = build_daily(rows, now, town_rows=town_rows)
     load.replace_daily(amplify.relay_conninfo(target), tables, now)
     cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS)
     usage = amplify.usage_check(target)
@@ -29,6 +34,9 @@ def daily(target: amplify.Target) -> dict:
         "untranslated_categories": tables.catalogue.untranslated,
         "categories_named_by_parent": tables.catalogue.named_by_parent,
         "unnamed_categories": tables.catalogue.unnamed,
+        # Shown in the list but not on the map: add a spelling rule or check the department SECOP gives.
+        "unplaced_towns": tables.unplaced_towns,
+        "towns_error": towns_error,
         "newest_publication": tables.newest_publication.isoformat() if tables.newest_publication else None,
         "cache": cache,
         "usage": usage,
@@ -40,14 +48,15 @@ def weekly(target: amplify.Target) -> dict:
     """The historical indicators. Between weekly runs their tables and cached file stay as this run left them."""
     started = time.monotonic()
     rows = download.awarded_rows()
-    tables = build_weekly(rows)
+    tables = build_weekly(rows, download.town_rows())
     load.replace_weekly(amplify.relay_conninfo(target), tables, datetime.now(UTC))
     cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS)
     return {
         "rows_downloaded": len(rows),
         "entities": len(tables.entities),
         "towns": len(tables.towns),
-        "processes_without_a_town": tables.unplaced,
+        "processes_without_a_town": tables.processes_without_a_town,
+        "unplaced_towns": tables.unplaced_towns,
         "cache": cache,
         "usage": amplify.usage_check(target),
         "seconds": round(time.monotonic() - started, 1),

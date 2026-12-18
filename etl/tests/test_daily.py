@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
-from rows import NOW, process
+from rows import NOW, TOWNS, process
 
 from mipyme_etl.daily import build_daily
 
@@ -205,3 +205,15 @@ def test_falls_back_to_the_entity_nit_when_the_entity_code_is_missing():
     [opened] = build_daily([process(codigo_entidad=None)], NOW).open_processes
     assert opened.entity.code == "nit:800000001"
     assert open_ids([process(codigo_entidad=None, nit_entidad=None)]) == []
+
+
+def test_names_each_town_as_divipola_does_and_reports_the_towns_it_cannot_place():
+    rows = [process(ciudad_entidad="BUGA"), process(id_del_proceso="CO1.REQ.2", ciudad_entidad="Ciudad Perdida")]
+    tables = build_daily(rows, NOW, town_rows=TOWNS)
+    assert [p.city for p in tables.open_processes] == ["Buga", "Ciudad Perdida"]
+    assert tables.unplaced_towns == ["Valle del Cauca: Ciudad Perdida"]
+
+
+def test_does_not_report_the_towns_of_national_entities_which_stay_off_the_map():
+    rows = [process(ordenentidad="Nacional", ciudad_entidad="Ciudad Perdida")]
+    assert build_daily(rows, NOW, town_rows=TOWNS).unplaced_towns == []

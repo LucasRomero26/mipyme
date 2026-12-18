@@ -56,3 +56,17 @@ def awarded_many(bidders: list[int], id_prefix: str = "P", **overrides) -> list[
         awarded(id_del_proceso=f"{id_prefix}{i}", proveedores_unicos_con=str(n), **overrides)
         for i, n in enumerate(bidders)
     ]
+
+
+def divipola(department_code: str, name: str, latitude: str = "4.0", longitude: str = "-74.0") -> dict:
+    return {"iddepto": department_code, "nommpio": name, "mpiolatitud": latitude, "mpiolongitud": longitude}
+
+
+TOWNS = [
+    divipola("76", "Buga", "3.9009452001", "-76.3008"),
+    divipola("76", "Tuluá", "4.0847", "-76.1954"),
+    divipola("11", "Bogotá D.C.", "4.3146717270", "-74.1807600679"),
+    divipola("52", "San Andrés De Tumaco", "1.8", "-78.8"),
+    divipola("52", "San Bernardo", "1.5", "-77.0"),
+    divipola("52", "San Lorenzo", "1.6", "-77.2"),
+]

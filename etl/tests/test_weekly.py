@@ -1,5 +1,5 @@
 import pytest
-from rows import awarded, awarded_many
+from rows import TOWNS, awarded, awarded_many
 
 from mipyme_etl.weekly import Level, build_weekly
 
@@ -102,4 +102,46 @@ def test_counts_spelling_variants_of_a_town_as_one_town():
 def test_leaves_a_process_out_of_the_towns_when_its_town_is_unknown_but_keeps_it_for_its_entity():
     rows = [awarded(ciudad_entidad="No Definido", ciudad_de_la_unidad_de="No Definido")]
     tables = build_weekly(rows)
-    assert (len(tables.entities), tables.towns, tables.unplaced) == (1, [], 1)
+    assert (len(tables.entities), tables.towns, tables.processes_without_a_town) == (1, [], 1)
+
+
+def town(rows: list[dict], city: str):
+    return next(t for t in build_weekly(rows, TOWNS).towns if t.city == city)
+
+
+def test_names_each_town_as_divipola_does_and_places_it_at_its_coordinates():
+    placed = town(awarded_many([1, 1, 1, 2, 2], ciudad_entidad="BUGA "), "Buga")
+    assert (placed.department, placed.latitude, placed.longitude) == ("Valle del Cauca", 3.9009, -76.3008)
+    assert placed.competition.contracts == 5
+
+
+def test_lists_every_divipola_town_even_without_awarded_processes():
+    empty = town(awarded_many([1, 1, 1, 2, 2]), "Tuluá")
+    assert (empty.competition.contracts, empty.competition.median_bidders, empty.competition.level) == (
+        0,
+        None,
+        Level.INSUFFICIENT,
+    )
+    assert empty.latitude == 4.0847
+
+
+def test_places_a_spelling_at_the_only_town_of_its_department():
+    placed = town(awarded_many([1], departamento_entidad="Bogotá D.C.", ciudad_entidad="Bogotá"), "Bogotá D.C.")
+    assert (placed.competition.contracts, placed.latitude) == (1, 4.3147)
+
+
+def test_places_a_spelling_at_the_one_town_of_its_department_whose_name_contains_it():
+    placed = town(awarded_many([2], departamento_entidad="Nariño", ciudad_entidad="Tumaco"), "San Andrés De Tumaco")
+    assert placed.competition.contracts == 1
+
+
+def test_reports_a_town_it_cannot_place_and_keeps_its_figures_without_coordinates():
+    rows = awarded_many([1, 1], departamento_entidad="Nariño", ciudad_entidad="San")
+    tables = build_weekly(rows, TOWNS)
+    unplaced = next(t for t in tables.towns if t.city == "San")
+    assert (unplaced.competition.contracts, unplaced.latitude, unplaced.longitude) == (2, None, None)
+    assert tables.unplaced_towns == ["Nariño: San"]
+
+
+def test_places_a_town_spelled_with_a_damaged_character():
+    assert town(awarded_many([1, 2], ciudad_entidad="Tulu\ufffd"), "Tuluá").competition.contracts == 2
