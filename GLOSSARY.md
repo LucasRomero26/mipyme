@@ -9,7 +9,7 @@ A competitive procurement process on SECOP II whose bid deadline has not passed 
 _Avoid_: tender, opportunity, convocatoria
 
 **Planned purchase**:
-An item of an entity's Annual Procurement Plan with a competitive **procurement method**, expected to open from the current month to December 2027, whose process has not been published yet ("compra que viene", "compra planeada").
+An item of an entity's Annual Procurement Plan with a competitive **procurement method**, expected to open from the current month to the end of next year, whose process has not been published yet ("compra que viene", "compra planeada").
 _Avoid_: PAA item, upcoming tender
 
 **Procurement method**:

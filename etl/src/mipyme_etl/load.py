@@ -30,7 +30,10 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
     # dead rows to bloat storage.
     landing = tables.landing
     with psycopg.connect(conninfo) as conn, conn.transaction():
-        conn.execute("truncate public.landing_figures, public.entities, public.open_processes, public.categories")
+        conn.execute(
+            """truncate public.landing_figures, public.entities, public.open_processes, public.planned_purchases,
+                        public.categories"""
+        )
         with conn.cursor().copy("copy public.entities (code, name, nit, national, department) from stdin") as copy:
             for e in tables.entities:
                 copy.write_row((e.code, e.name, e.nit, e.national, e.department))
@@ -55,6 +58,27 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
                         p.url,
                     )
                 )
+        # One row per sector an item touches, so each sector's file reads its own rows.
+        with conn.cursor().copy(
+            """copy public.planned_purchases
+               (sector, id, name, entity_code, city, method, categories, estimated_value, month)
+               from stdin"""
+        ) as copy:
+            for p in tables.planned_purchases:
+                for sector in p.sectors:
+                    copy.write_row(
+                        (
+                            sector,
+                            p.id,
+                            p.name,
+                            p.entity.code,
+                            p.city,
+                            p.method.value,
+                            list(p.categories),
+                            p.estimated_value,
+                            p.month,
+                        )
+                    )
         with conn.cursor().copy(
             "copy public.categories (code, name_es, name_en, synonyms, open_count) from stdin"
         ) as copy:

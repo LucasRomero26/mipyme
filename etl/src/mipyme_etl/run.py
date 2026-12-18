@@ -8,6 +8,7 @@ from mipyme_etl.weekly import build_weekly
 # Cache tags and paths the web app serves from the daily tables; keep in step with the web app's data module.
 DAILY_TAG = "daily"
 DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes", "/api/categories"]
+PLANNED_PURCHASES_PATH = "/api/planned-purchases/{sector}"
 WEEKLY_TAG = "weekly"
 WEEKLY_PATHS = ["/api/entity-indicators"]
 
@@ -21,13 +22,21 @@ def daily(target: amplify.Target) -> dict:
         town_rows, towns_error = download.town_rows(), None
     except (OSError, ValueError) as error:
         town_rows, towns_error = [], repr(error)
-    tables = build_daily(rows, now, town_rows=town_rows)
+    plan_rows = download.plan_rows(now)
+    tables = build_daily(
+        rows, now, town_rows=town_rows, plan_rows=plan_rows, plan_header_rows=download.plan_header_rows(now)
+    )
     load.replace_daily(amplify.relay_conninfo(target), tables, now)
-    cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS)
+    sectors = sorted({sector for p in tables.planned_purchases for sector in p.sectors})
+    sector_paths = [PLANNED_PURCHASES_PATH.format(sector=sector) for sector in sectors]
+    cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS + sector_paths)
     usage = amplify.usage_check(target)
     return {
         "rows_downloaded": len(rows),
         "open_processes": tables.landing.open_count,
+        "plan_rows_downloaded": len(plan_rows),
+        "planned_purchases": len(tables.planned_purchases),
+        "planned_without_a_place": sum(1 for p in tables.planned_purchases if not p.entity.department),
         "categories": len(tables.catalogue.categories),
         # Classes shown in Spanish on the English site, named after their family or sector, or left out for having no
         # name: regenerate or extend the reference data files.

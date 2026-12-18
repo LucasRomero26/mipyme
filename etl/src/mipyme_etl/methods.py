@@ -11,7 +11,7 @@ class Method(StrEnum):
     CONCURSO_MERITOS = "concurso_meritos"
 
 
-# Spellings seen in the processes dataset; the plan dataset writes the same names in capitals without accents.
+# Spellings seen in the processes dataset.
 SPELLINGS = {
     "Mínima cuantía": Method.MINIMA_CUANTIA,
     "Selección Abreviada de Menor Cuantía": Method.MENOR_CUANTIA,
@@ -23,7 +23,20 @@ SPELLINGS = {
     "Concurso de méritos abierto": Method.CONCURSO_MERITOS,
     "Concurso de méritos con precalificación": Method.CONCURSO_MERITOS,
 }
-_BY_KEY = {match_key(spelling): method for spelling, method in SPELLINGS.items()}
+# Spellings seen in the plan dataset: capitals without accents, and methods SECOP has since retired.
+PLAN_SPELLINGS = {
+    "MINIMA CUANTIA": Method.MINIMA_CUANTIA,
+    "SELECCION ABREVIADA DE MENOR CUANTIA": Method.MENOR_CUANTIA,
+    "SELECCION ABREVIADA DE MENOR CUANTIA SIN MANIFESTACION DE INTERES": Method.MENOR_CUANTIA,
+    "SELECCION ABREVIADA CON SUBASTA INVERSA": Method.SUBASTA_INVERSA,
+    "LICITACION PUBLICA": Method.LICITACION_PUBLICA,
+    "LICITACION PUBLICA (OBRA PUBLICA)": Method.LICITACION_PUBLICA,
+    "CONCURSO DE MERITOS ABIERTO": Method.CONCURSO_MERITOS,
+    "CONCURSO DE MERITOS ABIERTO (DESCONTINUADO)": Method.CONCURSO_MERITOS,
+    "CONCURSO DE MERITOS CON PRECALIFICACION": Method.CONCURSO_MERITOS,
+    "CONCURSO DE MERITOS CON PRECALIFICACION (DESCONTINUADO)": Method.CONCURSO_MERITOS,
+}
+_BY_KEY = {match_key(spelling): method for spelling, method in (SPELLINGS | PLAN_SPELLINGS).items()}
 
 # Above these base prices a value is a data-entry error, not a real process. The legal ceilings are about 140 million
 # pesos for mínima cuantía and 1,400 million for menor cuantía at the largest entities; the caps leave a wide margin.

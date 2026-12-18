@@ -101,8 +101,3 @@ def _to_open_process(row: dict, now: datetime) -> OpenProcess | None:
         deadline=deadline,
         url=public_link(row.get("urlproceso")),
     )
-
-
-def entities_of(processes: list[OpenProcess]) -> list[Entity]:
-    """One row per buying entity of the open processes."""
-    return sorted({p.entity.code: p.entity for p in processes}.values(), key=lambda e: e.code)

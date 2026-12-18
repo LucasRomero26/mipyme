@@ -51,11 +51,12 @@ def reference_names() -> CategoryNames:
     )
 
 
-def catalogue(class_codes: Iterable[str], names: CategoryNames) -> Catalogue:
-    """One category per class in use. A class SECOP I never named takes its family's name, or its sector's."""
-    counts = Counter(class_codes)
+def catalogue(open_classes: Iterable[str], names: CategoryNames, planned_classes: Iterable[str] = ()) -> Catalogue:
+    """One category per class in use, counting its open processes. A class SECOP I never named takes its family's name,
+    or its sector's."""
+    counts = Counter(open_classes)
     categories, untranslated, named_by_parent, unnamed = [], [], [], []
-    for code in sorted(counts):
+    for code in sorted(set(counts) | set(planned_classes)):
         level = next((prefix for prefix in (code, code[:4], code[:2]) if prefix in names.es), None)
         if level is None:
             unnamed.append(code)

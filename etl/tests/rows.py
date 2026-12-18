@@ -70,3 +70,30 @@ TOWNS = [
     divipola("52", "San Bernardo", "1.5", "-77.0"),
     divipola("52", "San Lorenzo", "1.6", "-77.2"),
 ]
+
+
+def plan_item(**overrides) -> dict:
+    """A row of the plan detail dataset (9sue-ezhx), shaped like the real ones."""
+    return {
+        "id": "MarketplaceCO1",
+        "id_paa_encabezado": "CO1.APP.1",
+        "descripcion": "SUMINISTRO DE ELEMENTOS DE ASEO",
+        "fecha_esperada_de_inicio": "Febrero",
+        "annio": "2027",
+        "valor_total_esperado": "45000000",
+        "modalidad": "MINIMA CUANTIA",
+        "categorias_unspsc": "47131700",
+        "procesos_relacionados": "No Definido",
+        "codigo_entidad": "700100200",
+        "nombre_entidad": "ALCALDIA MUNICIPAL DE BUGA",
+        "nit_entidad": "891380033",
+    } | overrides
+
+
+def plan_header(**overrides) -> dict:
+    """A row of the plan header dataset (b6m4-qgqv): where the entity that made the plan is."""
+    return {
+        "identificador_unico": "CO1.APP.1",
+        "departamento_paa": "Valle del Cauca",
+        "municipio_paa": "Buga",
+    } | overrides
