@@ -5,6 +5,7 @@ import psycopg
 
 from mipyme_etl.daily import DailyTables
 from mipyme_etl.open_processes import OpenProcess
+from mipyme_etl.weekly import Competition, WeeklyTables
 
 
 def _featured_json(process: OpenProcess | None) -> str | None:
@@ -68,4 +69,30 @@ def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> No
                on conflict (kind) do update
                set loaded_at = excluded.loaded_at, newest_publication = excluded.newest_publication""",
             (loaded_at, tables.newest_publication),
+        )
+
+
+def _figures(c: Competition) -> tuple:
+    return (c.contracts, c.single_bidder, c.median_bidders, c.level.value)
+
+
+def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> None:
+    # Same single-transaction swap as the daily load.
+    with psycopg.connect(conninfo) as conn, conn.transaction():
+        conn.execute("truncate public.entity_indicators, public.town_indicators")
+        with conn.cursor().copy(
+            "copy public.entity_indicators (code, contracts, single_bidder, median_bidders, level) from stdin"
+        ) as copy:
+            for e in tables.entities:
+                copy.write_row((e.code, *_figures(e.competition)))
+        with conn.cursor().copy(
+            """copy public.town_indicators (department, city, contracts, single_bidder, median_bidders, level)
+               from stdin"""
+        ) as copy:
+            for t in tables.towns:
+                copy.write_row((t.department, t.city, *_figures(t.competition)))
+        conn.execute(
+            """insert into public.load_log (kind, loaded_at) values ('weekly', %s)
+               on conflict (kind) do update set loaded_at = excluded.loaded_at""",
+            (loaded_at,),
         )

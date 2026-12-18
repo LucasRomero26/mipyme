@@ -3,10 +3,13 @@ from datetime import UTC, datetime
 
 from mipyme_etl import amplify, download, load
 from mipyme_etl.daily import build_daily
+from mipyme_etl.weekly import build_weekly
 
 # Cache tags and paths the web app serves from the daily tables; keep in step with the web app's data module.
 DAILY_TAG = "daily"
 DAILY_PATHS = ["/", "/en", "/api/landing", "/api/open-processes", "/api/categories"]
+WEEKLY_TAG = "weekly"
+WEEKLY_PATHS = ["/api/entity-indicators"]
 
 
 def daily(target: amplify.Target) -> dict:
@@ -29,5 +32,23 @@ def daily(target: amplify.Target) -> dict:
         "newest_publication": tables.newest_publication.isoformat() if tables.newest_publication else None,
         "cache": cache,
         "usage": usage,
+        "seconds": round(time.monotonic() - started, 1),
+    }
+
+
+def weekly(target: amplify.Target) -> dict:
+    """The historical indicators. Between weekly runs their tables and cached file stay as this run left them."""
+    started = time.monotonic()
+    rows = download.awarded_rows()
+    tables = build_weekly(rows)
+    load.replace_weekly(amplify.relay_conninfo(target), tables, datetime.now(UTC))
+    cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS)
+    return {
+        "rows_downloaded": len(rows),
+        "entities": len(tables.entities),
+        "towns": len(tables.towns),
+        "processes_without_a_town": tables.unplaced,
+        "cache": cache,
+        "usage": amplify.usage_check(target),
         "seconds": round(time.monotonic() - started, 1),
     }

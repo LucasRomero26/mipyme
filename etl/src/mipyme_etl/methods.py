@@ -12,7 +12,7 @@ class Method(StrEnum):
 
 
 # Spellings seen in the processes dataset; the plan dataset writes the same names in capitals without accents.
-_SPELLINGS = {
+SPELLINGS = {
     "Mínima cuantía": Method.MINIMA_CUANTIA,
     "Selección Abreviada de Menor Cuantía": Method.MENOR_CUANTIA,
     "Seleccion Abreviada Menor Cuantia Sin Manifestacion Interes": Method.MENOR_CUANTIA,
@@ -23,7 +23,7 @@ _SPELLINGS = {
     "Concurso de méritos abierto": Method.CONCURSO_MERITOS,
     "Concurso de méritos con precalificación": Method.CONCURSO_MERITOS,
 }
-_BY_KEY = {match_key(spelling): method for spelling, method in _SPELLINGS.items()}
+_BY_KEY = {match_key(spelling): method for spelling, method in SPELLINGS.items()}
 
 # Above these base prices a value is a data-entry error, not a real process. The legal ceilings are about 140 million
 # pesos for mínima cuantía and 1,400 million for menor cuantía at the largest entities; the caps leave a wide margin.

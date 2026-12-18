@@ -3,7 +3,7 @@ from datetime import datetime
 
 from mipyme_etl.methods import Method, competitive_method, plausible_price
 from mipyme_etl.places import department
-from mipyme_etl.secop import bogota_time, category_code, public_link
+from mipyme_etl.secop import bogota_time, buyer_town, category_code, entity_code, public_link
 from mipyme_etl.text import clean, match_key
 
 DATASET = "p6dx-8zbt"
@@ -77,24 +77,23 @@ def _to_open_process(row: dict, now: datetime) -> OpenProcess | None:
     method = competitive_method(row.get("modalidad_de_contratacion"))
     deadline = bogota_time(row.get("fecha_de_recepcion_de"))
     status = clean(row.get("estado_del_procedimiento"))
-    nit = clean(row.get("nit_entidad"))
-    entity_code = clean(row.get("codigo_entidad")) or (nit and f"nit:{nit}")
+    code = entity_code(row)
     if not method or not deadline or deadline <= now or not status or match_key(status) not in _TAKING_OFFERS:
         return None
-    if not entity_code:
+    if not code:
         return None
     return OpenProcess(
         id=clean(row["id_del_proceso"]),
         reference=clean(row.get("referencia_del_proceso")),
         name=clean(row.get("nombre_del_procedimiento")),
         entity=Entity(
-            code=entity_code,
+            code=code,
             name=clean(row.get("entidad")),
-            nit=nit,
+            nit=clean(row.get("nit_entidad")),
             national=match_key(row.get("ordenentidad") or "") == "nacional",
             department=department(row.get("departamento_entidad")),
         ),
-        city=clean(row.get("ciudad_entidad")) or clean(row.get("ciudad_de_la_unidad_de")),
+        city=buyer_town(row),
         method=method,
         category=category_code(row.get("codigo_principal_de_categoria")),
         base_price=plausible_price(row.get("precio_base"), method),

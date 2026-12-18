@@ -30,3 +30,29 @@ def process(**overrides) -> dict:
     }
     row.update(overrides)
     return row
+
+
+def awarded(**overrides) -> dict:
+    row = {
+        "id_del_proceso": "CO1.REQ.100",
+        "codigo_entidad": "700000001",
+        "nit_entidad": "800000001",
+        "ordenentidad": "Territorial",
+        "departamento_entidad": "Valle del Cauca",
+        "ciudad_entidad": "Buga",
+        "ciudad_de_la_unidad_de": "Buga",
+        "modalidad_de_contratacion": "Mínima cuantía",
+        "fecha_de_publicacion_del": "2025-03-10T09:00:00.000",
+        "adjudicado": "Si",
+        "proveedores_unicos_con": "1",
+    }
+    row.update(overrides)
+    return row
+
+
+def awarded_many(bidders: list[int], id_prefix: str = "P", **overrides) -> list[dict]:
+    """One awarded process per bidder count, with distinct ids."""
+    return [
+        awarded(id_del_proceso=f"{id_prefix}{i}", proveedores_unicos_con=str(n), **overrides)
+        for i, n in enumerate(bidders)
+    ]
