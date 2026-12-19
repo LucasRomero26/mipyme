@@ -120,15 +120,15 @@ describe("compareWithCountry", () => {
 });
 
 describe("parseCitizenQuery and citizenSearch", () => {
-  it("reads the department, sector and method from the URL and writes them back", () => {
-    const query = parseCitizenQuery(new URLSearchParams("d=Valle+del+Cauca&s=47&m=minima_cuantia"));
-    expect(query).toEqual({ department: "Valle del Cauca", sector: "47", method: "minima_cuantia" });
-    expect(citizenSearch(query)).toBe("?d=Valle+del+Cauca&s=47&m=minima_cuantia");
+  it("reads the department, sector, method and ranking tab from the URL and writes them back", () => {
+    const query = parseCitizenQuery(new URLSearchParams("d=Valle+del+Cauca&s=47&m=minima_cuantia&tab=entidades"));
+    expect(query).toEqual({ department: "Valle del Cauca", sector: "47", method: "minima_cuantia", tab: "entities" });
+    expect(citizenSearch(query)).toBe("?d=Valle+del+Cauca&s=47&m=minima_cuantia&tab=entidades");
   });
 
   it("ignores values it doesn't know and writes nothing for the whole market", () => {
-    const query = parseCitizenQuery(new URLSearchParams("d=Atlantis&s=4&m=directa"));
-    expect(query).toEqual({ department: "", sector: "", method: "" });
+    const query = parseCitizenQuery(new URLSearchParams("d=Atlantis&s=4&m=directa&tab=otra"));
+    expect(query).toEqual({ department: "", sector: "", method: "", tab: "towns" });
     expect(citizenSearch(query)).toBe("");
   });
 });

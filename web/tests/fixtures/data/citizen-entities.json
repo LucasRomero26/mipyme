@@ -38,5 +38,85 @@
   "code": "700000008",
   "name": "E.S.E. DE EJEMPLO",
   "national": false
+ },
+ {
+  "code": "700000100",
+  "name": "ALCALDÍA DE ENVIGADO",
+  "national": false
+ },
+ {
+  "code": "700000101",
+  "name": "ALCALDÍA DE BELLO",
+  "national": false
+ },
+ {
+  "code": "700000102",
+  "name": "ALCALDÍA DE ITAGÜÍ",
+  "national": false
+ },
+ {
+  "code": "700000103",
+  "name": "ALCALDÍA DE RIONEGRO",
+  "national": false
+ },
+ {
+  "code": "700000104",
+  "name": "ALCALDÍA DE SABANETA",
+  "national": false
+ },
+ {
+  "code": "700000105",
+  "name": "ALCALDÍA DE LA ESTRELLA",
+  "national": false
+ },
+ {
+  "code": "700000106",
+  "name": "ALCALDÍA DE CALDAS",
+  "national": false
+ },
+ {
+  "code": "700000107",
+  "name": "ALCALDÍA DE COPACABANA",
+  "national": false
+ },
+ {
+  "code": "700000108",
+  "name": "ALCALDÍA DE GIRARDOTA",
+  "national": false
+ },
+ {
+  "code": "700000109",
+  "name": "ALCALDÍA DE BARBOSA",
+  "national": false
+ },
+ {
+  "code": "700000110",
+  "name": "ALCALDÍA DE MARINILLA",
+  "national": false
+ },
+ {
+  "code": "700000111",
+  "name": "ALCALDÍA DE LA CEJA",
+  "national": false
+ },
+ {
+  "code": "700000112",
+  "name": "ALCALDÍA DE GUARNE",
+  "national": false
+ },
+ {
+  "code": "700000113",
+  "name": "ALCALDÍA DE EL RETIRO",
+  "national": false
+ },
+ {
+  "code": "700000114",
+  "name": "ALCALDÍA DE SANTA FE DE ANTIOQUIA",
+  "national": false
+ },
+ {
+  "code": "700000115",
+  "name": "ALCALDÍA DE JARDÍN",
+  "national": false
  }
 ]

@@ -8,7 +8,12 @@ export const MIN_CONTRACTS = 5;
 // quintiles fall near 42, 53, 64 and 74 % (2024 to 2026), so these bands keep every colour in use.
 export const SHARE_BINS = [0.3, 0.45, 0.6, 0.75] as const;
 
-export type CitizenQuery = { department: string; sector: string; method: Method | "" };
+export type RankingTab = "towns" | "entities";
+
+export type CitizenQuery = { department: string; sector: string; method: Method | ""; tab: RankingTab };
+
+const TAB_PARAM = "tab";
+const ENTITIES_VALUE = "entidades";
 
 export type Figures = {
   contracts: number;
@@ -24,11 +29,11 @@ export type Tallies = { country: Histogram; departments: Map<string, Histogram>;
 // Bidders are counted 1, 2, 3, 4 and 5 or more.
 export const BUCKETS = 5;
 
-const empty = (): Histogram => [0, 0, 0, 0, 0];
+export const emptyHistogram = (): Histogram => [0, 0, 0, 0, 0];
 
 export const EMPTY_FIGURES: Figures = { contracts: 0, singleBidder: 0, share: null, median: null, enough: false };
 
-function addInto(total: Histogram, add: Histogram) {
+export function addInto(total: Histogram, add: Histogram) {
   for (let i = 0; i < total.length; i++) total[i] += add[i];
 }
 
@@ -62,7 +67,7 @@ export function figuresOf(histogram: Histogram): Figures {
 
 // Towns and departments hold local entities only; national entities count only for the country.
 export function tallies(data: CitizenData, method: Method | ""): Tallies {
-  const country = empty();
+  const country = emptyHistogram();
   const departments = new Map<string, Histogram>();
   const towns = new Map<number, Histogram>();
   for (const c of data.counts) {
@@ -70,15 +75,20 @@ export function tallies(data: CitizenData, method: Method | ""): Tallies {
     addInto(country, c.bidders);
     if (c.town === null) continue;
     const department = data.towns[c.town].department;
-    if (!departments.has(department)) departments.set(department, empty());
+    if (!departments.has(department)) departments.set(department, emptyHistogram());
     addInto(departments.get(department)!, c.bidders);
-    if (!towns.has(c.town)) towns.set(c.town, empty());
+    if (!towns.has(c.town)) towns.set(c.town, emptyHistogram());
     addInto(towns.get(c.town)!, c.bidders);
   }
   return { country, departments, towns };
 }
 
 export const shareBin = (share: number) => SHARE_BINS.filter((bin) => share >= bin).length;
+
+// The sequential amber ramp of the approved mockup, one step per share band.
+export const SHARE_COLORS = ["#FBEFD5", "#F2CD85", "#E0A12C", "#B87503", "#7A4E00"] as const;
+
+export const shareColor = (share: number) => SHARE_COLORS[shareBin(share)];
 
 // Whole percentage points above (positive) or below the country.
 export const compareWithCountry = (share: number, country: number) => Math.round(share * 100) - Math.round(country * 100);
@@ -92,14 +102,16 @@ export function parseCitizenQuery(params: URLSearchParams): CitizenQuery {
     department: (DEPARTMENTS as readonly string[]).includes(department) ? department : "",
     sector: /^\d{2}$/.test(sector) ? sector : "",
     method: (METHODS as readonly string[]).includes(method) ? (method as Method) : "",
+    tab: params.get(TAB_PARAM) === ENTITIES_VALUE ? "entities" : "towns",
   };
 }
 
-export function citizenSearch({ department, sector, method }: CitizenQuery): string {
+export function citizenSearch({ department, sector, method, tab }: CitizenQuery): string {
   const params = new URLSearchParams();
   if (department) params.set("d", department);
   if (sector) params.set("s", sector);
   if (method) params.set("m", method);
+  if (tab === "entities") params.set(TAB_PARAM, ENTITIES_VALUE);
   const search = params.toString();
   return search ? `?${search}` : "";
 }

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { EMPTY_FIGURES, type Figures, SHARE_BINS, shareBin } from "@/lib/citizen";
+import { EMPTY_FIGURES, type Figures, SHARE_BINS, SHARE_COLORS, shareColor } from "@/lib/citizen";
 import { cssVars } from "@/lib/css-vars";
 import { animateProgress } from "@/lib/ease";
 import { formatInt, formatPercent } from "@/lib/format";
@@ -24,10 +24,7 @@ type Department = { name: string; d: string };
 type Shapes = Department[] | "loading" | "error";
 type Tip = { name: string; figures: Figures; x: number; y: number };
 
-export type CitizenMapTown = { city: string; latitude: number; longitude: number; figures: Figures };
-
-// The sequential amber ramp of the approved mockup, one step per share band.
-const RAMP = ["#FBEFD5", "#F2CD85", "#E0A12C", "#B87503", "#7A4E00"] as const;
+export type CitizenMapTown = { townIndex: number; city: string; latitude: number; longitude: number; figures: Figures };
 
 const VIEW_ANIMATION_MS = 650;
 const COUNTRY_PADDING = 0.02;
@@ -43,7 +40,7 @@ const POP_STEPS = 20;
 // Bubble radius in screen pixels, growing with the square root of the contracts so area tracks the count.
 const radius = (contracts: number) => Math.min(24, 6 + 3.4 * Math.sqrt(contracts / 12));
 
-const fillOf = (figures: Figures) => (figures.share === null ? null : RAMP[shareBin(figures.share)]);
+const fillOf = (figures: Figures) => (figures.share === null ? null : shareColor(figures.share));
 
 type Props = {
   lang: Lang;
@@ -53,9 +50,11 @@ type Props = {
   // The chosen department's towns that can be placed.
   towns: CitizenMapTown[];
   onSelect: (department: string) => void;
+  // A tapped town opens its row in the ranking.
+  onTown: (townIndex: number) => void;
 };
 
-export function CitizenMap({ lang, department, departments, towns, onSelect }: Props) {
+export function CitizenMap({ lang, department, departments, towns, onSelect, onTown }: Props) {
   const t = translator(lang);
   const hatch = useId();
   const [shapes, setShapes] = useState<Shapes>("loading");
@@ -222,6 +221,9 @@ export function CitizenMap({ lang, department, departments, towns, onSelect }: P
     if (node?.classList.contains("dept")) {
       setTip(null);
       onSelect(node.dataset.name!);
+    } else if (node?.classList.contains("town")) {
+      const town = towns[Number(node.dataset.k)];
+      if (town) onTown(town.townIndex);
     }
   };
 
@@ -300,7 +302,7 @@ export function CitizenMap({ lang, department, departments, towns, onSelect }: P
                     fill: fill ?? `url(#${hatch})`,
                   }}
                   tabIndex={0}
-                  role="img"
+                  role="button"
                   aria-label={`${town.city}: ${tipLine(figures)}`}
                 />
               );
@@ -336,7 +338,7 @@ export function Legend({ lang, department }: { lang: Lang; department: string })
       <div className="scale" aria-hidden="true">
         <span>{t("citLegendScale")}</span>
         <div className="scale-bar">
-          {RAMP.map((color) => (
+          {SHARE_COLORS.map((color) => (
             <i key={color} style={{ background: color }} />
           ))}
         </div>

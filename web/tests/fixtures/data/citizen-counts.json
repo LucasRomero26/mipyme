@@ -440,5 +440,277 @@
    5,
    5
   ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000100",
+  "department": "Antioquia",
+  "city": "Envigado",
+  "latitude": 6.171,
+  "longitude": -75.583,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   7,
+   1,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000101",
+  "department": "Antioquia",
+  "city": "Bello",
+  "latitude": 6.338,
+  "longitude": -75.558,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   6,
+   2,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000102",
+  "department": "Antioquia",
+  "city": "Itagüí",
+  "latitude": 6.184,
+  "longitude": -75.599,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   6,
+   3,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000103",
+  "department": "Antioquia",
+  "city": "Rionegro",
+  "latitude": 6.155,
+  "longitude": -75.374,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   5,
+   3,
+   2,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000104",
+  "department": "Antioquia",
+  "city": "Sabaneta",
+  "latitude": 6.151,
+  "longitude": -75.616,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   5,
+   4,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000105",
+  "department": "Antioquia",
+  "city": "La Estrella",
+  "latitude": 6.158,
+  "longitude": -75.643,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   4,
+   4,
+   2,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000106",
+  "department": "Antioquia",
+  "city": "Caldas",
+  "latitude": 6.091,
+  "longitude": -75.636,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   3,
+   5,
+   2,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000107",
+  "department": "Antioquia",
+  "city": "Copacabana",
+  "latitude": 6.348,
+  "longitude": -75.509,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   3,
+   4,
+   3,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000108",
+  "department": "Antioquia",
+  "city": "Girardota",
+  "latitude": 6.379,
+  "longitude": -75.444,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   5,
+   3,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000109",
+  "department": "Antioquia",
+  "city": "Barbosa",
+  "latitude": 6.439,
+  "longitude": -75.331,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   4,
+   4,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000110",
+  "department": "Antioquia",
+  "city": "Marinilla",
+  "latitude": 6.174,
+  "longitude": -75.336,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   1,
+   5,
+   4,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000111",
+  "department": "Antioquia",
+  "city": "La Ceja",
+  "latitude": 6.031,
+  "longitude": -75.43,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   1,
+   1,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000112",
+  "department": "Antioquia",
+  "city": "Guarne",
+  "latitude": 6.279,
+  "longitude": -75.443,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   4,
+   1,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000113",
+  "department": "Antioquia",
+  "city": "El Retiro",
+  "latitude": 6.061,
+  "longitude": -75.502,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   1,
+   2,
+   2,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000114",
+  "department": "Antioquia",
+  "city": "Santa Fe de Antioquia",
+  "latitude": 6.556,
+  "longitude": -75.827,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   0,
+   3,
+   3,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "43",
+  "entity": "700000115",
+  "department": "Antioquia",
+  "city": "Jardín",
+  "latitude": 5.598,
+  "longitude": -75.819,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   0,
+   4,
+   2,
+   0,
+   0
+  ]
  }
 ]

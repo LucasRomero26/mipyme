@@ -5,10 +5,8 @@ import { type ReactNode, useMemo, useState } from "react";
 import { translator, type Translate } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import {
-  BUCKETS,
   type CitizenQuery,
   citizenSearch,
-  compareWithCountry,
   EMPTY_FIGURES,
   type Figures,
   figuresOf,
@@ -18,7 +16,7 @@ import {
 import { ALL_SECTORS, type CitizenSector, citizenUrl, decodeCitizen } from "@/lib/citizen-file";
 import { categoryName } from "@/lib/categories";
 import { DEPARTMENTS } from "@/lib/departments";
-import { formatDecimal, formatInt, formatPercent } from "@/lib/format";
+import { formatInt, formatPercent } from "@/lib/format";
 import { isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
 import { METHODS, type Method } from "@/lib/open-processes-file";
 import { useNow } from "@/lib/use-now";
@@ -28,8 +26,10 @@ import { METHOD_LABELS } from "../results/labels";
 import { useDataFile } from "../results/use-data-file";
 import { Freshness } from "../site/freshness";
 import { CitizenMap, type CitizenMapTown, Legend } from "./citizen-map";
+import { CitizenRanking, type TownRequest } from "./citizen-ranking";
+import { comparisonText, medianText } from "./figure-text";
 
-const NO_QUERY: CitizenQuery = { department: "", sector: "", method: "" };
+const NO_QUERY: CitizenQuery = { department: "", sector: "", method: "", tab: "towns" };
 
 type ViewProps = { lang: Lang; query: CitizenQuery | null; intro: ReactNode };
 
@@ -62,7 +62,7 @@ export function CitizenView({ lang, query, intro }: ViewProps) {
     for (const [index, histogram] of sums.towns) {
       const { department, city, latitude, longitude } = data.towns[index];
       if (department !== current.department || city === null || latitude === null || longitude === null) continue;
-      towns.push({ city, latitude, longitude, figures: figuresOf(histogram) });
+      towns.push({ townIndex: index, city, latitude, longitude, figures: figuresOf(histogram) });
     }
     // Small towns are drawn last, on top of the large ones.
     towns.sort((a, b) => b.figures.contracts - a.figures.contracts);
@@ -71,9 +71,13 @@ export function CitizenView({ lang, query, intro }: ViewProps) {
     return { country, scope, departments, towns };
   }, [data, current.method, current.department]);
 
-  const navigate = (next: CitizenQuery) => {
-    window.history.pushState(null, "", `${pathname}${citizenSearch(next)}`);
+  const navigate = (next: CitizenQuery, mode: "push" | "replace" = "push") => {
+    const url = `${pathname}${citizenSearch(next)}`;
+    if (mode === "replace") window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
   };
+  const clearFilters = () => navigate({ ...current, sector: "", method: "" });
+  const [townRequest, setTownRequest] = useState<TownRequest | null>(null);
   const shareLink = () => {
     copyText(window.location.href).then((copied) => message.show(t(copied ? "linkCopied" : "linkNotCopied")));
   };
@@ -170,7 +174,7 @@ export function CitizenView({ lang, query, intro }: ViewProps) {
               <button
                 className="btn light"
                 type="button"
-                onClick={() => navigate({ ...current, sector: "", method: "" })}
+                onClick={clearFilters}
               >
                 {t("citClearFilters")}
               </button>
@@ -183,6 +187,10 @@ export function CitizenView({ lang, query, intro }: ViewProps) {
                 departments={figures?.departments ?? null}
                 towns={figures?.towns ?? []}
                 onSelect={(department) => navigate({ ...current, department })}
+                onTown={(townIndex) => {
+                  if (current.tab !== "towns") navigate({ ...current, tab: "towns" }, "replace");
+                  setTownRequest((last) => ({ townIndex, seq: (last?.seq ?? 0) + 1 }));
+                }}
               />
               {figures && current.department && !figures.scope.contracts && (
                 <p className="note">{t("citNoTowns", { d: current.department })}</p>
@@ -191,6 +199,19 @@ export function CitizenView({ lang, query, intro }: ViewProps) {
             </>
           )}
         </section>
+        <CitizenRanking
+          lang={lang}
+          data={data}
+          failed={file.status === "error"}
+          department={current.department}
+          method={current.method}
+          tab={current.tab}
+          country={figures?.country ?? null}
+          townRequest={townRequest}
+          onTab={(tab, mode) => tab !== current.tab && navigate({ ...current, tab }, mode)}
+          onRetry={file.retry}
+          onClearFilters={clearFilters}
+        />
       </div>
       <Toast text={message.text} />
     </>
@@ -226,19 +247,12 @@ function Stats({ lang, t, department, figures, failed }: StatsProps) {
   const scope = figures?.scope;
   const country = figures?.country;
   const insufficient = !!scope && !scope.enough;
-  const comparison = () => {
-    if (insufficient) return { text: t("citLegendNa"), up: false };
-    if (!department || scope?.share == null || country?.share == null) return { text: t("citNationalAvg"), up: false };
-    const diff = compareWithCountry(scope.share, country.share);
-    const c = formatPercent(country.share, lang);
-    if (diff === 0) return { text: t("citVsSame", { c }), up: false };
-    return {
-      text: t(diff > 0 ? "citVsUp" : "citVsDown", { n: Math.abs(diff), c }),
-      up: diff > 0,
-    };
-  };
-  const vs = comparison();
-  const median = scope?.median;
+  const vs = insufficient
+    ? { text: t("citLegendNa"), above: false }
+    : ((department && comparisonText(t, lang, scope?.share ?? null, country?.share ?? null)) || {
+        text: t("citNationalAvg"),
+        above: false,
+      });
   return (
     <div className="stats" aria-live="polite">
       <div>
@@ -246,19 +260,12 @@ function Stats({ lang, t, department, figures, failed }: StatsProps) {
         <b className={insufficient ? "na" : "num"}>
           {insufficient ? t("lvlNa") : scope?.share == null ? "–" : formatPercent(scope.share, lang)}
         </b>
-        <em className={vs.up ? "up" : undefined}>{vs.text}</em>
+        <em className={vs.above ? "up" : undefined}>{vs.text}</em>
       </div>
       <div>
         <small>{t("citStMedian")}</small>
         <b className={insufficient ? "na" : "num"}>
-          {insufficient
-            ? t("lvlNa")
-            : median == null
-              ? "–"
-              : // The last bucket is "5 or more", so a median reaching it is only a lower bound.
-                median > BUCKETS - 1
-                ? t("citMedianAtLeast", { n: formatDecimal(median, lang) })
-                : formatDecimal(median, lang)}
+          {insufficient ? t("lvlNa") : medianText(t, lang, scope?.median ?? null, "long")}
         </b>
         <em>{t("citStMedianNote")}</em>
       </div>
