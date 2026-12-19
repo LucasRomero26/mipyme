@@ -25,7 +25,7 @@ Resources:
       Handler: mipyme_etl.handler.handler
       Runtime: python3.13
       Architectures: [arm64]
-      MemorySize: 512
+      MemorySize: 1024
       Timeout: 900
       LoggingConfig:
         LogGroup: !Ref EtlLogGroup
