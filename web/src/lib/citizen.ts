@@ -4,8 +4,9 @@ import { METHODS, type Method } from "./open-processes-file";
 
 // Fewer contracts than this give no share (glossary: insufficient data).
 export const MIN_CONTRACTS = 5;
-// The choropleth's bands of single-bidder share, light to dark.
-export const SHARE_BINS = [0.2, 0.3, 0.4, 0.5] as const;
+// The choropleth's bands of single-bidder share, light to dark. Departments range from about 15 % to 85 % and towns'
+// quintiles fall near 42, 53, 64 and 74 % (2024 to 2026), so these bands keep every colour in use.
+export const SHARE_BINS = [0.3, 0.45, 0.6, 0.75] as const;
 
 export type CitizenQuery = { department: string; sector: string; method: Method | "" };
 

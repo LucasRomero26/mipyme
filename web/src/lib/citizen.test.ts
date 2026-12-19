@@ -106,8 +106,8 @@ describe("tallies", () => {
 });
 
 describe("shareBin", () => {
-  it("bands the share at 20, 30, 40 and 50 %", () => {
-    expect([0, 0.199, 0.2, 0.35, 0.4, 0.5, 0.9].map(shareBin)).toEqual([0, 0, 1, 2, 3, 4, 4]);
+  it("bands the share at 30, 45, 60 and 75 %", () => {
+    expect([0, 0.299, 0.3, 0.44, 0.45, 0.6, 0.75, 1].map(shareBin)).toEqual([0, 0, 1, 1, 2, 3, 4, 4]);
   });
 });
 

@@ -28,7 +28,7 @@ test("shows the whole country's figures and a map of departments coloured by sin
   await expect(page.locator(".fresh")).toContainText("Actualizado el 13 de dic");
   await expect(page.getByRole("heading", { name: "Por departamento" })).toBeVisible();
   await expect(department(page, "Valle del Cauca")).toHaveAccessibleName(/43\s?% con una sola empresa · 47 contratos/);
-  await expect(department(page, "Valle del Cauca")).toHaveCSS("fill", "rgb(184, 117, 3)");
+  await expect(department(page, "Valle del Cauca")).toHaveCSS("fill", "rgb(242, 205, 133)");
   await expect(department(page, "Nariño")).toHaveAccessibleName("Nariño: Datos insuficientes · 3 contratos");
   await expect(department(page, "Nariño")).toHaveAttribute("style", /url\("?#/);
   await expect(page.locator(".legend")).toContainText("Menos de 5 contratos");
@@ -58,6 +58,19 @@ test("opens a department from the map, compares it with the country and goes bac
   await page.getByRole("img", { name: /^Medellín:/ }).focus();
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/ciudadana$/);
+});
+
+test("zooms into a department opened from the URL even when its figures arrive after the map", async ({ page }) => {
+  await page.route("**/api/citizen/**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fallback();
+  });
+  await openAt(page, "/ciudadana?d=Valle+del+Cauca");
+  await expect(page.getByRole("img", { name: /^Buga:/ })).toBeVisible();
+  await expect(page.locator(".map-box path.dept.sel")).toHaveCount(1);
+  await expect
+    .poll(async () => Number((await page.locator(".map-box > svg").getAttribute("viewBox"))?.split(" ")[2]))
+    .toBeLessThan(5);
 });
 
 test("shows a tooltip with the figures of the department under the pointer", async ({ page }, testInfo) => {

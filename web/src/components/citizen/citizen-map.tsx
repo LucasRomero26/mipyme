@@ -140,10 +140,11 @@ export function CitizenMap({ lang, department, departments, towns, onSelect }: P
 
   const fitted = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || fitted.current === department) return;
+    // The departments are drawn only once their figures arrive, and a department's view is fitted to its outline.
+    if (!ready || !departments || fitted.current === department) return;
     setView(targetView(), fitted.current !== null);
     fitted.current = department;
-  }, [ready, department, targetView, setView]);
+  }, [ready, departments, department, targetView, setView]);
 
   // The observer outlives renders, so it reaches the latest view through a ref.
   const latest = useRef({ targetView, applyView });
