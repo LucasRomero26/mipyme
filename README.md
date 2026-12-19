@@ -4,6 +4,8 @@ A web app that helps Colombian small and medium businesses (MiPymes) find and wi
 
 **Live app:** <https://mipyme.amplify.app> (Spanish) · <https://mipyme.amplify.app/en> (English)
 
+**Uptime:** [status page](https://stats.uptimerobot.com/ujs5yCHmPa), checked every 5 minutes.
+
 Built for the AWS "Amplify Your Ideas" hackathon, Commercial Potential category.
 
 ## What it does
