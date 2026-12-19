@@ -131,6 +131,21 @@ def test_flags_an_entity_as_national_when_its_open_processes_say_so():
     assert p.entity.national
 
 
+def test_flags_an_entity_as_national_when_the_history_says_so_even_with_no_open_process():
+    # The weekly load knows every entity that awarded processes from 2024 to 2026, national or not.
+    tables = build_daily(
+        [],
+        NOW,
+        town_rows=TOWNS,
+        plan_rows=[plan_item()],
+        plan_header_rows=[plan_header()],
+        national_entities={"700100200"},
+    )
+    [p] = tables.planned_purchases
+    assert p.entity.national
+    assert [e.national for e in tables.entities] == [True]
+
+
 def test_lists_plan_entities_and_their_categories_for_the_catalogue():
     tables = build_daily(
         [], NOW, town_rows=TOWNS, plan_rows=[plan_item(categorias_unspsc="72101500")], plan_header_rows=[plan_header()]

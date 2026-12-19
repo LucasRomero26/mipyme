@@ -27,10 +27,16 @@ def daily(target: amplify.Target) -> dict:
     except (OSError, ValueError) as error:
         town_rows, towns_error = [], repr(error)
     plan_rows = download.plan_rows(now)
+    conninfo = amplify.relay_conninfo(target)
     tables = build_daily(
-        rows, now, town_rows=town_rows, plan_rows=plan_rows, plan_header_rows=download.plan_header_rows(now)
+        rows,
+        now,
+        town_rows=town_rows,
+        plan_rows=plan_rows,
+        plan_header_rows=download.plan_header_rows(now),
+        national_entities=load.national_entities(conninfo),
     )
-    load.replace_daily(amplify.relay_conninfo(target), tables, now)
+    load.replace_daily(conninfo, tables, now)
     sectors = sorted({sector for p in tables.planned_purchases for sector in p.sectors})
     sector_paths = [PLANNED_PURCHASES_PATH.format(sector=sector) for sector in sectors]
     cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS + sector_paths)

@@ -29,11 +29,13 @@ def build_daily(
     town_rows: list[dict] | None = None,
     plan_rows: list[dict] | None = None,
     plan_header_rows: list[dict] | None = None,
+    national_entities: set[str] | None = None,
 ) -> DailyTables:
     """Every output table of the daily load, from the raw dataset rows: the seam the cleaning rules are tested at.
 
     Towns take Divipola's names, the names the weekly town figures and their coordinates use. The plan dataset does
-    not say whether an entity is national, so an entity is national when its open processes say so.
+    not say whether an entity is national, so an entity is national when its open processes say so, or when its
+    awarded processes did (national_entities, from the weekly load).
     """
     gazetteer = Gazetteer(town_rows or [])
     unplaced: set[str] = set()
@@ -48,7 +50,7 @@ def build_daily(
         return item
 
     processes = [placed(p) for p in open_processes(process_rows, now)]
-    national = {p.entity.code for p in processes if p.entity.national}
+    national = {p.entity.code for p in processes if p.entity.national} | (national_entities or set())
     plans = [
         placed(replace(p, entity=replace(p.entity, national=True)) if p.entity.code in national else p)
         for p in planned_purchases(plan_rows or [], plan_header_rows or [], now)

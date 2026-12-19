@@ -23,6 +23,12 @@ def _featured_json(process: OpenProcess | None) -> str | None:
     )
 
 
+def national_entities(conninfo: str) -> set[str]:
+    """The entities the last weekly load found national; empty before the first one."""
+    with psycopg.connect(conninfo) as conn:
+        return {code for (code,) in conn.execute("select code from public.citizen_entities where national")}
+
+
 def replace_daily(conninfo: str, tables: DailyTables, loaded_at: datetime) -> None:
     # One transaction replaces the daily tables and the load log together, so a failed run rolls back to the previous
     # load. TRUNCATE locks the tables until the commit: a reader waits and then sees the whole new load, never part of
