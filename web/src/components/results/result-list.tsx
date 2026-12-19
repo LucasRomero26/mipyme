@@ -183,22 +183,25 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
         </Link>
       </h3>
       <p className="who">{[p.entity.name, place].filter(Boolean).join(" · ")}</p>
+      {/* Without a public link the reference is how the process is found on SECOP. */}
+      {!p.url && p.reference && (
+        <p className="ref">{t("reference", { r: p.reference })}</p>
+      )}
       <div className="res-foot">
         <span className="val num">{p.price === null ? t("valueUnknown") : formatCop(p.price, lang)}</span>
         <span className="mod">{t(METHOD_LABELS[p.method])}</span>
+        {/* The detail button always ends the row, so it sits in the same place on every card. */}
         <span className="acts">
-          <Link className="btn sm" href={detail} onClick={opened} aria-describedby={titleId}>
-            {t("detailSeeDetail")}
-          </Link>
-          {p.url ? (
+          {p.url && (
             <a className="btn sm light" href={p.url} target="_blank" rel="noopener noreferrer" aria-describedby={titleId}>
               {t("seeSecop")}
               <ExternalIcon />
               <span className="visually-hidden"> {t("newTab")}</span>
             </a>
-          ) : (
-            p.reference && <span className="ref">{t("reference", { r: p.reference })}</span>
           )}
+          <Link className="btn sm" href={detail} onClick={opened} aria-describedby={titleId}>
+            {t("detailSeeDetail")}
+          </Link>
         </span>
       </div>
     </article>

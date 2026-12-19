@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 // The build reads tests/fixtures/data (DATA_FIXTURES): 24 open processes loaded at 5:00 a.m. Bogotá on
 // 18 December 2026; one of them closed at 9:00 a.m. that day.
@@ -56,6 +56,12 @@ test("lists every open process closing soonest first and hides the ones that alr
   await expect(noLink).toContainText("Ref. PROC-005-2026");
   await expect(noLink.getByRole("link", { name: /SECOP/ })).toHaveCount(0);
   await expect(noLink.getByRole("link", { name: "Ver detalle" })).toHaveAttribute("href", "/proceso/CO1-REQ-9000005");
+  // The detail button ends the row whether or not the card also links to SECOP.
+  const detailEdge = async (card: Locator) => {
+    const box = (await card.getByRole("link", { name: "Ver detalle" }).boundingBox())!;
+    return box.x + box.width;
+  };
+  expect(await detailEdge(noLink)).toBeCloseTo(await detailEdge(first), 0);
 });
 
 test("shows ten more results at a time without moving the page", async ({ page }) => {
