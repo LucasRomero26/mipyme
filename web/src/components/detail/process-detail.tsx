@@ -14,18 +14,16 @@ import { dueLabel, LEVEL_LABELS, METHOD_LABELS, placeOf } from "../results/label
 import { useDataFile } from "../results/use-data-file";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import {
-  copyText,
   DetailError,
   DetailNotFound,
   DetailSkeleton,
-  Freshness,
   ShareButton,
-  Toast,
   useBackLink,
   useDocumentTitle,
-  useMessage,
 } from "./detail-parts";
 import { IndicatorCards, useIndicators } from "./indicator-cards";
+import { copyText, Toast, useMessage } from "../message";
+import { Freshness } from "../site/freshness";
 
 const SOON_DAYS = 3;
 

@@ -23,7 +23,7 @@ export async function PlannedDetailPage({ lang, params }: { lang: Lang } & Plann
   if (!isSector(sector) || !SLUG.test(id)) notFound();
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} section="search" sectionPage={false} />
       <main id="content" className="detail">
         <PlannedDetail lang={lang} sector={sector} slug={id} />
       </main>

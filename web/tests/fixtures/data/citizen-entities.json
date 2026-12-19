@@ -1,0 +1,42 @@
+[
+ {
+  "code": "700000001",
+  "name": "MUNICIPIO DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000002",
+  "name": "GOBERNACIÓN DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000003",
+  "name": "HOSPITAL DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000004",
+  "name": "AGENCIA NACIONAL DE EJEMPLO",
+  "national": true
+ },
+ {
+  "code": "700000005",
+  "name": "INSTITUTO DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000006",
+  "name": "EMPRESA DE SERVICIOS DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000007",
+  "name": "DISTRITO DE EJEMPLO",
+  "national": false
+ },
+ {
+  "code": "700000008",
+  "name": "E.S.E. DE EJEMPLO",
+  "national": false
+ }
+]

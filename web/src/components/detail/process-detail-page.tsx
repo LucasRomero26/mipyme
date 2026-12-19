@@ -22,7 +22,7 @@ export async function ProcessDetailPage({ lang, params }: { lang: Lang } & Proce
   if (!SLUG.test(id)) notFound();
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} section="search" sectionPage={false} />
       <main id="content" className="detail">
         <ProcessDetail lang={lang} slug={id} />
       </main>

@@ -2,16 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type MouseEvent, useEffect, useSyncExternalStore } from "react";
 import { translator, type Translate } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { formatDayMonth, formatTime } from "@/lib/format";
-import { dayRelation } from "@/lib/freshness";
 import { lastSearch, openedFromResults } from "@/lib/last-search";
 import { localePath } from "@/lib/routes";
 import { CloudIcon, LinkIcon, SearchIcon } from "../icons";
-
-const MESSAGE_MS = 5000;
 
 const subscribeToNothing = () => () => {};
 
@@ -81,24 +77,6 @@ export function ShareButton({ t, compact, onShare }: { t: Translate; compact: bo
   );
 }
 
-export function Freshness({ lang, updatedAt, now, stale }: { lang: Lang; updatedAt: string; now: Date; stale: boolean }) {
-  const t = translator(lang);
-  const at = new Date(updatedAt);
-  const time = formatTime(at, lang);
-  const relation = dayRelation(at, now);
-  const label =
-    relation === "today"
-      ? t("updatedToday", { t: time })
-      : relation === "yesterday"
-        ? t("updatedYesterday", { t: time })
-        : t("updatedOn", { d: formatDayMonth(at, lang), t: time });
-  return (
-    <p className={stale ? "fresh old" : "fresh"}>
-      <time dateTime={updatedAt}>{label}</time>
-    </p>
-  );
-}
-
 export function DetailSkeleton({ t }: { t: Translate }) {
   return (
     <>
@@ -131,43 +109,6 @@ export function DetailSkeleton({ t }: { t: Translate }) {
         </div>
       </div>
     </>
-  );
-}
-
-export async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// One short message at a time. VoiceOver skips a message identical to the last one, so a repeat gets an invisible
-// no-break space.
-export function useMessage() {
-  const [text, setText] = useState("");
-  const last = useRef("");
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const show = (next: string) => {
-    const announced = next === last.current ? `${next}\u00A0` : next;
-    last.current = announced;
-    window.clearTimeout(timer.current);
-    setText(announced);
-    timer.current = window.setTimeout(() => setText(""), MESSAGE_MS);
-  };
-  return { text, show };
-}
-
-// Always in the page, so screen readers announce what is written into it.
-export function Toast({ text }: { text: string }) {
-  return (
-    <p className={text ? "toast on" : "toast"} role="status">
-      {text}
-    </p>
   );
 }
 

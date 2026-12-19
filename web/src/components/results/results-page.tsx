@@ -10,7 +10,7 @@ export function ResultsPage({ lang }: { lang: Lang }) {
   const t = translator(lang);
   return (
     <>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} section="search" />
       <main id="content" className="results">
         <h1 className="visually-hidden">{t("searchTitle")}</h1>
         {/* The page is prerendered without a query string, so the search is read in the browser. */}

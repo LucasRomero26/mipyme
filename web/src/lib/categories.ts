@@ -2,7 +2,7 @@ import type { Lang } from "@/i18n/lang";
 import type { Category } from "./categories-file";
 import { normalize, searchWords } from "./text";
 
-export function categoryName(category: Category, lang: Lang): string {
+export function categoryName(category: Pick<Category, "es" | "en">, lang: Lang): string {
   return lang === "en" ? category.en : category.es;
 }
 

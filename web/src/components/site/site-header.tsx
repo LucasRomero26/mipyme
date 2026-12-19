@@ -5,8 +5,17 @@ import { translator } from "@/i18n/dictionaries";
 import { localePath } from "@/lib/routes";
 import { LanguageSwitch } from "./language-switch";
 
-export function SiteHeader({ lang }: { lang: Lang }) {
+type Section = "search" | "citizen";
+
+// The app's pages show their section; the landing has no navigation. A detail page belongs to the search section
+// without being its page.
+type Props = { lang: Lang; section?: Section; sectionPage?: boolean };
+
+const SECTION_PATHS: Record<Section, string> = { search: "/buscar", citizen: "/ciudadana" };
+
+export function SiteHeader({ lang, section, sectionPage = true }: Props) {
   const t = translator(lang);
+  const current = (s: Section) => (s !== section ? undefined : sectionPage ? "page" : "true");
   return (
     <header className="top">
       <a className="skip-link" href="#content">
@@ -17,6 +26,17 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <Image src="/logo-mark.png" alt="" width={130} height={104} priority />
           <span>{t("brand")}</span>
         </Link>
+        {section && (
+          <nav className="nav" aria-label={t("navLabel")}>
+            <Link href={localePath(lang, SECTION_PATHS.search)} aria-current={current("search")}>
+              {t("navSearch")}
+            </Link>
+            <Link href={localePath(lang, SECTION_PATHS.citizen)} aria-current={current("citizen")}>
+              <span>{t("navCitizen")}</span>
+              <span className="nav-more">{t("navCitizenMore")}</span>
+            </Link>
+          </nav>
+        )}
         <div className="right">
           <LanguageSwitch lang={lang} />
         </div>

@@ -1,0 +1,444 @@
+[
+ {
+  "sector": "all",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   9,
+   3,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   9,
+   3,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2024,
+  "method": "minima_cuantia",
+  "bidders": [
+   4,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2024,
+  "method": "minima_cuantia",
+  "bidders": [
+   4,
+   2,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2026,
+  "method": "licitacion_publica",
+  "bidders": [
+   1,
+   1,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "72",
+  "entity": "700000001",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2026,
+  "method": "licitacion_publica",
+  "bidders": [
+   1,
+   1,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000005",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000005",
+  "department": "Valle del Cauca",
+  "city": "Buga",
+  "latitude": 3.9009,
+  "longitude": -76.3008,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000007",
+  "department": "Valle del Cauca",
+  "city": "Cali",
+  "latitude": 3.4516,
+  "longitude": -76.532,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   3,
+   5,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000007",
+  "department": "Valle del Cauca",
+  "city": "Cali",
+  "latitude": 3.4516,
+  "longitude": -76.532,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   3,
+   5,
+   4,
+   2,
+   1
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000007",
+  "department": "Valle del Cauca",
+  "city": "Cali",
+  "latitude": 3.4516,
+  "longitude": -76.532,
+  "year": 2026,
+  "method": "menor_cuantia",
+  "bidders": [
+   1,
+   2,
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "72",
+  "entity": "700000007",
+  "department": "Valle del Cauca",
+  "city": "Cali",
+  "latitude": 3.4516,
+  "longitude": -76.532,
+  "year": 2026,
+  "method": "menor_cuantia",
+  "bidders": [
+   1,
+   2,
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000002",
+  "department": "Antioquia",
+  "city": "Medellín",
+  "latitude": 6.2518,
+  "longitude": -75.5636,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   5,
+   6,
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000002",
+  "department": "Antioquia",
+  "city": "Medellín",
+  "latitude": 6.2518,
+  "longitude": -75.5636,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   5,
+   6,
+   2,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000002",
+  "department": "Antioquia",
+  "city": "Medellín",
+  "latitude": 6.2518,
+  "longitude": -75.5636,
+  "year": 2026,
+  "method": "menor_cuantia",
+  "bidders": [
+   2,
+   2,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "72",
+  "entity": "700000002",
+  "department": "Antioquia",
+  "city": "Medellín",
+  "latitude": 6.2518,
+  "longitude": -75.5636,
+  "year": 2026,
+  "method": "menor_cuantia",
+  "bidders": [
+   2,
+   2,
+   1,
+   1,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000003",
+  "department": "Cauca",
+  "city": "Popayán",
+  "latitude": 2.4448,
+  "longitude": -76.6147,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   6,
+   6,
+   6,
+   0
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000003",
+  "department": "Cauca",
+  "city": "Popayán",
+  "latitude": 2.4448,
+  "longitude": -76.6147,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   2,
+   6,
+   6,
+   6,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000006",
+  "department": "Bogotá D.C.",
+  "city": "Bogotá D.C.",
+  "latitude": 4.3147,
+  "longitude": -74.1808,
+  "year": 2024,
+  "method": "licitacion_publica",
+  "bidders": [
+   10,
+   40,
+   50,
+   30,
+   20
+  ]
+ },
+ {
+  "sector": "72",
+  "entity": "700000006",
+  "department": "Bogotá D.C.",
+  "city": "Bogotá D.C.",
+  "latitude": 4.3147,
+  "longitude": -74.1808,
+  "year": 2024,
+  "method": "licitacion_publica",
+  "bidders": [
+   10,
+   40,
+   50,
+   30,
+   20
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000006",
+  "department": "Bogotá D.C.",
+  "city": "Bogotá D.C.",
+  "latitude": 4.3147,
+  "longitude": -74.1808,
+  "year": 2025,
+  "method": "subasta_inversa",
+  "bidders": [
+   20,
+   30,
+   40,
+   40,
+   20
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000006",
+  "department": "Bogotá D.C.",
+  "city": "Bogotá D.C.",
+  "latitude": 4.3147,
+  "longitude": -74.1808,
+  "year": 2025,
+  "method": "subasta_inversa",
+  "bidders": [
+   20,
+   30,
+   40,
+   40,
+   20
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000008",
+  "department": "Nariño",
+  "city": "Pasto",
+  "latitude": 1.2136,
+  "longitude": -77.2811,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   1,
+   1,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "72",
+  "entity": "700000008",
+  "department": "Nariño",
+  "city": "Pasto",
+  "latitude": 1.2136,
+  "longitude": -77.2811,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   1,
+   1,
+   1,
+   0,
+   0
+  ]
+ },
+ {
+  "sector": "all",
+  "entity": "700000004",
+  "department": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   30,
+   20,
+   10,
+   5,
+   5
+  ]
+ },
+ {
+  "sector": "47",
+  "entity": "700000004",
+  "department": null,
+  "city": null,
+  "latitude": null,
+  "longitude": null,
+  "year": 2025,
+  "method": "minima_cuantia",
+  "bidders": [
+   30,
+   20,
+   10,
+   5,
+   5
+  ]
+ }
+]
