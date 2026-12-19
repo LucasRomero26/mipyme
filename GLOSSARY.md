@@ -17,7 +17,7 @@ How a process selects its supplier. Only the competitive ones count: minimum amo
 _Avoid_: modality, contract type
 
 **Entity**:
-A public body that buys through SECOP II; a national **entity** buys for the whole country and is shown for any region ("entidad").
+A public body that buys through SECOP II ("entidad"). A national **entity** buys for the whole country: its open processes and planned purchases are shown for any region, and its processes count toward the whole country's competition figures, not a department's or town's.
 _Avoid_: agency, buyer, institution
 
 ## Classification

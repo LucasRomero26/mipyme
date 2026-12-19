@@ -105,5 +105,5 @@ test("makes emailing the entity the main action, in a bar at the bottom on phone
 test("names its main action in English under /en", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "phone", "The bar's short label is covered above.");
   await openAt(page, `/en${BUGA}`);
-  await expect(page.locator(".head .cta").getByRole("link", { name: "Email the agency" })).toBeVisible();
+  await expect(page.locator(".head .cta").getByRole("link", { name: "Email the entity" })).toBeVisible();
 });

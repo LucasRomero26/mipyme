@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 // The build reads tests/fixtures/data (DATA_FIXTURES). Competition per entity, from the weekly load of 13 December:
-// the municipality low, the governorate some, the hospital and the national agency high, the institute too few
+// the municipality low, the governorate some, the hospital and the national entity high, the institute too few
 // contracts, and the services company none on record.
 test.use({ reducedMotion: "reduce" });
 

@@ -375,12 +375,12 @@ test.describe("ranking", () => {
     await rowNamed(page, "Buga").locator(".row-h").click();
     await expect(rowNamed(page, "Buga").locator(".row-d")).toContainText("42 points above the country (20%)");
     await expect(rowNamed(page, "Buga").locator(".flag")).toContainText("It's a pattern to review");
-    await page.getByRole("tab", { name: "Agencies" }).click();
+    await page.getByRole("tab", { name: "Entities" }).click();
     await expect(rowNamed(page, "AGENCIA NACIONAL DE EJEMPLO")).toContainText("National");
     const { name, lines } = await downloadCsv(page, "Download table (CSV)");
-    expect(name).toBe("competition-colombia-agencies.csv");
+    expect(name).toBe("competition-colombia-entities.csv");
     expect(lines[0]).toBe("\uFEFFname,type,town,department,share_one_bidder,median_bidders,contracts,enough_data");
-    expect(lines).toContain('"AGENCIA NACIONAL DE EJEMPLO","national agency","","","0.429","2","70","yes"');
+    expect(lines).toContain('"AGENCIA NACIONAL DE EJEMPLO","national entity","","","0.429","2","70","yes"');
   });
 
   test("searches, sorts and shows more in English", async ({ page }) => {

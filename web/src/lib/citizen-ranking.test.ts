@@ -124,8 +124,8 @@ describe("rankingCsv", () => {
   const text = {
     head: "name,type",
     town: "town",
-    entity: "agency",
-    nationalEntity: "national agency",
+    entity: "entity",
+    nationalEntity: "national entity",
     yes: "yes",
     no: "no",
   };
@@ -134,10 +134,10 @@ describe("rankingCsv", () => {
     const csv = rankingCsv(sortRows(rankingRows(data, "entities", "", ""), "name", "en"), text);
     expect(csv.startsWith("\uFEFFname,type\r\n")).toBe(true);
     expect(csv.split("\r\n").slice(1)).toEqual([
-      `"'=HYPERLINK(1)","agency","Tuluá","Valle del Cauca","0.200","2","5","yes"`,
-      `"3","agency","","Cauca","","","3","no"`,
-      `"Alcaldía de Buga","agency","Buga","Valle del Cauca","0.700","1","10","yes"`,
-      `"Ministerio","national agency","","","0.250","5+","8","yes"`,
+      `"'=HYPERLINK(1)","entity","Tuluá","Valle del Cauca","0.200","2","5","yes"`,
+      `"3","entity","","Cauca","","","3","no"`,
+      `"Alcaldía de Buga","entity","Buga","Valle del Cauca","0.700","1","10","yes"`,
+      `"Ministerio","national entity","","","0.250","5+","8","yes"`,
     ]);
   });
 });

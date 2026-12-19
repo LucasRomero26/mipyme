@@ -15,7 +15,7 @@ async function openAt(page: Page, path: string, now = NOON_18_DEC) {
 const cards = (page: Page) => page.locator(".res");
 const openTab = (page: Page) => page.getByRole("tab", { name: /Contratos abiertos|Open contracts/ });
 
-test("the landing finder opens the matching open processes, national agencies included", async ({ page }) => {
+test("the landing finder opens the matching open processes, national entities included", async ({ page }) => {
   await page.clock.setFixedTime(NOON_18_DEC);
   await page.goto("/");
   await page.getByLabel("¿Qué vendes?").fill("aseo");
@@ -145,7 +145,7 @@ test("speaks English on the English route", async ({ page }) => {
   await expect(page.locator(".fresh")).toHaveText("Updated today, 5:00 AM");
   await expect(openTab(page)).toContainText("Open contracts");
   await expect(cards(page).first()).toContainText("Closes tomorrow");
-  await expect(cards(page).first()).toContainText("National agency");
+  await expect(cards(page).first()).toContainText("National entity");
   await expect(cards(page).nth(1)).toContainText("COP 2.4B");
   await expect(cards(page).nth(1)).toContainText("Public tender");
   await expect(page.locator(".stale")).toHaveCount(0);
