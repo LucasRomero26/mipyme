@@ -108,7 +108,8 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
     with psycopg.connect(conninfo) as conn, conn.transaction():
         conn.execute(
             """truncate public.entity_indicators, public.category_indicators, public.town_indicators,
-                        public.reference_prices, public.frequent_winners, public.national_figures"""
+                        public.reference_prices, public.frequent_winners, public.national_figures,
+                        public.citizen_counts, public.citizen_entities, public.citizen_sectors"""
         )
         with conn.cursor().copy(
             "copy public.entity_indicators (code, contracts, single_bidder, median_bidders, level) from stdin"
@@ -138,6 +139,17 @@ def replace_weekly(conninfo: str, tables: WeeklyTables, loaded_at: datetime) -> 
             for w in tables.winners:
                 for rank, winner in enumerate(w.winners, start=1):
                     copy.write_row((w.entity, w.family, w.contracts, rank, winner.company, winner.contracts))
+        with conn.cursor().copy(
+            "copy public.citizen_counts (sector, entity, department, city, year, method, bidders) from stdin"
+        ) as copy:
+            for c in tables.citizen:
+                copy.write_row((c.sector, c.entity, c.department, c.city, c.year, c.method.value, list(c.bidders)))
+        with conn.cursor().copy("copy public.citizen_entities (code, name, national) from stdin") as copy:
+            for e in tables.citizen_entities:
+                copy.write_row((e.code, e.name, e.national))
+        with conn.cursor().copy("copy public.citizen_sectors (code, name_es, name_en) from stdin") as copy:
+            for s in tables.citizen_sectors:
+                copy.write_row((s.code, s.es, s.en))
         national = tables.national
         conn.execute(
             """insert into public.national_figures (contracts, single_bidder, value_year, awarded_value)

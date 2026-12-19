@@ -2,6 +2,7 @@ import time
 from datetime import UTC, datetime
 
 from mipyme_etl import amplify, download, load
+from mipyme_etl.citizen import ALL_SECTORS
 from mipyme_etl.daily import build_daily
 from mipyme_etl.weekly import build_weekly
 
@@ -13,6 +14,7 @@ WEEKLY_TAG = "weekly"
 # The landing shows the national single-bidder share and the example card's figures.
 WEEKLY_PATHS = ["/api/entity-indicators", "/", "/en"]
 SECTOR_INDICATORS_PATH = "/api/sector-indicators/{sector}"
+CITIZEN_PATH = "/api/citizen/{slice}"
 
 
 def daily(target: amplify.Target) -> dict:
@@ -68,7 +70,8 @@ def weekly(target: amplify.Target) -> dict:
         | {w.family[:2] for w in tables.winners}
     )
     sector_paths = [SECTOR_INDICATORS_PATH.format(sector=sector) for sector in sectors]
-    cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS + sector_paths)
+    citizen_paths = [CITIZEN_PATH.format(slice=s) for s in [ALL_SECTORS, *(s.code for s in tables.citizen_sectors)]]
+    cache = amplify.revalidate(target, [WEEKLY_TAG], WEEKLY_PATHS + sector_paths + citizen_paths)
     return {
         "rows_downloaded": len(rows),
         "contracts_downloaded": len(contracts),
@@ -77,6 +80,7 @@ def weekly(target: amplify.Target) -> dict:
         "reference_prices": len(tables.prices),
         "frequent_winners": len(tables.winners),
         "towns": len(tables.towns),
+        "citizen_counts": len(tables.citizen),
         "processes_without_a_town": tables.processes_without_a_town,
         "unplaced_towns": tables.unplaced_towns,
         "cache": cache,
