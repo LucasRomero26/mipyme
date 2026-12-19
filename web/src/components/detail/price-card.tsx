@@ -6,6 +6,7 @@ import { bandPositions, type ReferencePrice, verdictOf, type Verdict } from "@/l
 import { PriceBand } from "../price-band";
 import { METHOD_LABELS } from "../results/labels";
 import { RichText } from "../rich-text";
+import { EmptyNote } from "./empty-note";
 
 // `found` is null when neither the category nor its family has enough contracts with this method.
 export type PriceFigures =
@@ -52,14 +53,9 @@ export function PriceCard({ lang, category, method, value, valueLabel, figures, 
         </div>
       )}
       {figures.status === "error" && (
-        <>
-          <p className="note">{t("priceUnavailable")}</p>
-          <button className="btn light sm" type="button" onClick={onRetry}>
-            {t("retry")}
-          </button>
-        </>
+        <EmptyNote retry={{ label: t("retry"), run: onRetry }}>{t("priceUnavailable")}</EmptyNote>
       )}
-      {figures.status === "ready" && !found && <p className="note">{t("priceNone")}</p>}
+      {figures.status === "ready" && !found && <EmptyNote>{t("priceNone")}</EmptyNote>}
       {found && <Band lang={lang} price={found.price} value={value} valueLabel={valueLabel} />}
       {found && (
         <>

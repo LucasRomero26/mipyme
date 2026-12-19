@@ -22,6 +22,7 @@ import {
   useBackLink,
   useDocumentTitle,
 } from "./detail-parts";
+import { EmptyNote } from "./empty-note";
 import { IndicatorCards, useIndicators } from "./indicator-cards";
 import { copyText, Toast, useMessage } from "../message";
 import { Freshness } from "../site/freshness";
@@ -182,17 +183,10 @@ function ContactLinks({ t, contact, subject }: ContactProps) {
     );
   }
   if (contact.status === "error") {
-    return (
-      <>
-        <p className="note">{t("contactUnavailable")}</p>
-        <button className="btn light sm" type="button" onClick={contact.retry}>
-          {t("retry")}
-        </button>
-      </>
-    );
+    return <EmptyNote retry={{ label: t("retry"), run: contact.retry }}>{t("contactUnavailable")}</EmptyNote>;
   }
   const c = contact.data;
-  if (!c) return <p className="note">{t("contactNone")}</p>;
+  if (!c) return <EmptyNote>{t("contactNone")}</EmptyNote>;
   return (
     <ul className="contact">
       {c.name && <ContactRow icon={<UserIcon />} text={c.name} href={null} />}

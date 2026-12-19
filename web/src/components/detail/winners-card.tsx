@@ -3,6 +3,7 @@ import type { Lang } from "@/i18n/lang";
 import { cssVars } from "@/lib/css-vars";
 import { formatInt } from "@/lib/format";
 import type { FrequentWinners } from "@/lib/sector-indicators-file";
+import { EmptyNote } from "./empty-note";
 
 // `found` is null when the entity signed fewer than 5 contracts of the family with companies.
 export type WinnersFigures =
@@ -17,8 +18,13 @@ export function WinnersCard({ lang, category, figures, onRetry }: Props) {
   const found = figures.status === "ready" ? figures.found : null;
   return (
     <section className="card rv">
-      <h2>{t("winTitle")}</h2>
-      <p className="sub">{t("winSub", { c: category })}</p>
+      <div className="card-h">
+        <div>
+          <h2>{t("winTitle")}</h2>
+          <p className="sub">{t("winSub", { c: category })}</p>
+        </div>
+        {figures.status === "ready" && !found && <span className="pill">{t("lvlNa")}</span>}
+      </div>
       {figures.status === "loading" && (
         <div className="skel">
           <i />
@@ -26,14 +32,9 @@ export function WinnersCard({ lang, category, figures, onRetry }: Props) {
         </div>
       )}
       {figures.status === "error" && (
-        <>
-          <p className="note">{t("winUnavailable")}</p>
-          <button className="btn light sm" type="button" onClick={onRetry}>
-            {t("retry")}
-          </button>
-        </>
+        <EmptyNote retry={{ label: t("retry"), run: onRetry }}>{t("winUnavailable")}</EmptyNote>
       )}
-      {figures.status === "ready" && !found && <p className="note">{t("winNone")}</p>}
+      {figures.status === "ready" && !found && <EmptyNote>{t("winNone")}</EmptyNote>}
       {found && (
         <>
           {/* The list style is removed, so the role is restored for screen readers that drop it. */}

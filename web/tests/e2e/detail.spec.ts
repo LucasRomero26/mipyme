@@ -219,7 +219,8 @@ test("shows the companies that most often win this family with this entity", asy
 test("says when there are not enough contracts to show who wins", async ({ page }) => {
   await openAt(page, "/proceso/CO1-REQ-9000007");
   const card = winnersCard(page);
-  await expect(card).toContainText("hacen falta al menos 5");
+  await expect(card.locator(".card-h .pill")).toHaveText("Datos insuficientes");
+  await expect(card.locator(".empty-note")).toContainText("hacen falta al menos 5");
   await expect(card.getByRole("listitem")).toHaveCount(0);
 });
 
