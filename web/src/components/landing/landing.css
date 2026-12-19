@@ -249,7 +249,8 @@
   @media (max-width: 640px) {
     .live .cell { padding: 20px 12px 20px 16px; }
     .live .cell:first-child, .live .cell:nth-child(3) { padding-left: 0; }
-    .live .v { font-size: 21px; }
+    .live .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .live .v { font-size: 21px; white-space: normal; text-wrap: balance; }
     .live .l { font-size: 13px; }
     .ex-top { flex-wrap: wrap; }
     .ex-top .hw-tag { margin-left: 0; }
