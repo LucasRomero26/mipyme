@@ -111,7 +111,12 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   const searchKey = queryToSearch(current);
   // A chosen town belongs to one search: a new search starts with the whole region again.
   const [townChoice, setTownChoice] = useState<{ search: string; key: string | null }>({ search: "", key: null });
-  const [hoveredTown, setHoveredTown] = useState<string | null>(null);
+  // A hovered card lights its town on the map; only a hovered town lights its cards, or one card would light its
+  // neighbours from the same town.
+  const [hover, setHover] = useState<{ town: string | null; from: "list" | "map" }>({ town: null, from: "list" });
+  const hoveredTown = hover.town;
+  const hoverFrom = (from: "list" | "map") => (town: string | null) =>
+    setHover((h) => (h.town === town && h.from === from ? h : { town, from }));
   const [showMap, setShowMap] = useState(false);
   const split = useRef<HTMLDivElement>(null);
   const towns = indicatorData?.towns;
@@ -189,7 +194,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   };
   const switchTab = (next: Tab, mode: "push" | "replace" = "push") => {
     if (next === tab) return;
-    setHoveredTown(null);
+    setHover({ town: null, from: "list" });
     navigate({ ...current, tab: next }, mode);
   };
   // The tabs pattern: arrow keys, Home and End move between tabs and show the one reached. Moving through the tabs
@@ -347,8 +352,8 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
                 onPickCategory={pickCategory}
                 town={chosenTown?.name ?? null}
                 onClearTown={clearTown}
-                highlightedTown={hoveredTown}
-                onHoverTown={setHoveredTown}
+                highlightedTown={hover.from === "map" ? hoveredTown : null}
+                onHoverTown={hoverFrom("list")}
               />
             ) : (
               <ResultsError lang={lang} kind={tab} onRetry={shownFile.retry} />
@@ -365,7 +370,7 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
             selected={chosenTown?.key ?? null}
             onSelect={chooseTown}
             highlighted={hoveredTown}
-            onHover={setHoveredTown}
+            onHover={hoverFrom("map")}
             townsMissing={competitionMissing}
             nationalCount={nationalCount}
             onShowList={showMap ? () => switchView(false) : undefined}

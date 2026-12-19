@@ -83,8 +83,11 @@ test.describe("on a wide screen", () => {
 
   test("hovering a result highlights its town, and hovering a town highlights its results", async ({ page }) => {
     await openAt(page, "/buscar");
-    await cards(page).filter({ hasText: "Buga, Valle del Cauca" }).first().hover();
+    const buga = cards(page).filter({ hasText: "Buga, Valle del Cauca" });
+    await buga.first().hover();
     await expect(bubble(page, "Buga")).toHaveClass(/\bhl\b/);
+    // The other results from Buga stay as they are: only the hovered card reacts.
+    await expect(buga.nth(1)).not.toHaveClass(/\bhl\b/);
     await bubble(page, "Medellín").hover();
     await expect(cards(page).filter({ hasText: "Medellín, Antioquia" }).first()).toHaveClass(/\bhl\b/);
   });
@@ -147,7 +150,9 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Ver mapa" }).click();
     await bubble(page, "Medellín").click();
     await expect(page.getByRole("dialog", { name: "Medellín" })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBe(0);
   });
 });

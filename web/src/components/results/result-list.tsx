@@ -105,7 +105,7 @@ export function ResultList(props: Props) {
 
   const onPointerOver = (event: PointerEvent) => {
     const key = (event.target as Element).closest<HTMLElement>(".res")?.dataset.town ?? null;
-    if (key !== highlightedTown) onHoverTown(key);
+    onHoverTown(key);
   };
 
   return (
