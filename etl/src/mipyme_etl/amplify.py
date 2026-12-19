@@ -122,7 +122,7 @@ def usage_check(target: Target) -> dict:
         "storage_share": (usage.get("StorageBytes") or 0) / STORAGE_ALLOWANCE_BYTES,
         "bcu_hours_share": (usage.get("MonthlyBackendCapacityUnitHours") or 0) / BCU_HOURS_ALLOWANCE,
     }
-    over = [name for name, share in shares.items() if share > ALERT_SHARE]
+    over = [name for name, share in shares.items() if share >= ALERT_SHARE]
     if over:
-        print(f"USAGE ALERT: {', '.join(over)} above {ALERT_SHARE:.0%} of the Basic plan allowance: {shares}")
+        print(f"USAGE ALERT: {', '.join(over)} at or above {ALERT_SHARE:.0%} of the Basic plan allowance: {shares}")
     return {name: round(share, 4) for name, share in shares.items()} | {"alert": bool(over)}

@@ -1,7 +1,7 @@
 [project]
 name = "mipyme-etl"
 version = "0.1.0"
-description = "Daily ETL that turns SECOP II open data into the small tables the mipyme web app reads."
+description = "ETL that turns SECOP II open data into the small tables the mipyme web app reads, daily and weekly."
 requires-python = ">=3.13"
 dependencies = [
     "boto3>=1.45.2",

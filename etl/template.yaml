@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: mipyme daily ETL. Downloads SECOP II open data, loads the backend's tables and revalidates the cache.
+Description: mipyme ETL. Daily and weekly loads of SECOP II open data into the backend's tables, then cache revalidation.
 
 Parameters:
   AppName:
@@ -11,10 +11,26 @@ Parameters:
     AllowedValues: [preview, production]
   BranchName:
     Type: String
-    Description: The backend branch the load writes to (mvp for git deploys of mvp, main for production).
+    Description: The backend branch the load writes to (mvp for git deploys of mvp; production's is always named production).
   DatosGovAppToken:
     Type: String
     NoEcho: true
+  AlertEmail:
+    Type: String
+    Default: ""
+    Description: Where usage alerts and failed loads are emailed; empty creates no alarm.
+
+Rules:
+  ProductionUsesItsBranch:
+    RuleCondition: !Equals [!Ref EnvironmentName, production]
+    Assertions:
+      - Assert: !Equals [!Ref BranchName, production]
+        AssertDescription: Production's backend branch is always named production.
+
+Conditions:
+  # Only production loads on a schedule; preview is loaded by hand so its database stays asleep between tests.
+  IsProduction: !Equals [!Ref EnvironmentName, production]
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
 
 Resources:
   EtlFunction:
@@ -27,6 +43,32 @@ Resources:
       Architectures: [arm64]
       MemorySize: 1024
       Timeout: 900
+      # A failed load is not retried: each attempt wakes the database, and the next scheduled run recovers.
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Events:
+        DailyLoad:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub mipyme-etl-${EnvironmentName}-daily
+            Description: Open processes and planned purchases, every day at 5:00 in Bogotá.
+            ScheduleExpression: cron(0 5 * * ? *)
+            ScheduleExpressionTimezone: America/Bogota
+            Input: '{"load": "daily"}'
+            State: !If [IsProduction, ENABLED, DISABLED]
+            RetryPolicy:
+              MaximumRetryAttempts: 0
+        WeeklyLoad:
+          Type: ScheduleV2
+          Properties:
+            Name: !Sub mipyme-etl-${EnvironmentName}-weekly
+            Description: Historical competition indicators, reference prices and citizen counts, on Sundays at 4:00 in Bogotá.
+            ScheduleExpression: cron(0 4 ? * SUN *)
+            ScheduleExpressionTimezone: America/Bogota
+            Input: '{"load": "weekly"}'
+            State: !If [IsProduction, ENABLED, DISABLED]
+            RetryPolicy:
+              MaximumRetryAttempts: 0
       LoggingConfig:
         LogGroup: !Ref EtlLogGroup
       Environment:
@@ -64,6 +106,61 @@ Resources:
     Properties:
       LogGroupName: !Sub /aws/lambda/mipyme-etl-${EnvironmentName}
       RetentionInDays: 14
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlertEmail
+    Properties:
+      TopicName: !Sub mipyme-etl-${EnvironmentName}-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  UsageAlertFilter:
+    Type: AWS::Logs::MetricFilter
+    Condition: HasAlertEmail
+    Properties:
+      LogGroupName: !Ref EtlLogGroup
+      FilterPattern: '"USAGE ALERT"'
+      MetricTransformations:
+        - MetricNamespace: mipyme/etl
+          MetricName: !Sub UsageAlerts-${EnvironmentName}
+          MetricValue: "1"
+
+  UsageAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlertEmail
+    Properties:
+      AlarmName: !Sub mipyme-etl-${EnvironmentName}-usage
+      AlarmDescription: The backend used 60 % or more of the Amplify Basic plan's storage or BCU-hours; it pauses at 100 %.
+      Namespace: mipyme/etl
+      MetricName: !Sub UsageAlerts-${EnvironmentName}
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+
+  FailedLoadAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlertEmail
+    Properties:
+      AlarmName: !Sub mipyme-etl-${EnvironmentName}-failed-load
+      AlarmDescription: A load failed; the site keeps serving the previous data until the next scheduled run.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref EtlFunction
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
 
 Outputs:
   FunctionName:
