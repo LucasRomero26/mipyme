@@ -58,3 +58,21 @@ _Avoid_: normal price, fair price
 
 **Frequent winner**:
 A company (identified by NIT, never a natural person) that won the most contracts of a **family** with an **entity** from 2024 to 2026 ("quién suele ganar").
+
+## Accounts
+
+**Account**:
+A MiPyme's sign-in to the app, made of an email address and a password, verified by email before first use ("cuenta"). An **account** holds only its email and one **search profile**.
+_Avoid_: user profile, login, registration
+
+**Search profile**:
+The one saved search an **account** keeps: a **category**, a region, an amount range and whether to see only low **competition level** ("perfil", "mi perfil").
+_Avoid_: saved search, preferences, filters
+
+**My opportunities**:
+The search opened with the **search profile** applied, greeting the business with the **open processes** of its profile published today ("mis oportunidades").
+_Avoid_: dashboard, feed
+
+**Alert**:
+A daily email to an **account** that turned alerts on, listing the **open processes** of its **search profile** published since the previous load, sent only when there is at least one ("alerta"). Offered as a Pro feature, free during the launch.
+_Avoid_: notification, digest, newsletter
