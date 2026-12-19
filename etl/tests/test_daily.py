@@ -240,3 +240,50 @@ def test_does_not_report_the_towns_of_national_entities_which_stay_off_the_map()
 def test_reads_the_duration_and_its_unit_or_leaves_it_unknown(amount, unit, duration):
     [opened] = build_daily([process(duracion=amount, unidad_de_duracion=unit)], NOW).open_processes
     assert opened.duration == duration
+
+
+def names(rows: list[dict]) -> list[str | None]:
+    return [p.name for p in build_daily(rows, NOW, town_rows=TOWNS).open_processes]
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["MC-001-2026", "mc-001-2026 ", "MC-001-2026 (Manifestación de interés (Menor Cuantía))", "", None],
+)
+def test_names_a_process_by_its_description_when_its_name_is_only_the_reference(name):
+    row = process(nombre_del_procedimiento=name, descripci_n_del_procedimiento="Adquisición de un vehículo 4x4")
+    assert names([row]) == ["Adquisición de un vehículo 4x4"]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "MC-001-2026 Suministro de aseo",
+        "Suministro (lote 2)",
+        "MC-001-2026 (lote 1) Suministro de aseo (Presentación de oferta)",
+        "(Suministro de aseo)",
+    ],
+)
+def test_keeps_a_real_name_even_when_it_carries_the_reference_or_parentheses(name):
+    row = process(nombre_del_procedimiento=name, descripci_n_del_procedimiento="Otra cosa")
+    assert names([row]) == [name]
+
+
+def test_keeps_the_name_when_there_is_no_reference_to_compare_or_no_description():
+    no_reference = process(
+        referencia_del_proceso=None, nombre_del_procedimiento="X-1", descripci_n_del_procedimiento="Y"
+    )
+    no_description = process(nombre_del_procedimiento="MC-001-2026", descripci_n_del_procedimiento=None)
+    assert names([no_reference, process(id_del_proceso="CO1.REQ.2", nombre_del_procedimiento="MC-001-2026")]) == [
+        "X-1",
+        "MC-001-2026",
+    ]
+    assert names([no_description]) == ["MC-001-2026"]
+
+
+def test_shortens_a_long_description_at_a_whole_word_and_joins_its_lines():
+    row = process(nombre_del_procedimiento="MC-001-2026", descripci_n_del_procedimiento="palabras\n  " * 40)
+    [name] = names([row])
+    assert len(name) <= 201
+    assert name.endswith("palabras…")
+    assert "\n" not in name and "  " not in name

@@ -22,6 +22,7 @@ COLUMNS = [
     "ciudad_de_la_unidad_de",
     "modalidad_de_contratacion",
     "nombre_del_procedimiento",
+    "descripci_n_del_procedimiento",
     "codigo_principal_de_categoria",
     "precio_base",
     "fecha_de_publicacion_del",
@@ -82,6 +83,38 @@ def open_processes(rows: list[dict], now: datetime) -> list[OpenProcess]:
     return sorted((p for p in found if p), key=lambda p: (p.deadline, p.id))
 
 
+_TITLE_LENGTH = 200
+
+
+def _title(row: dict) -> str | None:
+    """The process name, or its description when the entity typed only the reference (with a phase note) as name."""
+    name = clean(row.get("nombre_del_procedimiento"))
+    description = clean(row.get("descripci_n_del_procedimiento"))
+    if not description or (name and not _only_reference(name, clean(row.get("referencia_del_proceso")))):
+        return name
+    description = " ".join(description.split())
+    if len(description) <= _TITLE_LENGTH:
+        return description
+    return description[: _TITLE_LENGTH + 1].rsplit(" ", 1)[0].rstrip(" ,;.") + "…"
+
+
+def _only_reference(name: str, reference: str | None) -> bool:
+    """Whether the name is the reference, alone or followed by one trailing note in parentheses (nested ones too)."""
+    if not reference:
+        return False
+    head, _, rest = name.partition("(")
+    if match_key(head) != match_key(reference):
+        return False
+    if not rest:
+        return True
+    depth = 1
+    for i, char in enumerate(rest):
+        depth += (char == "(") - (char == ")")
+        if depth == 0:
+            return not rest[i + 1 :].strip()
+    return False
+
+
 def _published(row: dict) -> str:
     return row.get("fecha_de_ultima_publicaci") or row.get("fecha_de_publicacion_del") or ""
 
@@ -98,7 +131,7 @@ def _to_open_process(row: dict, now: datetime) -> OpenProcess | None:
     return OpenProcess(
         id=clean(row["id_del_proceso"]),
         reference=clean(row.get("referencia_del_proceso")),
-        name=clean(row.get("nombre_del_procedimiento")),
+        name=_title(row),
         entity=Entity(
             code=code,
             name=clean(row.get("entidad")),
