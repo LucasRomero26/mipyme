@@ -60,6 +60,11 @@ describe("matchResults", () => {
     expect(ids(matchResults(list, query({ q: "pavimentacion" }), NOW))).toEqual(["b"]);
   });
 
+  it("also finds a process by its reference, which some entities use instead of a name", () => {
+    const list = [process({ reference: "SA-SI-INDEPORTES-007-2026" }), process({ id: "b", reference: "MC-9" })];
+    expect(ids(matchResults(list, query({ q: "indeportes-007" }), NOW))).toEqual(["CO1.REQ.1"]);
+  });
+
   it("filters by the chosen category's class and no longer by the typed words", () => {
     const list = [process(), process({ id: "b", category: "47131810" }), process({ id: "c", category: null })];
     expect(ids(matchResults(list, query({ category: "471317" }), NOW))).toEqual(["CO1.REQ.1"]);

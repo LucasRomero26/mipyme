@@ -93,8 +93,8 @@ export function matchResults<T extends ListedItem>(items: T[], query: Query, now
     if (query.category && !inCategory(p, query.category)) return false;
     if (query.lowOnly && p.competition?.level !== "low") return false;
     if (!words.length) return true;
-    const name = normalize(p.name ?? "");
-    return words.every((word) => name.includes(word));
+    const text = normalize([p.name, p.kind === "open" ? p.reference : null].filter(Boolean).join(" "));
+    return words.every((word) => text.includes(word));
   });
   const byDue = (a: T, b: T) => due(a).localeCompare(due(b)) || a.id.localeCompare(b.id);
   const byValue = (a: T, b: T) => (b.price ?? -1) - (a.price ?? -1) || byDue(a, b);
