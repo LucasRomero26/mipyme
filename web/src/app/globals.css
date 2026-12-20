@@ -105,7 +105,7 @@ header.top .bar { display: flex; align-items: center; gap: 32px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand img { height: 34px; width: auto; }
 .brand span { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-header.top .brand { gap: 12px; }
+header.top .brand { gap: 12px; flex-shrink: 0; }
 header.top .brand img { height: 32px; }
 header.top .brand span { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; }
 header.top .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
@@ -132,23 +132,41 @@ header.top .account-link svg { width: 16px; height: 16px; stroke: currentColor; 
 .account-menu .who { padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--slate); overflow-wrap: anywhere; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
 .account-menu a:hover, .account-menu button:hover { background: var(--paper); }
+/* Labels are visually hidden rather than removed, so each control keeps its full name for screen readers. The header
+   with section links runs out of room first, so it drops the labels and the link to the current section earlier. */
+@media (max-width: 860px) {
+  header.top:has(.nav) .nav a[aria-current] { display: none; }
+  header.top:has(.nav) .menu-label,
+  header.top:has(.nav) .account-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header.top:has(.nav) .menu-btn { padding: 4px; }
+  header.top:has(.nav) .account-link { padding: 10px; }
+}
 @media (max-width: 640px) {
   header.top .brand span { font-size: 21px; }
-  header.top .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header.top .menu-label,
+  header.top .nav-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .menu-btn { padding: 4px; }
   header.top .nav { margin-left: 4px; }
-  header.top .nav a[aria-current] { display: none; }
 }
-/* Visually hidden, so the link keeps its full name for screen readers. */
+@media (max-width: 540px) {
+  header.top:has(.nav) .brand span { display: none; }
+}
 @media (max-width: 480px) {
-  header.top .nav-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   header.top:has(.nav) .bar { gap: 8px; }
   header.top .nav a { padding: 7px 10px; font-size: 13px; }
   header.top .account-link { padding: 10px; }
   header.top .account-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 420px) {
-  header.top:has(.nav) .brand span { display: none; }
+  header.top .bar, header.top:has(.nav) .bar { gap: 6px; }
+  header.top .nav { margin-left: 0; }
+  header.top .nav a { padding: 7px 8px; }
+  .lang a { padding: 6px 8px; }
+  header.top .account-link, header.top:has(.nav) .account-link { padding: 9px; }
+}
+/* On the narrowest phones the switch keeps only the language to change to, so the logo never gets squeezed. */
+@media (max-width: 359px) {
+  .lang a[aria-current="true"] { display: none; }
 }
 
 footer.app { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--slate); }

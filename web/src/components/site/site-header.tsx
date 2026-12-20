@@ -30,7 +30,8 @@ export function SiteHeader({ lang, section, sectionPage = true }: Props) {
         {section && (
           <nav className="nav" aria-label={t("navLabel")}>
             <Link href={localePath(lang, SECTION_PATHS.search)} aria-current={current("search")}>
-              {t("navSearch")}
+              <span>{t("navSearch")}</span>
+              <span className="nav-more">{t("navSearchMore")}</span>
             </Link>
             <Link href={localePath(lang, SECTION_PATHS.citizen)} aria-current={current("citizen")}>
               <span>{t("navCitizen")}</span>
