@@ -71,7 +71,7 @@
   .res-foot .val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
   .res-foot .val small { margin-left: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--slate); }
   .res-foot .mod { font-size: 13px; color: var(--slate); }
-  .res-foot .acts { margin-left: auto; display: flex; gap: 8px; }
+  .res-foot .acts { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .res h3 a { text-decoration: none; }
   .res h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .res .ref { margin-top: 2px; font-size: 13px; color: var(--slate); overflow-wrap: anywhere; }
