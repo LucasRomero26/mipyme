@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Lang } from "@/i18n/lang";
 import { translator } from "@/i18n/dictionaries";
 import { localePath } from "@/lib/routes";
+import { AccountButton } from "../account/account-button";
 import { LanguageSwitch } from "./language-switch";
 
 type Section = "search" | "citizen";
@@ -39,6 +40,7 @@ export function SiteHeader({ lang, section, sectionPage = true }: Props) {
         )}
         <div className="right">
           <LanguageSwitch lang={lang} />
+          <AccountButton lang={lang} />
         </div>
       </div>
     </header>

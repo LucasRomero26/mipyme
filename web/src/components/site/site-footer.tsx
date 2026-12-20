@@ -34,6 +34,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
               <li><a href={REPO_URL}>{t("footRepo")}</a></li>
               <li><Link href={`${home}#preguntas`}>{t("navFaq")}</Link></li>
               <li><Link href={`${localePath(lang, "/ciudadana")}#como-leer`}>{t("footData")}</Link></li>
+              <li><Link href={localePath(lang, "/privacidad")}>{t("footPrivacy")}</Link></li>
             </ul>
           </div>
         </div>

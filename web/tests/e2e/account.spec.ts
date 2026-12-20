@@ -1,0 +1,291 @@
+import { expect, type Page, test } from "@playwright/test";
+import { SESSION_MARKER } from "../../src/lib/account/account";
+import { FAKE_ACCOUNT_KEY as STATE_KEY } from "../../src/lib/account/fake-account";
+
+// The fixture build signs in against the in-memory account (lib/account/fake-account.ts), which keeps its state in
+// local storage: tests seed accounts there and read the emails it "sent" from it.
+test.use({ reducedMotion: "reduce" });
+
+const EMAIL = "ana@empresa.co";
+const PASSWORD = "secreta-123";
+
+type Seed = { verified?: boolean; signedIn?: boolean };
+
+// Seeds once per test: the init script runs on every page load but leaves state the pages have written alone.
+async function seedAccount(page: Page, { verified = true, signedIn = false }: Seed = {}) {
+  const state = {
+    users: { [EMAIL]: { id: "user-1", password: PASSWORD, verified } },
+    session: signedIn ? EMAIL : null,
+    outbox: [],
+    codes: {},
+  };
+  await page.addInitScript(
+    ([key, marker, value, session]) => {
+      if (localStorage.getItem(key) !== null) return;
+      localStorage.setItem(key, value);
+      if (session) localStorage.setItem(marker, "fake");
+    },
+    [STATE_KEY, SESSION_MARKER, JSON.stringify(state), signedIn ? "1" : ""] as const,
+  );
+}
+
+async function outbox(page: Page): Promise<{ to: string; kind: string; link: string }[]> {
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").outbox ?? [], STATE_KEY);
+}
+
+async function expireLinks(page: Page) {
+  await page.evaluate((key) => {
+    const state = JSON.parse(localStorage.getItem(key)!);
+    for (const code of Object.values(state.codes) as { expired?: boolean }[]) code.expired = true;
+    localStorage.setItem(key, JSON.stringify(state));
+  }, STATE_KEY);
+}
+
+const header = (page: Page) => page.locator("header.top");
+const signInLink = (page: Page) => header(page).getByRole("link", { name: "Ingresar" });
+const accountMenu = (page: Page) => header(page).getByRole("button", { name: "Mi cuenta" });
+
+async function fillSignUp(page: Page, email = EMAIL, password = PASSWORD) {
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
+}
+
+test("anonymous visitors get a sign-in button that remembers the page they were on", async ({ page }) => {
+  await page.goto("/buscar?q=aseo");
+  await expect(signInLink(page)).toBeVisible();
+  await signInLink(page).click();
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fbuscar%3Fq%3Daseo$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ingresa a tu cuenta");
+  await expect(header(page).getByRole("link", { name: "Ingresar" })).toHaveCount(0);
+});
+
+test("signs up with consent, asks to check the email and comes back signed in from the link", async ({ page }) => {
+  await page.goto("/ingresar");
+  await page.getByRole("button", { name: "Crear cuenta" }).first().click();
+  await expect(page).toHaveURL(/modo=crear/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guarda tu búsqueda");
+  await expect(page.getByText("Solo guardamos tu correo y tu búsqueda.")).toBeVisible();
+
+  const submit = page.locator("form").getByRole("button", { name: "Crear cuenta" });
+  await fillSignUp(page, EMAIL, "corta");
+  await page.getByLabel("Correo", { exact: true }).focus();
+  await expect(page.getByText("La contraseña debe tener al menos 8 caracteres.")).toBeVisible();
+  await expect(submit).toHaveAttribute("aria-disabled", "true");
+
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await expect(page.getByText("Usa al menos 8 caracteres.")).toBeVisible();
+  await expect(page.locator("form").getByRole("link", { name: "política de privacidad" })).toHaveAttribute(
+    "href",
+    "/privacidad",
+  );
+  await submit.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guarda tu búsqueda");
+  expect(await outbox(page)).toHaveLength(0);
+  await page.getByRole("checkbox").check();
+  await expect(submit).not.toHaveAttribute("aria-disabled");
+  await submit.click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator(".auth-card .lead")).toContainText(`Te enviamos un enlace a ${EMAIL}`);
+  await expect(page.locator(".auth-card .lead")).toContainText("Vence en una hora.");
+
+  const [email] = await outbox(page);
+  expect(email).toMatchObject({ to: EMAIL, kind: "verify" });
+  await page.goto(email.link);
+  await expect(page).toHaveURL(/\/perfil$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi perfil");
+  await expect(page.locator(".lead")).toContainText(`Ingresaste como ${EMAIL}.`);
+  await expect(accountMenu(page)).toBeVisible();
+});
+
+test("a short password is refused before anything is sent", async ({ page }) => {
+  await page.goto("/ingresar?modo=crear");
+  await fillSignUp(page, EMAIL, "corta");
+  await page.getByRole("checkbox").check();
+  await page.locator("form").getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByText("La contraseña debe tener al menos 8 caracteres.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guarda tu búsqueda");
+  expect(await outbox(page)).toHaveLength(0);
+});
+
+test("an expired verification link explains itself on the sign-in card", async ({ page }) => {
+  await page.goto("/ingresar?modo=crear");
+  await fillSignUp(page);
+  await page.getByRole("checkbox").check();
+  await page.locator("form").getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
+  const [email] = await outbox(page);
+  await expireLinks(page);
+  await page.goto(email.link);
+  await expect(page).toHaveURL(/\/ingresar\?enlace=vencido&volver=%2Fperfil$/);
+  await expect(page.getByRole("status").filter({ hasText: "venció o ya se usó" })).toBeVisible();
+  await expect(signInLink(page)).toHaveCount(0);
+});
+
+test("the check-your-email screen lets the business ask for the link again once a minute", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/ingresar?modo=crear");
+  await fillSignUp(page);
+  await page.getByRole("checkbox").check();
+  await page.locator("form").getByRole("button", { name: "Crear cuenta" }).click();
+  const resend = page.getByRole("button", { name: /Enviar de nuevo/ });
+  await expect(resend).toBeDisabled();
+  await expect(resend).toHaveText(/Enviar de nuevo en \d+ s/);
+  await page.clock.runFor(61_000);
+  await expect(resend).toHaveText("Enviar de nuevo");
+  await resend.click();
+  await expect(page.getByRole("status")).toHaveText("Listo, te lo enviamos de nuevo.");
+  expect(await outbox(page)).toHaveLength(2);
+  await page.getByRole("button", { name: "Usar otro correo" }).click();
+  await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(EMAIL);
+});
+
+test("a wrong password and an unknown address get the same message", async ({ page }) => {
+  await seedAccount(page);
+  await page.goto("/ingresar");
+  for (const [email, password] of [
+    [EMAIL, "no-es-esta"],
+    ["nadie@empresa.co", PASSWORD],
+  ]) {
+    await fillSignUp(page, email, password);
+    await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
+    await expect(page.locator("form").getByRole("alert")).toHaveText("El correo o la contraseña no coinciden.");
+  }
+});
+
+test("an unverified business that signs in is asked to check its email", async ({ page }) => {
+  await seedAccount(page, { verified: false });
+  await page.goto("/ingresar");
+  await fillSignUp(page);
+  await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
+  await expect(page.locator(".auth-card .lead")).toContainText("Tu correo aún no está confirmado.");
+  expect(await outbox(page)).toHaveLength(1);
+});
+
+test("signing in goes back to the page the business came from and shows the account menu", async ({ page }) => {
+  await seedAccount(page);
+  await page.goto("/ingresar?volver=%2Fbuscar%3Fq%3Daseo");
+  await fillSignUp(page);
+  await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
+  await expect(page).toHaveURL(/\/buscar\?q=aseo$/);
+  await accountMenu(page).click();
+  await expect(accountMenu(page)).toHaveAttribute("aria-expanded", "true");
+  const menu = page.locator(".account-menu");
+  await expect(menu).toContainText(EMAIL);
+  await expect(menu.getByRole("link", { name: "Mi perfil" })).toHaveAttribute("href", "/perfil");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(accountMenu(page)).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a signed-in business sent to the sign-in page goes straight back", async ({ page }) => {
+  await seedAccount(page, { signedIn: true });
+  await page.goto("/ingresar?volver=%2Fciudadana");
+  await expect(page).toHaveURL(/\/ciudadana$/);
+});
+
+test("signs out from the account menu", async ({ page }) => {
+  await seedAccount(page, { signedIn: true });
+  await page.goto("/ciudadana");
+  await accountMenu(page).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(signInLink(page)).toBeVisible();
+  await page.goto("/perfil");
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fperfil$/);
+});
+
+test("signs out from the profile page", async ({ page }) => {
+  await seedAccount(page, { signedIn: true });
+  await page.goto("/perfil");
+  await page.getByRole("main").getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(signInLink(page)).toBeVisible();
+});
+
+test("signs up, verifies and signs out in English, landing on the profile whatever page it started from", async ({
+  page,
+}) => {
+  await page.goto("/en/ingresar?modo=crear&volver=%2Fen%2Fbuscar");
+  await page.getByLabel("Email", { exact: true }).fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("checkbox").check();
+  await page.locator("form").getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
+  await expect(page.locator(".auth-card .lead")).toContainText(`We sent a link to ${EMAIL}`);
+  const [email] = await outbox(page);
+  await page.goto(email.link);
+  await expect(page).toHaveURL(/\/en\/perfil$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("My profile");
+  const menuButton = page.locator("header.top").getByRole("button", { name: "My account" });
+  await menuButton.click();
+  await expect(page.locator(".account-menu").getByRole("link", { name: "My profile" })).toHaveAttribute(
+    "href",
+    "/en/perfil",
+  );
+  await page.locator(".account-menu").getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await page.goto("/en/ingresar");
+  await page.getByLabel("Email", { exact: true }).fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill("not-this-one");
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText("The email or the password is wrong.");
+});
+
+test("the account screens speak English under /en", async ({ page }) => {
+  await seedAccount(page, { verified: false });
+  await page.goto("/en/buscar");
+  await page.locator("header.top").getByRole("link", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/ingresar\?volver=%2Fen%2Fbuscar$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to your account");
+  await page.getByLabel("Email", { exact: true }).fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
+  await expect(page.locator(".auth-card .lead")).toContainText("Your email isn't confirmed yet.");
+  await page.getByRole("button", { name: "Use another email" }).click();
+  await page.getByRole("button", { name: "Create account" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Save your search");
+  await expect(page.locator("form").getByRole("link", { name: "privacy policy" })).toHaveAttribute(
+    "href",
+    "/en/privacidad",
+  );
+});
+
+test("the privacy policy says what is kept and how to reach the project, in both languages", async ({ page }) => {
+  await page.goto("/ciudadana");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Política de privacidad" }).click();
+  await expect(page).toHaveURL(/\/privacidad$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Política de privacidad");
+  await expect(page.getByRole("main")).toContainText("Ley 1581 de 2012");
+  await expect(page.getByRole("link", { name: "contacto@mipymes.tech" })).toHaveAttribute(
+    "href",
+    "mailto:contacto@mipymes.tech",
+  );
+  await page.goto("/en/privacidad");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy policy");
+  await expect(page.getByRole("heading", { name: "Your rights" })).toBeVisible();
+});
+
+test("the account screens fit a 320 px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  for (const path of ["/buscar", "/ingresar?modo=crear", "/privacidad", "/en/ingresar"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toBeVisible();
+    expect(await overflow(), path).toBeLessThanOrEqual(0);
+  }
+  await seedAccount(page, { signedIn: true });
+  for (const path of ["/perfil", "/ciudadana"]) {
+    await page.goto(path);
+    await expect(accountMenu(page)).toBeVisible();
+    expect(await overflow(), path).toBeLessThanOrEqual(0);
+  }
+  await accountMenu(page).click();
+  const box = await page.locator(".account-menu").boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+});

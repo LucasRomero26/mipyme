@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { SESSION_MARKER } from "./account";
+import { createFakeAccount, FAKE_ACCOUNT_KEY, readFakeState } from "./fake-account";
+
+class MemoryStorage {
+  private items = new Map<string, string>();
+  getItem(key: string) {
+    return this.items.get(key) ?? null;
+  }
+  setItem(key: string, value: string) {
+    this.items.set(key, value);
+  }
+  removeItem(key: string) {
+    this.items.delete(key);
+  }
+}
+
+const ORIGIN = "http://127.0.0.1:3100";
+let storage: MemoryStorage;
+let visited: string[];
+
+function account(url = `${ORIGIN}/`) {
+  return createFakeAccount({ storage, url: new URL(url), navigate: (path) => visited.push(path) });
+}
+
+beforeEach(() => {
+  storage = new MemoryStorage();
+  visited = [];
+});
+
+describe("fake account", () => {
+  it("signs a business up unverified and emails a link back to the page it named", async () => {
+    expect(await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" })).toEqual({
+      ok: true,
+    });
+    expect(await account().currentUser()).toBeNull();
+    const [email] = readFakeState(storage).outbox;
+    expect(email).toMatchObject({ to: "ana@empresa.co", kind: "verify" });
+    expect(email.link).toMatch(/^\/\?amplifygen3_mode=token&amplifygen3_code=/);
+  });
+
+  it("refuses to sign in before the email is verified, and emails the link again", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    expect(await account().signIn({ email: "ana@empresa.co", password: "secreta123" })).toEqual({
+      ok: false,
+      error: "email-not-verified",
+    });
+    expect(readFakeState(storage).outbox).toHaveLength(2);
+  });
+
+  it("verifies through the emailed link, signs in and opens the page the link named", async () => {
+    await account().signUp({ email: "Ana@Empresa.co", password: "secreta123", returnTo: "/en/perfil" });
+    const { link } = readFakeState(storage).outbox[0];
+    expect(await account(`${ORIGIN}${link}`).currentUser()).toMatchObject({ email: "ana@empresa.co" });
+    expect(visited).toEqual(["/en/perfil"]);
+    expect(await account().currentUser()).toMatchObject({ email: "ana@empresa.co" });
+  });
+
+  it("sends an expired link back to its page with an error and leaves the business signed out", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    const { link } = readFakeState(storage).outbox[0];
+    const state = readFakeState(storage);
+    for (const code of Object.values(state.codes)) code.expired = true;
+    storage.setItem(FAKE_ACCOUNT_KEY, JSON.stringify(state));
+    expect(await account(`${ORIGIN}${link}`).currentUser()).toBeNull();
+    expect(visited).toEqual(["/perfil?error=TOKEN_EXPIRED"]);
+  });
+
+  it("answers a wrong password and an unknown address alike", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    const wrong = { ok: false, error: "invalid-credentials" };
+    expect(await account().signIn({ email: "ana@empresa.co", password: "otra-cosa" })).toEqual(wrong);
+    expect(await account().signIn({ email: "nadie@empresa.co", password: "secreta123" })).toEqual(wrong);
+  });
+
+  it("answers a second sign-up for the same address as the first, without a second account", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    expect(await account().signUp({ email: "ana@empresa.co", password: "distinta99", returnTo: "/perfil" })).toEqual({
+      ok: true,
+    });
+    expect(Object.keys(readFakeState(storage).users)).toEqual(["ana@empresa.co"]);
+  });
+
+  it("refuses a short password", async () => {
+    expect(await account().signUp({ email: "ana@empresa.co", password: "corta", returnTo: "/perfil" })).toEqual({
+      ok: false,
+      error: "password-too-short",
+    });
+  });
+
+  it("marks a signed-in session where the header looks for one, and clears it on sign-out", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    expect(storage.getItem(SESSION_MARKER)).toBeNull();
+    const { link } = readFakeState(storage).outbox[0];
+    account(`${ORIGIN}${link}`);
+    expect(storage.getItem(SESSION_MARKER)).not.toBeNull();
+    await account().signOut();
+    expect(storage.getItem(SESSION_MARKER)).toBeNull();
+  });
+
+  it("signs out", async () => {
+    storage.setItem(
+      FAKE_ACCOUNT_KEY,
+      JSON.stringify({
+        users: { "ana@empresa.co": { id: "u1", password: "secreta123", verified: true } },
+        session: null,
+        outbox: [],
+        codes: {},
+      }),
+    );
+    await account().signIn({ email: "ana@empresa.co", password: "secreta123" });
+    expect(await account().currentUser()).toEqual({ id: "u1", email: "ana@empresa.co" });
+    await account().signOut();
+    expect(await account().currentUser()).toBeNull();
+  });
+
+  it("emails a new verification link on request", async () => {
+    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
+    expect(await account().resendVerification({ email: "ana@empresa.co", returnTo: "/perfil" })).toEqual({ ok: true });
+    expect(readFakeState(storage).outbox).toHaveLength(2);
+  });
+});

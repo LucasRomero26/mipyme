@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
   // Images are already sized for the page; optimizing them on request would wake server compute.
   images: { unoptimized: true },
   poweredByHeader: false,
+  // The browser's sign-in client needs the backend's URL and publishable key, both safe to ship. The fixture build
+  // (DATA_FIXTURES) signs in against an in-memory account instead.
+  env: {
+    AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL ?? "",
+    AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? "",
+    ACCOUNT_MODULE: process.env.DATA_FIXTURES ? "fake" : "backend",
+  },
   // Spanish and English have separate root layouts, so unmatched URLs need one page outside both.
   experimental: { globalNotFound: true },
   async headers() {

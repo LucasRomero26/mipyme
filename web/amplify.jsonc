@@ -11,9 +11,10 @@
   },
   "backend": {
     "auth": {
-      "appName": "mipyme",
+      "appName": "Oportunidades MiPymes",
       "emailAndPassword": {
-        "enabled": false
+        "enabled": true,
+        "requireEmailVerification": true
       }
     }
   }
