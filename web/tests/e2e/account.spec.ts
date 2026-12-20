@@ -88,8 +88,9 @@ test("signs up with consent, asks to check the email and comes back signed in fr
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-  await expect(page.locator(".auth-card .lead")).toContainText(`Te enviamos un enlace a ${EMAIL}`);
-  await expect(page.locator(".auth-card .lead")).toContainText("Vence en una hora.");
+  await expect(page.locator(".auth-card .lead")).toHaveText("Te enviamos un enlace para confirmar tu cuenta a esta dirección:");
+  await expect(page.locator(".auth-card .sent-to")).toHaveText(EMAIL);
+  await expect(page.locator(".auth-card .small")).toContainText("El enlace vence en una hora.");
 
   const [email] = await outbox(page);
   expect(email).toMatchObject({ to: EMAIL, kind: "verify" });
@@ -181,6 +182,16 @@ test("signing in goes back to the page the business came from and shows the acco
   await expect(accountMenu(page)).toHaveAttribute("aria-expanded", "false");
 });
 
+test("signing in from the home page opens the search", async ({ page }) => {
+  await seedAccount(page);
+  await page.goto("/");
+  await signInLink(page).click();
+  await fillSignUp(page);
+  await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
+  await expect(page).toHaveURL(/\/buscar$/);
+  await expect(accountMenu(page)).toBeVisible();
+});
+
 test("a signed-in business sent to the sign-in page goes straight back", async ({ page }) => {
   await seedAccount(page, { signedIn: true });
   await page.goto("/ingresar?volver=%2Fciudadana");
@@ -215,7 +226,8 @@ test("signs up, verifies and signs out in English, landing on the profile whatev
   await page.getByRole("checkbox").check();
   await page.locator("form").getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
-  await expect(page.locator(".auth-card .lead")).toContainText(`We sent a link to ${EMAIL}`);
+  await expect(page.locator(".auth-card .lead")).toHaveText("We sent a link to confirm your account to this address:");
+  await expect(page.locator(".auth-card .sent-to")).toHaveText(EMAIL);
   const [email] = await outbox(page);
   await page.goto(email.link);
   await expect(page).toHaveURL(/\/en\/perfil$/);

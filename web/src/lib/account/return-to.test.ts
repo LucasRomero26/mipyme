@@ -7,7 +7,7 @@ describe("returnPath", () => {
     expect(returnPath("/en/ciudadana", "en")).toBe("/en/ciudadana");
   });
 
-  it("falls back to the profile in the page's language for a missing or foreign target", () => {
+  it("falls back to the search in the page's language for a missing or foreign target", () => {
     const foreign = [
       null,
       "",
@@ -20,14 +20,14 @@ describe("returnPath", () => {
       "buscar",
     ];
     for (const target of foreign) {
-      expect(returnPath(target, "es")).toBe("/perfil");
-      expect(returnPath(target, "en")).toBe("/en/perfil");
+      expect(returnPath(target, "es")).toBe("/buscar");
+      expect(returnPath(target, "en")).toBe("/en/buscar");
     }
   });
 
   it("never sends the business back to the sign-in page itself", () => {
-    expect(returnPath("/ingresar?modo=crear", "es")).toBe("/perfil");
-    expect(returnPath("/en/ingresar", "en")).toBe("/en/perfil");
+    expect(returnPath("/ingresar?modo=crear", "es")).toBe("/buscar");
+    expect(returnPath("/en/ingresar", "en")).toBe("/en/buscar");
   });
 });
 
@@ -40,7 +40,7 @@ describe("readSignInRequest", () => {
       linkExpired: true,
     });
     expect(readSignInRequest(new URLSearchParams(), "es")).toEqual({
-      returnTo: "/perfil",
+      returnTo: "/buscar",
       signUp: false,
       linkExpired: false,
     });

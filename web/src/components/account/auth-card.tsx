@@ -8,7 +8,7 @@ import type { Lang } from "@/i18n/lang";
 import { type AccountError, getAccount, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/account/account";
 import { readSignInRequest, signInPath } from "@/lib/account/return-to";
 import { localePath } from "@/lib/routes";
-import { EyeIcon, MailIcon } from "../icons";
+import { EyeIcon } from "../icons";
 import { RichText } from "../rich-text";
 import { useAccountState } from "./use-account-state";
 
@@ -264,16 +264,12 @@ function CheckEmailCard({ lang, email, reason, onOtherEmail }: CheckEmailProps) 
   }
 
   return (
-    <div className="auth-card centered">
-      <div className="mail-ill">
-        <MailIcon />
-      </div>
+    <div className="auth-card">
       <h1 ref={heading} tabIndex={-1}>
         {t("checkTitle")}
       </h1>
-      <p className="lead">
-        <RichText template={t(reason === "sent" ? "checkSent" : "checkUnverified")} values={{ email: <b>{email}</b> }} />
-      </p>
+      <p className="lead">{t(reason === "sent" ? "checkSent" : "checkUnverified")}</p>
+      <p className="sent-to">{email}</p>
       <p className="small">{t("checkNotArrived")}</p>
       <div className="check-actions">
         <button type="button" className="btn sm light" disabled={wait > 0} onClick={resend}>

@@ -8,10 +8,10 @@ export function isSignInPath(path: string): boolean {
   return SIGN_IN.test(path);
 }
 
-// Where to go after signing in: a path on this site, never the sign-in page. The target is resolved the way a browser
-// would, since URL parsing drops tabs and newlines and so turns "/\t/host" into another origin.
+// Where to go after signing in: a path on this site, never the sign-in page, else the search. The target is resolved
+// the way a browser would, since URL parsing drops tabs and newlines and so turns "/\t/host" into another origin.
 export function returnPath(target: string | null, lang: Lang): string {
-  const fallback = localePath(lang, "/perfil");
+  const fallback = localePath(lang, "/buscar");
   if (!target?.startsWith("/")) return fallback;
   let url: URL;
   try {
@@ -30,6 +30,7 @@ export function signInPath(lang: Lang, from: string, { mode, linkExpired }: Sign
   const params = new URLSearchParams();
   if (mode === "sign-up") params.set("modo", "crear");
   if (linkExpired) params.set("enlace", "vencido");
+  // Signing in from the home page opens the search rather than the home page again.
   if (from !== "/" && from !== "/en") params.set("volver", from);
   const query = params.toString();
   return localePath(lang, "/ingresar") + (query ? `?${query}` : "");

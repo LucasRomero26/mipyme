@@ -9,7 +9,6 @@ main.auth {
   .auth-card h1 { font-size: 26px; }
   .auth-card h1:focus { outline: none; }
   .auth-card .lead { margin-top: 6px; color: var(--slate); font-size: 15px; overflow-wrap: anywhere; }
-  .auth-card.centered { text-align: center; }
 
   .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 22px 0 6px; border-radius: 999px; background: var(--paper); }
   .auth-tabs button { border: 0; background: none; cursor: pointer; padding: 9px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--slate); }
@@ -41,11 +40,10 @@ main.auth {
   .auth-why { margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: var(--paper); font-size: 14px; color: var(--ink-2); }
   .auth-why ul { margin: 6px 0 0; padding-left: 18px; }
 
-  .mail-ill { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px; display: grid; place-items: center; background: var(--blue-soft); }
-  .mail-ill svg { width: 30px; height: 30px; stroke: #1F4E75; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .sent-to { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .auth-card .small { margin-top: 16px; font-size: 13px; color: var(--slate); }
   .auth-card .status { min-height: 1.6em; margin-top: 12px; font-size: 13px; color: var(--slate); }
-  .check-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .check-actions .btn:disabled { opacity: .6; cursor: default; transform: none; }
 }
 
