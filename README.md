@@ -24,6 +24,8 @@ More small businesses competing means healthier public procurement.
 - **Results** with open processes and planned purchases side by side, and a map of Colombia with bubbles per town: size is the number of open processes, colour is how little competition there is.
 - **Open process detail:** a reference price for the category and procurement method (the median and usual range of awarded amounts, with sample size and years), the single-bidder share of the buying entity and of the category, frequent winners, and a link to the process documents.
 - **Planned purchase detail:** the entity's plan item, with the procurement contact shown only on that page. The contact is read from datos.gov.co when the page is first requested and cached for a day ([ADR 0007](docs/adr/0007-plan-contacts-read-per-item.md)); it is never stored in bulk.
+- **Account** (optional): a business signs up with its email, verifies it and saves one search profile. My opportunities opens the search with that profile applied and says how many were published in the last week. It can delete the account and its profile at any time.
+- **Email alerts** (optional, a Pro feature free during the launch): once switched on in the profile, one email each morning, only when open processes new to the data match it. Every email has a link that stops them without signing in.
 
 ### For citizens, watchdogs and journalists
 
@@ -41,6 +43,7 @@ The whole interface is bilingual (Spanish by default, English at `/en`); SECOP's
   EventBridge Scheduler ──► AWS Lambda ETL (Python 3.13, arm64, SAM)
                               │ downloads, cleans and aggregates
                               │ loads small precomputed tables
+                              │ emails the alerts ──► Amazon SES ──► Businesses with alerts on
                               ▼
                       Amplify managed PostgreSQL
                               │ read only when a page is rebuilt
@@ -50,6 +53,8 @@ The whole interface is bilingual (Spanish by default, English at `/en`); SECOP's
 ```
 
 - **Public traffic never reaches the database** ([ADR 0001](docs/adr/0001-public-traffic-never-reaches-the-database.md)). Pages are prerendered and data endpoints are cached files that the browser filters. The ETL invalidates the cache after each load and warms it while the database is still awake, so visitors don't wake it. This keeps the app inside the Amplify free plan's compute allowance, which would otherwise pause the backend.
+- **Accounts use the backend's own sign-in** ([ADR 0008](docs/adr/0008-signed-in-businesses-reach-the-database.md)): only account actions reach the database: signing up, verifying the email, signing in, resetting the password, reading or saving the profile, stopping the alerts and deleting the account. The opportunities of a signed-in business are filtered in the browser from the same cached files as everyone's.
+- **The daily load sends the alerts** through Amazon SES ([ADR 0009](docs/adr/0009-alerts-sent-by-the-etl-through-ses.md)), comparing the processes it loads with the previous load's, because SECOP's publication dates arrive days late. The link that stops them is signed, and works in the page and in the email client's own unsubscribe button (RFC 8058).
 - **The database holds only read tables** ([ADR 0002](docs/adr/0002-database-holds-only-read-tables.md)): every table is rebuilt by the ETL, except the search profiles, which each account writes for itself under row level security and loses when it deletes itself ([ADR 0008](docs/adr/0008-signed-in-businesses-reach-the-database.md)); schema changes are migrations in [`migrations/`](migrations).
 - **The ETL runs outside Amplify** on Lambda and EventBridge Scheduler ([ADR 0003](docs/adr/0003-etl-on-lambda-and-eventbridge-scheduler.md)). The daily load refreshes open processes, planned purchases, the category catalogue and the landing figures. The Sunday load recomputes the 2024–2026 history: single-bidder shares, reference prices, frequent winners and the citizen counts. After every load, failed ones included, it checks the plan's usage and logs a `USAGE ALERT` at 60 % or more of the storage or compute allowance. With `AlertEmail` set, CloudWatch alarms email that alert and any failed load.
 - Other decisions are in [`docs/adr/`](docs/adr), the domain vocabulary in [`GLOSSARY.md`](GLOSSARY.md) and the project log (measurements, problems and their fixes) in [`docs/bitacora.md`](docs/bitacora.md).
@@ -74,6 +79,8 @@ Fuente: Colombia Compra Eficiente – SECOP II, [datos.gov.co](https://www.datos
 Scope: the whole country; competitive procurement methods only (minimum amount, abbreviated selection of lower amount, reverse auction, public tender and merit-based selection); history from 2024 to 2026.
 
 The ETL normalises UNSPSC codes and procurement method spellings, drops duplicate rows and impossible amounts, uses medians and percentiles rather than means, and marks indicators with fewer than 5 contracts as insufficient data. It never downloads personal data such as identity documents or bank accounts, and asks the API only for the columns it needs.
+
+**Accounts** keep only an email, a password (stored hashed), the search profile and the date of the last alert sent. Row level security hides the profile from every other account. Deleting the account deletes all of it. The [privacy policy](https://mipyme.amplify.app/privacidad) says so in plain words.
 
 The results map places towns with MinSalud's Divipola town list ([datos.gov.co](https://www.datos.gov.co/resource/pqwj-3fi4), CC BY-SA 4.0) and draws department outlines simplified from [Natural Earth](https://www.naturalearthdata.com) (public domain) by `etl/scripts/build_department_shapes.py`.
 
@@ -114,7 +121,7 @@ After a load, `uv run python -m mipyme_etl.check_deployed --env <env> --branch <
 
 ### Deploying
 
-- **App:** the Amplify app (built as `web/amplify.jsonc` describes) tracks `mvp` in its preview environment and `main` in production, so a push deploys and a merge into `main` releases. Each deployment applies `migrations/` to its environment's database.
+- **App:** the Amplify app (built as `web/amplify.jsonc` describes) tracks `mvp` in its preview environment and `main` in production, so a push deploys and a merge into `main` releases. Git deployments of a subfolder don't send `backend.auth`, so the sign-in settings are stored once on each environment: `aws amplifygen3 env edit --env <env> --auth-config <file>` with that block of `web/amplify.jsonc`; the next deployment applies them. Each deployment applies `migrations/` to its environment's database.
 - **ETL:** `bash etl/build.sh` packages the function for Linux arm64, then from `etl/`:
 
   ```sh
