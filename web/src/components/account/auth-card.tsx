@@ -19,7 +19,7 @@ import { useAccountState } from "./use-account-state";
 export function AuthCard({ lang }: { lang: Lang }) {
   const t = translator(lang);
   const params = useSearchParams();
-  const { returnTo, mode: requestedMode, linkExpired } = readSignInRequest(params, lang);
+  const { returnTo, mode: requestedMode, emailConfirmed } = readSignInRequest(params, lang);
   const state = useAccountState(lang);
   const [mode, setMode] = useState<SignInMode>(requestedMode);
   const [email, setEmail] = useState("");
@@ -64,9 +64,9 @@ export function AuthCard({ lang }: { lang: Lang }) {
           {t("authTabSignIn")}
         </button>
       </div>
-      {linkExpired && mode === "sign-in" && (
+      {emailConfirmed && mode === "sign-in" && (
         <p className="auth-note" role="status">
-          {t("authLinkExpired")}
+          {t("authEmailConfirmed")}
         </p>
       )}
       <AuthForm

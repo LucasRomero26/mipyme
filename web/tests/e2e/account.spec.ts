@@ -1,44 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
-import { SESSION_MARKER } from "../../src/lib/account/account";
 import { FAKE_ACCOUNT_KEY as STATE_KEY } from "../../src/lib/account/fake-account";
+import { EMAIL, PASSWORD, readAccountState, seedAccount } from "./fake-account";
 
-// The fixture build signs in against the in-memory account (lib/account/fake-account.ts), which keeps its state in
-// local storage: tests seed accounts there and read the emails it "sent" from it.
 test.use({ reducedMotion: "reduce" });
 
-const EMAIL = "ana@empresa.co";
-const PASSWORD = "secreta-123";
-
-type Seed = { verified?: boolean; signedIn?: boolean };
-
-// Seeds once per test: the init script runs on every page load but leaves state the pages have written alone.
-async function seedAccount(page: Page, { verified = true, signedIn = false }: Seed = {}) {
-  const state = {
-    users: { [EMAIL]: { id: "user-1", password: PASSWORD, verified } },
-    session: signedIn ? EMAIL : null,
-    outbox: [],
-    codes: {},
-    resets: {},
-  };
-  await page.addInitScript(
-    ([key, marker, value, session]) => {
-      if (localStorage.getItem(key) !== null) return;
-      localStorage.setItem(key, value);
-      if (session) localStorage.setItem(marker, "fake");
-    },
-    [STATE_KEY, SESSION_MARKER, JSON.stringify(state), signedIn ? "1" : ""] as const,
-  );
-}
-
-async function outbox(page: Page): Promise<{ to: string; kind: string; link: string }[]> {
-  return page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}").outbox ?? [], STATE_KEY);
-}
+const outbox = async (page: Page) => (await readAccountState(page)).outbox ?? [];
 
 async function expireLinks(page: Page) {
   await page.evaluate((key) => {
     const state = JSON.parse(localStorage.getItem(key)!);
-    const links = [...Object.values(state.codes), ...Object.values(state.resets)] as { expired?: boolean }[];
-    for (const link of links) link.expired = true;
+    for (const reset of Object.values(state.resets) as { expired?: boolean }[]) reset.expired = true;
     localStorage.setItem(key, JSON.stringify(state));
   }, STATE_KEY);
 }
@@ -61,7 +32,7 @@ test("anonymous visitors get a sign-in button that remembers the page they were 
   await expect(header(page).getByRole("link", { name: "Ingresar" })).toHaveCount(0);
 });
 
-test("signs up with consent, asks to check the email and comes back signed in from the link", async ({ page }) => {
+test("signs up with consent, confirms the email from the link and signs in on its profile", async ({ page }) => {
   await page.goto("/ingresar");
   await page.getByRole("button", { name: "Crear cuenta" }).first().click();
   await expect(page).toHaveURL(/modo=crear/);
@@ -97,9 +68,14 @@ test("signs up with consent, asks to check the email and comes back signed in fr
   const [email] = await outbox(page);
   expect(email).toMatchObject({ to: EMAIL, kind: "verify" });
   await page.goto(email.link);
+  await expect(page).toHaveURL(/\/ingresar\?correo=confirmado&volver=%2Fperfil$/);
+  await expect(page.getByRole("status").filter({ hasText: "Tu correo quedó confirmado" })).toBeVisible();
+  await expect(signInLink(page)).toHaveCount(0);
+  await fillSignUp(page);
+  await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
   await expect(page).toHaveURL(/\/perfil$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi perfil");
-  await expect(page.locator(".lead")).toContainText(`Ingresaste como ${EMAIL}.`);
+  await expect(page.getByRole("region", { name: "Tu cuenta" })).toContainText(`Ingresaste como ${EMAIL}.`);
   await expect(accountMenu(page)).toBeVisible();
 });
 
@@ -111,20 +87,6 @@ test("a short password is refused before anything is sent", async ({ page }) => 
   await expect(page.getByText("La contraseña debe tener al menos 8 caracteres.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Guarda tu búsqueda");
   expect(await outbox(page)).toHaveLength(0);
-});
-
-test("an expired verification link explains itself on the sign-in card", async ({ page }) => {
-  await page.goto("/ingresar?modo=crear");
-  await fillSignUp(page);
-  await page.getByRole("checkbox").check();
-  await page.locator("form").getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
-  const [email] = await outbox(page);
-  await expireLinks(page);
-  await page.goto(email.link);
-  await expect(page).toHaveURL(/\/ingresar\?enlace=vencido&volver=%2Fperfil$/);
-  await expect(page.getByRole("status").filter({ hasText: "venció o ya se usó" })).toBeVisible();
-  await expect(signInLink(page)).toHaveCount(0);
 });
 
 test("the check-your-email screen lets the business ask for the link again once a minute", async ({ page }) => {
@@ -232,6 +194,10 @@ test("signs up, verifies and signs out in English, landing on the profile whatev
   await expect(page.locator(".auth-card .sent-to")).toHaveText(EMAIL);
   const [email] = await outbox(page);
   await page.goto(email.link);
+  await expect(page.getByRole("status").filter({ hasText: "Your email is confirmed" })).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.locator("form").getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/en\/perfil$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("My profile");
   const menuButton = page.locator("header.top").getByRole("button", { name: "My account" });

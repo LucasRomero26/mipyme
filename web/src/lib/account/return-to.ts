@@ -27,22 +27,25 @@ export function returnPath(target: string | null, lang: Lang): string {
 
 export type SignInMode = "sign-in" | "sign-up" | "forgot";
 
+const EMAIL_PARAM = "correo";
+const EMAIL_CONFIRMED = "confirmado";
+
 const MODE_PARAM: Record<SignInMode, string | null> = { "sign-in": null, "sign-up": "crear", forgot: "olvide" };
 
-type SignInOptions = { mode?: SignInMode; linkExpired?: boolean };
+type SignInOptions = { mode?: SignInMode; emailConfirmed?: boolean };
 
-export function signInPath(lang: Lang, from: string, { mode = "sign-in", linkExpired }: SignInOptions = {}): string {
+export function signInPath(lang: Lang, from: string, { mode = "sign-in", emailConfirmed }: SignInOptions = {}): string {
   const params = new URLSearchParams();
   const modeParam = MODE_PARAM[mode];
   if (modeParam) params.set("modo", modeParam);
-  if (linkExpired) params.set("enlace", "vencido");
+  if (emailConfirmed) params.set(EMAIL_PARAM, EMAIL_CONFIRMED);
   // Signing in from the home page opens the search rather than the home page again.
   if (from !== "/" && from !== "/en") params.set("volver", from);
   const query = params.toString();
   return localePath(lang, "/ingresar") + (query ? `?${query}` : "");
 }
 
-export type SignInRequest = { returnTo: string; mode: SignInMode; linkExpired: boolean };
+export type SignInRequest = { returnTo: string; mode: SignInMode; emailConfirmed: boolean };
 
 function modeOf(param: string | null): SignInMode {
   if (param === MODE_PARAM["sign-up"]) return "sign-up";
@@ -54,13 +57,15 @@ export function readSignInRequest(params: URLSearchParams, lang: Lang): SignInRe
   return {
     returnTo: returnPath(params.get("volver"), lang),
     mode: modeOf(params.get("modo")),
-    linkExpired: params.get("enlace") === "vencido",
+    emailConfirmed: isEmailConfirmed(params),
   };
 }
 
-// A verification link always lands on the profile: the business saves its search there right away, and the profile
-// explains a link that expired.
-export const verifiedLanding = (lang: Lang): string => localePath(lang, "/perfil");
+// Where a verification link lands: the profile, so the business saves its search right away. The backend confirms the
+// address without signing the business in, so the profile sends it on to sign in and says the email is confirmed.
+export const verifiedLanding = (lang: Lang): string => `${localePath(lang, "/perfil")}?${EMAIL_PARAM}=${EMAIL_CONFIRMED}`;
+
+export const isEmailConfirmed = (params: URLSearchParams): boolean => params.get(EMAIL_PARAM) === EMAIL_CONFIRMED;
 
 // Where a password-reset email's link opens. The address travels in the fragment, which browsers never send to a
 // server, so the page can sign the business in after the change on whatever device opens the link, and go on to

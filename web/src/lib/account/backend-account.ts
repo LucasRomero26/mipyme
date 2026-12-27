@@ -1,6 +1,7 @@
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import type { Lang } from "@/i18n/lang";
 import { type Account, type AccountError, AUTH_STORAGE_KEY, type Result } from "./account";
+import type { SearchProfile } from "./search-profile";
 
 type BackendError = { code?: string; status?: number } | null;
 
@@ -13,11 +14,17 @@ const ERRORS: Record<string, AccountError> = {
 };
 
 function toResult(error: BackendError): Result {
-  if (!error) return { ok: true };
-  if (error.status === 0) return { ok: false, error: "network" };
-  if (error.status === 429) return { ok: false, error: "rate-limited" };
-  return { ok: false, error: ERRORS[error.code ?? ""] ?? "unknown" };
+  return error ? { ok: false, error: toAccountError(error) } : { ok: true };
 }
+
+function toAccountError({ code, status }: NonNullable<BackendError>): AccountError {
+  if (status === 0) return "network";
+  if (status === 429) return "rate-limited";
+  return ERRORS[code ?? ""] ?? "unknown";
+}
+
+const PROFILES = "search_profiles";
+type ProfileRow = Pick<SearchProfile, "category" | "region" | "amount"> & { low_only: boolean };
 
 const absolute = (path: string) => new URL(path, location.origin).href;
 
@@ -63,6 +70,25 @@ export function createBackendAccount(lang: Lang): Account {
     async resetPassword({ token, password }) {
       const { error } = await backend.auth.resetPassword({ token, newPassword: password });
       return toResult(error);
+    },
+
+    // Row level security narrows both calls to the signed-in account's row.
+    async readProfile() {
+      const { data, error, status } = await backend
+        .from(PROFILES)
+        .select("category, region, amount, low_only")
+        .maybeSingle<ProfileRow>();
+      if (error) return { ok: false, error: toAccountError({ code: error.code, status }) };
+      if (!data) return { ok: true, profile: null };
+      const { low_only: lowOnly, ...filters } = data;
+      return { ok: true, profile: { ...filters, lowOnly } };
+    },
+
+    async saveProfile({ lowOnly, ...filters }) {
+      const { error, status } = await backend
+        .from(PROFILES)
+        .upsert({ ...filters, low_only: lowOnly, lang }, { onConflict: "account_id" });
+      return toResult(error && { code: error.code, status });
     },
   };
 }

@@ -11,7 +11,7 @@ type Catalogue = { categories: Category[]; index: CategoryIndex };
 let loaded: Catalogue | null = null;
 let pending: Promise<Catalogue> | null = null;
 
-function loadCatalogue(): Promise<Catalogue> {
+export function loadCatalogue(): Promise<Catalogue> {
   pending ??= fetch(CATEGORIES_URL)
     .then(async (response) => {
       if (!response.ok) throw new Error(`Categories: HTTP ${response.status}`);

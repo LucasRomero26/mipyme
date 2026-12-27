@@ -33,8 +33,8 @@ export const DEFAULT_QUERY: Query = {
 
 // URL parameter names and values are Spanish because the landing's search form and shared links use them.
 const SORT_PARAM: Record<Sort, string> = { due: "", value: "valor", competition: "competencia" };
-const LOW_ONLY_PARAM = "competencia";
-const LOW_ONLY_VALUE = "poca";
+export const LOW_ONLY_PARAM = "competencia";
+export const LOW_ONLY_VALUE = "poca";
 const TAB_PARAM = "tab";
 const PLANNED_VALUE = "planeadas";
 

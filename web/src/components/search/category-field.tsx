@@ -19,11 +19,24 @@ type Props = {
   defaultCategory: string;
   inputRef?: Ref<HTMLInputElement>;
   onPick?: (category: Category) => void;
+  // A hint or error shown with the field, and whether it is an error.
+  describedBy?: string;
+  invalid?: boolean;
 };
 
 // The "What do you sell?" input as a WAI-ARIA combobox: free text searches process names (field q), and picking a
 // suggested category sends its class instead (field c).
-export function CategoryField({ lang, id, placeholder, defaultText, defaultCategory, inputRef, onPick }: Props) {
+export function CategoryField({
+  lang,
+  id,
+  placeholder,
+  defaultText,
+  defaultCategory,
+  inputRef,
+  onPick,
+  describedBy,
+  invalid,
+}: Props) {
   const t = translator(lang);
   const listId = useId();
   const [wanted, setWanted] = useState(defaultCategory !== "");
@@ -136,6 +149,8 @@ export function CategoryField({ lang, id, placeholder, defaultText, defaultCateg
         aria-autocomplete="list"
         aria-expanded={expanded}
         aria-controls={listId}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
         aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
         onFocus={() => setWanted(true)}
         onChange={(event) => {

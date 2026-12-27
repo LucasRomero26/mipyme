@@ -4,8 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { DEPARTMENTS } from "@/lib/departments";
-import { formatCop, formatDayMonth, formatInt, formatTime } from "@/lib/format";
+import { formatDayMonth, formatInt, formatTime } from "@/lib/format";
 import { type Competition, decodeEntityIndicators, ENTITY_INDICATORS_URL } from "@/lib/entity-indicators-file";
 import { dayRelation, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
 import { suggestCategories } from "@/lib/categories";
@@ -14,8 +13,6 @@ import type { Category } from "@/lib/categories-file";
 import { decodeOpenProcesses, OPEN_PROCESSES_URL, type OpenProcessesFile } from "@/lib/open-processes-file";
 import { decodePlannedPurchases, plannedPurchasesUrl, type PlannedPurchasesFile } from "@/lib/planned-purchases-file";
 import {
-  type Amount,
-  AMOUNTS,
   DEFAULT_QUERY,
   type ListedItem,
   matchResults,
@@ -32,12 +29,12 @@ import { useNow } from "@/lib/use-now";
 import { MapIcon, SearchIcon, WarnIcon } from "../icons";
 import { ResultsMap } from "../map/results-map";
 import { CategoryField } from "../search/category-field";
+import { AmountSelect, amountLabel, RegionSelect } from "../search/filter-selects";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { countLabel, TAB_TEXT } from "./labels";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
 import { useDataFile } from "./use-data-file";
 
-const AMOUNT_OPTIONS: Amount[] = ["", "s", "m", "l"];
 const EMPTY_STATE_SUGGESTIONS = 3;
 const SORTS: Sort[] = ["due", "value", "competition"];
 const TABS: Tab[] = ["open", "planned"];
@@ -245,22 +242,11 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
             </div>
             <div className="field">
               <label htmlFor="r">{t("fieldWhere")}</label>
-              <select id="r" name="r" defaultValue={current.region}>
-                <option value="">{t("allCountry")}</option>
-                {DEPARTMENTS.map((d) => (
-                  <option key={d}>{d}</option>
-                ))}
-              </select>
+              <RegionSelect lang={lang} id="r" defaultValue={current.region} />
             </div>
             <div className="field">
               <label htmlFor="a">{t("fieldAmount")}</label>
-              <select id="a" name="a" defaultValue={current.amount}>
-                {AMOUNT_OPTIONS.map((a) => (
-                  <option key={a} value={a}>
-                    {amountLabel(a, lang)}
-                  </option>
-                ))}
-              </select>
+              <AmountSelect lang={lang} id="a" defaultValue={current.amount} />
             </div>
             <button className="btn" type="submit">
               {t("searchBtn")}
@@ -385,15 +371,6 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
       </div>
     </>
   );
-}
-
-function amountLabel(amount: Amount, lang: Lang): string {
-  const t = translator(lang);
-  if (!amount) return t("amtAny");
-  const [low, high] = AMOUNTS[amount].map((v) => (Number.isFinite(v) ? formatCop(v, lang) : ""));
-  if (amount === "s") return t("amtUpTo", { v: high });
-  if (amount === "l") return t("amtOver", { v: low });
-  return t("amtBetween", { a: low, b: high });
 }
 
 type FreshnessProps = {

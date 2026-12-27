@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { isSignInPath, newPasswordPath, readResetLink, readSignInRequest, returnPath, signInPath } from "./return-to";
+import {
+  isEmailConfirmed,
+  isSignInPath,
+  newPasswordPath,
+  readResetLink,
+  readSignInRequest,
+  returnPath,
+  signInPath,
+  verifiedLanding,
+} from "./return-to";
 
 describe("returnPath", () => {
   it("keeps a path on this site with its query", () => {
@@ -34,16 +43,16 @@ describe("returnPath", () => {
 
 describe("readSignInRequest", () => {
   it("reads back what signInPath wrote", () => {
-    const params = new URL(signInPath("en", "/en/buscar?q=aseo", { mode: "sign-up", linkExpired: true }), "http://x");
+    const params = new URL(signInPath("en", "/en/buscar?q=aseo", { mode: "sign-up", emailConfirmed: true }), "http://x");
     expect(readSignInRequest(params.searchParams, "en")).toEqual({
       returnTo: "/en/buscar?q=aseo",
       mode: "sign-up",
-      linkExpired: true,
+      emailConfirmed: true,
     });
     expect(readSignInRequest(new URLSearchParams(), "es")).toEqual({
       returnTo: "/buscar",
       mode: "sign-in",
-      linkExpired: false,
+      emailConfirmed: false,
     });
     const forgot = new URL(signInPath("es", "/perfil", { mode: "forgot" }), "http://x");
     expect(readSignInRequest(forgot.searchParams, "es").mode).toBe("forgot");
@@ -89,8 +98,9 @@ describe("signInPath", () => {
     expect(signInPath("en", "/en/perfil", { mode: "sign-up" })).toBe("/en/ingresar?modo=crear&volver=%2Fen%2Fperfil");
   });
 
-  it("says when an emailed link expired", () => {
-    expect(signInPath("es", "/perfil", { linkExpired: true })).toBe("/ingresar?enlace=vencido&volver=%2Fperfil");
+  it("says when the business has just confirmed its email", () => {
+    expect(signInPath("es", "/perfil", { emailConfirmed: true })).toBe("/ingresar?correo=confirmado&volver=%2Fperfil");
+    expect(isEmailConfirmed(new URL(verifiedLanding("es"), "http://x").searchParams)).toBe(true);
   });
 
   it("leaves out a return to the landing", () => {

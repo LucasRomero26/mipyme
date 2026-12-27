@@ -3,15 +3,19 @@ import {
   type AccountUser,
   EMAILED_CODE_PARAM,
   MIN_PASSWORD_LENGTH,
+  type ProfileResult,
   type Result,
   SESSION_MARKER,
 } from "./account";
+import type { SearchProfile } from "./search-profile";
 
 export const FAKE_ACCOUNT_KEY = "mipyme.fake-account";
+// While a test keeps this key set, reading and saving the profile fail as they do without a connection.
+export const FAKE_OFFLINE_KEY = "mipyme.fake-offline";
 
 type FakeUser = { id: string; password: string; verified: boolean };
 type FakeEmail = { to: string; kind: "verify" | "reset"; link: string };
-type FakeCode = { email: string; returnTo: string; expired?: boolean };
+type FakeCode = { email: string; returnTo: string };
 type FakeReset = { email: string; expired?: boolean };
 
 export type FakeState = {
@@ -20,6 +24,7 @@ export type FakeState = {
   outbox: FakeEmail[];
   codes: Record<string, FakeCode>;
   resets: Record<string, FakeReset>;
+  profiles: Record<string, SearchProfile>;
 };
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
@@ -27,13 +32,14 @@ type Options = { storage: Storage; url: URL; navigate: (path: string) => void };
 
 export function readFakeState(storage: Storage): FakeState {
   const saved = storage.getItem(FAKE_ACCOUNT_KEY);
-  return saved ? (JSON.parse(saved) as FakeState) : { users: {}, session: null, outbox: [], codes: {}, resets: {} };
+  if (saved) return JSON.parse(saved) as FakeState;
+  return { users: {}, session: null, outbox: [], codes: {}, resets: {}, profiles: {} };
 }
 
 // Stands in for the backend in end-to-end tests. It keeps its state in the page's storage, so a test's browser
 // context starts empty and full page loads keep the session; tests read the emails it "sent" from that state.
-// Like the real backend, an emailed link lands on the site's root and goes on to the page it named, signed in or,
-// when the link expired, with the error.
+// Like the real backend, a verification link lands on the site's root and goes on to the page it named, with the email
+// confirmed but nobody signed in.
 const normalize = (email: string) => email.trim().toLowerCase();
 
 export function createFakeAccount({ storage, url, navigate }: Options): Account {
@@ -56,15 +62,7 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
     const pending = state.codes[code];
     if (!pending) return;
     delete state.codes[code];
-    if (pending.expired) {
-      save();
-      const target = new URL(pending.returnTo, url);
-      target.searchParams.set("error", "TOKEN_EXPIRED");
-      navigate(target.pathname + target.search);
-      return;
-    }
     state.users[pending.email].verified = true;
-    state.session = pending.email;
     save();
     navigate(pending.returnTo);
   }
@@ -138,6 +136,20 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
       delete state.resets[token];
       state.users[reset.email].password = password;
       if (state.session === reset.email) state.session = null;
+      save();
+      return { ok: true };
+    },
+
+    async readProfile(): Promise<ProfileResult> {
+      if (storage.getItem(FAKE_OFFLINE_KEY)) return { ok: false, error: "network" };
+      if (!state.session) return { ok: false, error: "unknown" };
+      return { ok: true, profile: state.profiles[state.session] ?? null };
+    },
+
+    async saveProfile(profile): Promise<Result> {
+      if (storage.getItem(FAKE_OFFLINE_KEY)) return { ok: false, error: "network" };
+      if (!state.session) return { ok: false, error: "unknown" };
+      state.profiles[state.session] = profile;
       save();
       return { ok: true };
     },

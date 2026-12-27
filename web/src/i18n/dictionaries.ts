@@ -511,8 +511,7 @@ const es = {
   authErrNetwork: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
   authErrRateLimited: "Hiciste muchos intentos seguidos. Espera un minuto e inténtalo de nuevo.",
   authErrUnknown: "Algo salió mal. Inténtalo de nuevo en un momento.",
-  authLinkExpired:
-    "El enlace para confirmar tu correo venció o ya se usó. Ingresa con tu correo y contraseña y te enviaremos uno nuevo.",
+  authEmailConfirmed: "Tu correo quedó confirmado. Ingresa para continuar.",
   authLoading: "Revisando tu sesión…",
   authForgot: "Olvidé mi contraseña",
 
@@ -539,8 +538,7 @@ const es = {
   checkUnverified: "Tu correo aún no está confirmado. Te enviamos un enlace para confirmarlo a esta dirección:",
   checkNotArrived: "El enlace vence en una hora. ¿No llegó? Revisa la carpeta de spam o pide otro. Puedes pedirlo una vez por minuto.",
   checkReset: "Si esta dirección tiene una cuenta, te enviamos un enlace para crear una contraseña nueva:",
-  checkResetNotArrived:
-    "El enlace vence en una hora y sirve una sola vez. Si al abrirlo ves «Sign-in failed», ya no sirve: pide otro aquí. ¿No llegó? Revisa la carpeta de spam. Puedes pedir uno por minuto.",
+  checkResetNotArrived: "Vence en una hora. ¿No llegó o ya no abre? Revisa el spam o pide otro.",
   checkResetResent: "Listo. Si la dirección tiene una cuenta, te enviamos otro enlace.",
   checkResend: "Enviar de nuevo",
   checkResendIn: "Enviar de nuevo en {seconds} s",
@@ -554,6 +552,20 @@ const es = {
   profAccountTitle: "Tu cuenta",
   profAccountSub: "Cierra sesión cuando uses un computador compartido.",
   profLoading: "Cargando tu perfil…",
+  profLead: "Lo que vendes y dónde. Con esto armamos tus oportunidades y tus alertas.",
+  profSearchTitle: "Qué buscas",
+  profSearchSub: "Los mismos filtros de la búsqueda, guardados.",
+  profCategory: "Rubro",
+  profCategoryHint: "Escribe lo que vendes y elige una opción de la lista.",
+  profCategoryMissing: "Falta el rubro: escribe lo que vendes y elige una opción de la lista.",
+  profRegion: "Región",
+  profAmount: "Monto",
+  profLowHint: "Procesos de entidades donde casi siempre se presenta una sola empresa.",
+  profSave: "Guardar perfil",
+  profSaving: "Guardando…",
+  profSaved: "Perfil guardado",
+  profSaveError: "No pudimos guardar tu perfil. Lo que escribiste sigue aquí.",
+  profLoadError: "No pudimos cargar tu perfil.",
 
   privMetaTitle: "Política de privacidad | MiPymes",
   privMetaDescription: "Qué datos guarda MiPymes cuando creas una cuenta, para qué y cómo ejercer tus derechos.",
@@ -562,7 +574,7 @@ const es = {
     "Esta política explica qué datos guarda MiPymes cuando creas una cuenta y para qué, según la Ley 1581 de 2012 de protección de datos personales.",
   privKeepTitle: "Qué guardamos",
   privKeep1: "Tu correo y tu contraseña, que se guarda cifrada, para que puedas ingresar.",
-  privKeep2: "Tu perfil de búsqueda: rubro, región, rango de monto y si quieres ver solo poca competencia.",
+  privKeep2: "Tu perfil de búsqueda: rubro, región, rango de monto, si quieres ver solo poca competencia y el idioma en que lo guardaste.",
   privKeep3: "Si activas las alertas, la fecha del último correo que te enviamos.",
   privKeepNot: "No pedimos datos de tu empresa, documentos ni medios de pago. Buscar en la app no exige cuenta.",
   privWhyTitle: "Para qué",
@@ -577,7 +589,7 @@ const es = {
   privContactTitle: "Contacto",
   privContact:
     "Para consultas o reclamos sobre tus datos, escríbenos a {email}. Como fija la ley, respondemos las consultas en máximo 10 días hábiles y los reclamos en máximo 15.",
-  privUpdated: "Última actualización: 19 de diciembre de 2026.",
+  privUpdated: "Última actualización: 26 de diciembre de 2026.",
 };
 
 export type Dictionary = Record<keyof typeof es, string>;
@@ -1092,8 +1104,7 @@ const en: Dictionary = {
   authErrNetwork: "We couldn't reach the server. Check your connection and try again.",
   authErrRateLimited: "Too many attempts in a row. Wait a minute and try again.",
   authErrUnknown: "Something went wrong. Try again in a moment.",
-  authLinkExpired:
-    "The link to confirm your email expired or was already used. Sign in with your email and password and we'll send you a new one.",
+  authEmailConfirmed: "Your email is confirmed. Sign in to continue.",
   authLoading: "Checking your session…",
   authForgot: "I forgot my password",
 
@@ -1120,8 +1131,7 @@ const en: Dictionary = {
   checkUnverified: "Your email isn't confirmed yet. We sent a link to confirm it to this address:",
   checkNotArrived: "The link expires in an hour. Didn't get it? Check your spam folder or ask for another one. You can ask once a minute.",
   checkReset: "If this address has an account, we sent it a link to set a new password:",
-  checkResetNotArrived:
-    "The link expires in an hour and works once. If it opens a \"Sign-in failed\" page, it no longer works: ask for another one here. Didn't get it? Check your spam folder. You can ask once a minute.",
+  checkResetNotArrived: "It expires in an hour. Didn't get it, or it no longer opens? Check your spam or ask for another one.",
   checkResetResent: "Done. If the address has an account, we sent it another link.",
   checkResend: "Send it again",
   checkResendIn: "Send it again in {seconds} s",
@@ -1135,6 +1145,20 @@ const en: Dictionary = {
   profAccountTitle: "Your account",
   profAccountSub: "Sign out when you use a shared computer.",
   profLoading: "Loading your profile…",
+  profLead: "What you sell and where. We use it to find your opportunities and your alerts.",
+  profSearchTitle: "What you look for",
+  profSearchSub: "The same filters as the search, saved.",
+  profCategory: "Category",
+  profCategoryHint: "Type what you sell and pick an option from the list.",
+  profCategoryMissing: "The category is missing: type what you sell and pick an option from the list.",
+  profRegion: "Region",
+  profAmount: "Amount",
+  profLowHint: "Processes from buyers where a single company almost always bids.",
+  profSave: "Save profile",
+  profSaving: "Saving…",
+  profSaved: "Profile saved",
+  profSaveError: "We couldn't save your profile. What you entered is still here.",
+  profLoadError: "We couldn't load your profile.",
 
   privMetaTitle: "Privacy policy | MiPymes",
   privMetaDescription: "What MiPymes keeps when you create an account, why, and how to exercise your rights.",
@@ -1143,7 +1167,7 @@ const en: Dictionary = {
     "This policy explains what MiPymes keeps when you create an account and why, under Colombia's personal data protection law (Ley 1581 de 2012).",
   privKeepTitle: "What we keep",
   privKeep1: "Your email and your password, stored encrypted, so you can sign in.",
-  privKeep2: "Your search profile: category, region, amount range and whether you want low competition only.",
+  privKeep2: "Your search profile: category, region, amount range, whether you want low competition only and the language you saved it in.",
   privKeep3: "If you turn alerts on, the date of the last email we sent you.",
   privKeepNot: "We don't ask for company details, documents or payment details. Searching the app needs no account.",
   privWhyTitle: "Why",
@@ -1158,7 +1182,7 @@ const en: Dictionary = {
   privContactTitle: "Contact",
   privContact:
     "For questions or complaints about your data, write to {email}. As the law requires, we answer questions within 10 business days and complaints within 15.",
-  privUpdated: "Last updated: December 19, 2026.",
+  privUpdated: "Last updated: December 26, 2026.",
 };
 
 export const dictionaries: Record<Lang, Dictionary> = { es, en };

@@ -1,5 +1,6 @@
 import type { Lang } from "@/i18n/lang";
 import { localePath } from "@/lib/routes";
+import type { SearchProfile } from "./search-profile";
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
@@ -15,7 +16,10 @@ export type AccountError =
   | "rate-limited"
   | "unknown";
 
-export type Result = { ok: true } | { ok: false; error: AccountError };
+type Failure = { ok: false; error: AccountError };
+export type Result = { ok: true } | Failure;
+// null until the account saves its first profile.
+export type ProfileResult = { ok: true; profile: SearchProfile | null } | Failure;
 
 type Credentials = { email: string; password: string };
 
@@ -29,6 +33,9 @@ export interface Account {
   // Answers the same whether or not the address has an account. The emailed link opens returnTo with a token.
   requestPasswordReset(input: { email: string; returnTo: string }): Promise<Result>;
   resetPassword(input: { token: string; password: string }): Promise<Result>;
+  // The signed-in account's own search profile, saved with the page's language.
+  readProfile(): Promise<ProfileResult>;
+  saveProfile(profile: SearchProfile): Promise<Result>;
 }
 
 // The backend client keeps a signed-in session in local storage under this prefix; the fake marks one there too.

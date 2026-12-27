@@ -3,10 +3,10 @@
 import { useEffect, useRef } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { DEPARTMENTS } from "@/lib/departments";
 import { useMotionAllowed } from "@/lib/motion";
 import { localePath } from "@/lib/routes";
 import { CategoryField } from "../search/category-field";
+import { RegionSelect } from "../search/filter-selects";
 
 export function Finder({ lang }: { lang: Lang }) {
   const t = translator(lang);
@@ -71,12 +71,7 @@ export function Finder({ lang }: { lang: Lang }) {
               </div>
               <div className="field">
                 <label htmlFor="finder-r">{t("fieldWhere")}</label>
-                <select id="finder-r" name="r" defaultValue="">
-                  <option value="">{t("allCountry")}</option>
-                  {DEPARTMENTS.map((d) => (
-                    <option key={d}>{d}</option>
-                  ))}
-                </select>
+                <RegionSelect lang={lang} id="finder-r" defaultValue="" />
               </div>
               <button className="btn" type="submit">
                 {t("searchBtn")}

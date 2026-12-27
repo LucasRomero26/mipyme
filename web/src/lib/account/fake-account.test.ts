@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { SESSION_MARKER } from "./account";
-import { createFakeAccount, FAKE_ACCOUNT_KEY, readFakeState } from "./fake-account";
+import { createFakeAccount, FAKE_ACCOUNT_KEY, FAKE_OFFLINE_KEY, readFakeState } from "./fake-account";
 
 class MemoryStorage {
   private items = new Map<string, string>();
@@ -48,22 +48,13 @@ describe("fake account", () => {
     expect(readFakeState(storage).outbox).toHaveLength(2);
   });
 
-  it("verifies through the emailed link, signs in and opens the page the link named", async () => {
+  it("verifies through the emailed link and opens the page it named, signed out", async () => {
     await account().signUp({ email: "Ana@Empresa.co", password: "secreta123", returnTo: "/en/perfil" });
     const { link } = readFakeState(storage).outbox[0];
-    expect(await account(`${ORIGIN}${link}`).currentUser()).toMatchObject({ email: "ana@empresa.co" });
-    expect(visited).toEqual(["/en/perfil"]);
-    expect(await account().currentUser()).toMatchObject({ email: "ana@empresa.co" });
-  });
-
-  it("sends an expired link back to its page with an error and leaves the business signed out", async () => {
-    await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
-    const { link } = readFakeState(storage).outbox[0];
-    const state = readFakeState(storage);
-    for (const code of Object.values(state.codes)) code.expired = true;
-    storage.setItem(FAKE_ACCOUNT_KEY, JSON.stringify(state));
     expect(await account(`${ORIGIN}${link}`).currentUser()).toBeNull();
-    expect(visited).toEqual(["/perfil?error=TOKEN_EXPIRED"]);
+    expect(visited).toEqual(["/en/perfil"]);
+    expect(await account().signIn({ email: "ana@empresa.co", password: "secreta123" })).toEqual({ ok: true });
+    expect(await account().currentUser()).toMatchObject({ email: "ana@empresa.co" });
   });
 
   it("answers a wrong password and an unknown address alike", async () => {
@@ -93,6 +84,7 @@ describe("fake account", () => {
     expect(storage.getItem(SESSION_MARKER)).toBeNull();
     const { link } = readFakeState(storage).outbox[0];
     account(`${ORIGIN}${link}`);
+    await account().signIn({ email: "ana@empresa.co", password: "secreta123" });
     expect(storage.getItem(SESSION_MARKER)).not.toBeNull();
     await account().signOut();
     expect(storage.getItem(SESSION_MARKER)).toBeNull();
@@ -127,6 +119,7 @@ describe("fake account", () => {
           outbox: [],
           codes: {},
           resets: {},
+          profiles: {},
         }),
       );
     });
@@ -171,6 +164,40 @@ describe("fake account", () => {
         ok: false,
         error: "link-expired",
       });
+    });
+  });
+
+  describe("search profile", () => {
+    const profile = { category: "471318", region: "Antioquia", amount: "s", lowOnly: true } as const;
+
+    async function signInAs(email: string) {
+      await account().signUp({ email, password: "secreta123", returnTo: "/perfil" });
+      const { link } = readFakeState(storage).outbox.at(-1)!;
+      account(`${ORIGIN}${link}`);
+      await account().signIn({ email, password: "secreta123" });
+    }
+
+    it("starts empty and keeps the last one saved", async () => {
+      await signInAs("ana@empresa.co");
+      expect(await account().readProfile()).toEqual({ ok: true, profile: null });
+      expect(await account().saveProfile(profile)).toEqual({ ok: true });
+      expect(await account().saveProfile({ ...profile, region: "" })).toEqual({ ok: true });
+      expect(await account().readProfile()).toEqual({ ok: true, profile: { ...profile, region: "" } });
+    });
+
+    it("belongs to its account alone", async () => {
+      await signInAs("ana@empresa.co");
+      await account().saveProfile(profile);
+      await signInAs("beto@empresa.co");
+      expect(await account().readProfile()).toEqual({ ok: true, profile: null });
+    });
+
+    it("can't be reached signed out or without a connection", async () => {
+      expect(await account().saveProfile(profile)).toEqual({ ok: false, error: "unknown" });
+      await signInAs("ana@empresa.co");
+      storage.setItem(FAKE_OFFLINE_KEY, "1");
+      expect(await account().readProfile()).toEqual({ ok: false, error: "network" });
+      expect(await account().saveProfile(profile)).toEqual({ ok: false, error: "network" });
     });
   });
 
