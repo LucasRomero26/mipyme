@@ -8,6 +8,11 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+// Amplify tells browsers to keep these prerendered pages for an hour, so a deployment would stay unseen that long. The
+// pages that read data are left out: their edge cache is what keeps visitors away from the database (ADR 0001).
+const PRERENDERED = "/:lang(en)?/:page(buscar|ciudadana|dejar-alertas|ingresar|nueva-contrasena|perfil|privacidad)";
+const revalidated = [{ key: "Cache-Control", value: "public, max-age=0, s-maxage=3600, must-revalidate" }];
+
 const nextConfig: NextConfig = {
   // Images are already sized for the page; optimizing them on request would wake server compute.
   images: { unoptimized: true },
@@ -22,7 +27,10 @@ const nextConfig: NextConfig = {
   // Spanish and English have separate root layouts, so unmatched URLs need one page outside both.
   experimental: { globalNotFound: true },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: PRERENDERED, headers: revalidated },
+    ];
   },
 };
 
