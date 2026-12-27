@@ -196,6 +196,7 @@ describe("fake account", () => {
       expect(await account().saveProfile(profile)).toEqual({ ok: false, error: "unknown" });
       await signInAs("ana@empresa.co");
       storage.setItem(FAKE_OFFLINE_KEY, "1");
+      await expect(account().currentUser()).rejects.toThrow();
       expect(await account().readProfile()).toEqual({ ok: false, error: "network" });
       expect(await account().saveProfile(profile)).toEqual({ ok: false, error: "network" });
     });

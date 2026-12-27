@@ -25,6 +25,7 @@ type Credentials = { email: string; password: string };
 
 // The only way the screens reach sign-in. Paths are this site's own (returnTo is where an emailed link lands).
 export interface Account {
+  // null when signed out; rejects when the backend could not be asked.
   currentUser(): Promise<AccountUser | null>;
   signUp(input: Credentials & { returnTo: string }): Promise<Result>;
   signIn(input: Credentials): Promise<Result>;
@@ -72,6 +73,34 @@ export function getAccount(lang: Lang): Promise<Account> {
     loaded.set(lang, account);
   }
   return account;
+}
+
+// Kept until the next full page load, which signing in or out always makes, so going back and forth between the
+// search and the details reads the database once (ADR 0008).
+let known: SearchProfile | null | undefined;
+
+// The profile already read or saved on this page load; undefined when there was none to know about yet.
+export const knownProfile = (): SearchProfile | null | undefined => known;
+
+// Neither call rejects: not reaching the backend is one more failure to show.
+export async function readProfile(lang: Lang): Promise<ProfileResult> {
+  try {
+    const result = await (await getAccount(lang)).readProfile();
+    if (result.ok) known = result.profile;
+    return result;
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
+export async function saveProfile(lang: Lang, profile: SearchProfile): Promise<Result> {
+  try {
+    const result = await (await getAccount(lang)).saveProfile(profile);
+    if (result.ok) known = profile;
+    return result;
+  } catch {
+    return { ok: false, error: "network" };
+  }
 }
 
 // Signing out never strands the business on a broken page: if the backend can't be reached, the browser forgets the

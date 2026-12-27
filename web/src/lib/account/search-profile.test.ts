@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseQuery, queryToSearch } from "@/lib/results";
-import { profileToQuery, queryToProfile } from "./search-profile";
+import { filterSearch, isProfileSearch, profileToQuery, queryToProfile } from "./search-profile";
 
 const ofUrl = (search: string) => parseQuery(new URLSearchParams(search));
 
@@ -17,6 +17,18 @@ describe("search profile", () => {
   it("is no profile without a category, even when words were typed", () => {
     expect(queryToProfile(ofUrl("r=Antioquia"))).toBeNull();
     expect(queryToProfile(ofUrl("q=aseo"))).toBeNull();
+  });
+
+  it("carries a search's filters to the profile form, typed words included, without its order or tab", () => {
+    expect(filterSearch(ofUrl("q=aseo&r=Antioquia&orden=valor&tab=planeadas"))).toBe("?q=aseo&r=Antioquia");
+    expect(filterSearch(ofUrl(""))).toBe("");
+  });
+
+  it("knows a search that is the profile's own, whatever its order or tab", () => {
+    const profile = { category: "471318", region: "Antioquia", amount: "", lowOnly: false } as const;
+    expect(isProfileSearch(ofUrl("c=471318&r=Antioquia&orden=valor&tab=planeadas"), profile)).toBe(true);
+    expect(isProfileSearch(ofUrl("c=471318"), profile)).toBe(false);
+    expect(isProfileSearch(ofUrl("c=471318&r=Antioquia&competencia=poca"), profile)).toBe(false);
   });
 
   it("opens the search with the profile applied", () => {

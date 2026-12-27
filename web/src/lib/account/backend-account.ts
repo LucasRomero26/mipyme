@@ -38,7 +38,8 @@ export function createBackendAccount(lang: Lang): Account {
 
   return {
     async currentUser() {
-      const { data } = await backend.auth.getSession();
+      const { data, error } = await backend.auth.getSession();
+      if (error) throw error;
       const user = data.session?.user;
       return user ? { id: user.id, email: user.email ?? "" } : null;
     },

@@ -70,7 +70,7 @@ The one saved search an **account** keeps: a **category**, a region, an amount r
 _Avoid_: saved search, preferences, filters
 
 **My opportunities**:
-The search opened with the **search profile** applied, greeting the business with the **open processes** of its profile published today ("mis oportunidades").
+The search opened with the **search profile** applied, greeting the business with the **open processes** of its profile published in the last 7 days ("mis oportunidades").
 _Avoid_: dashboard, feed
 
 **Alert**:

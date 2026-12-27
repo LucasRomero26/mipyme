@@ -284,7 +284,7 @@ test("a reset link that expired or came incomplete explains itself and offers a 
   await page.goto("/nueva-contrasena");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
   await page.getByRole("button", { name: "Volver a ingresar" }).click();
-  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fbuscar$/);
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fbuscar%3Fperfil%3Dmio$/);
 });
 
 test("a business that never confirmed its email is asked to after setting a new password", async ({ page }) => {

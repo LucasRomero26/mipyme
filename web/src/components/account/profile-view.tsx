@@ -3,24 +3,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { getAccount, type ProfileResult, signOut } from "@/lib/account/account";
-import { isEmailConfirmed, signInPath } from "@/lib/account/return-to";
+import { readProfile, signOut } from "@/lib/account/account";
+import { profileSignInPath } from "@/lib/account/return-to";
+import type { SearchProfile } from "@/lib/account/search-profile";
+import type { Category } from "@/lib/categories-file";
+import { parseQuery, type Query } from "@/lib/results";
 import { RichText } from "../rich-text";
 import { loadCatalogue } from "../search/use-categories";
 import { ProfileForm } from "./profile-form";
+import { ProfileUnavailable } from "./profile-unavailable";
 import { useAccountState } from "./use-account-state";
 
 export function ProfileView({ lang }: { lang: Lang }) {
   const t = translator(lang);
-  const state = useAccountState(lang);
+  const [attempt, setAttempt] = useState(0);
+  const state = useAccountState(lang, attempt);
 
   // A signed-out visit goes to sign in and comes back.
   useEffect(() => {
     if (state.status !== "signed-out") return;
-    const emailConfirmed = isEmailConfirmed(new URLSearchParams(location.search));
-    location.replace(signInPath(lang, location.pathname, { emailConfirmed }));
+    location.replace(profileSignInPath(lang, new URLSearchParams(location.search)));
   }, [state.status, lang]);
 
+  if (state.status === "unavailable") {
+    return (
+      <>
+        <h1>{t("profTitle")}</h1>
+        <ProfileUnavailable lang={lang} onRetry={() => setAttempt((n) => n + 1)} />
+      </>
+    );
+  }
   if (state.status !== "signed-in") {
     return (
       <p className="account-loading" role="status">
@@ -49,18 +61,25 @@ export function ProfileView({ lang }: { lang: Lang }) {
   );
 }
 
+type Loaded =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; profile: SearchProfile | null; draft: Query };
+
 function SavedProfile({ lang }: { lang: Lang }) {
   const t = translator(lang);
-  const [result, setResult] = useState<ProfileResult | null>(null);
-
+  const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const section = useRef<HTMLDivElement>(null);
 
   // The form can't do without the categories, since a profile is saved only with one from the list.
   const load = useCallback(
     () =>
-      Promise.all([getAccount(lang).then((account) => account.readProfile()), loadCatalogue()]).then(
-        ([profile]) => setResult(profile),
-        () => setResult({ ok: false, error: "network" }),
+      Promise.all([readProfile(lang), loadCatalogue()]).then(
+        ([result, { categories }]) => {
+          if (!result.ok) return setLoaded({ status: "error" });
+          setLoaded({ status: "ready", profile: result.profile, draft: readDraft(categories) });
+        },
+        () => setLoaded({ status: "error" }),
       ),
     [lang],
   );
@@ -71,26 +90,28 @@ function SavedProfile({ lang }: { lang: Lang }) {
 
   const retry = () => {
     section.current?.focus();
-    setResult(null);
+    setLoaded({ status: "loading" });
     load();
   };
 
   return (
     <div ref={section} className="saved-profile" tabIndex={-1}>
-      {!result ? (
+      {loaded.status === "loading" ? (
         <p className="account-loading" role="status">
           {t("profLoading")}
         </p>
-      ) : result.ok ? (
-        <ProfileForm lang={lang} profile={result.profile} />
+      ) : loaded.status === "ready" ? (
+        <ProfileForm lang={lang} profile={loaded.profile} draft={loaded.draft} />
       ) : (
-        <div className="save-error" role="alert">
-          <p>{t("profLoadError")}</p>
-          <button type="button" className="btn sm light" onClick={retry}>
-            {t("retry")}
-          </button>
-        </div>
+        <ProfileUnavailable lang={lang} onRetry={retry} />
       )}
     </div>
   );
+}
+
+// The search in the page's address. A category that is not in the list is dropped: a profile with it would never
+// match anything.
+function readDraft(categories: Category[]): Query {
+  const draft = parseQuery(new URLSearchParams(location.search));
+  return categories.some((c) => c.code === draft.category) ? draft : { ...draft, category: "" };
 }

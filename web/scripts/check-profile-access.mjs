@@ -1,15 +1,14 @@
 // Proves on a real backend that each account reaches only its own search profile. Run by hand, in a terminal, before
 // deploying: node scripts/check-profile-access.mjs local|preview
-// It creates two verified test accounts and deletes them at the end, asking before each one. It needs
-// AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY for that backend, and an AWS profile that may manage its users.
+// It creates two verified test accounts and deletes them at the end, asking before each one. It needs Docker running and
+// an AWS profile that may manage the backend's users; local also needs "aws amplifygen3 local run".
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 
 const target = process.argv[2];
-const { AMPLIFY_BACKEND_URL: url, AMPLIFY_BACKEND_PUBLISHABLE_KEY: key } = process.env;
-if (!["local", "preview"].includes(target) || !url || !key || !process.stdin.isTTY) {
-  console.error("Usage, in a terminal and with the backend's URL and key set: check-profile-access.mjs local|preview");
+if (!["local", "preview"].includes(target) || !process.stdin.isTTY) {
+  console.error("Usage, in a terminal: node scripts/check-profile-access.mjs local|preview");
   process.exit(2);
 }
 
@@ -30,6 +29,21 @@ const deleteUser = (user) =>
   execFileSync("aws", ["amplifygen3", ...scope, "backend", "user", "delete", "--email", user.email, ...env], {
     stdio: "inherit",
   });
+
+// The local and the deployed command print results differently, so the count travels inside a word of its own.
+const hasNoProfile = (account) =>
+  amplify(["db", "query", `select 'profiles:' || count(*) as found from ${TABLE} where account_id = '${account}'`])
+    .includes("profiles:0");
+
+function backendAccess() {
+  if (target === "local") return { url: "http://localhost:3001", key: "hpk_v1.local" };
+  const { BackendUrl, PublishableKey } = JSON.parse(amplify(["backend", "info", "--output", "json"]));
+  return { url: BackendUrl, key: PublishableKey };
+}
+
+// Asked for before any account exists, so that a missing table or Docker leaves nothing behind.
+const { url, key } = backendAccess();
+hasNoProfile("nobody");
 
 let failures = 0;
 function check(what, passed, detail) {
@@ -102,8 +116,7 @@ try {
 
   deleteUser(ana);
   created.splice(created.indexOf(ana), 1);
-  const left = amplify(["db", "query", `select count(*) as profiles from ${TABLE} where account_id = '${a.id}'`]);
-  check("deleting the account deletes its profile", /\b0\b/.test(left) && !/\b1\b/.test(left), left);
+  check("deleting the account deletes its profile", hasNoProfile(a.id), "the profile is still there");
 } finally {
   for (const user of created) {
     try {

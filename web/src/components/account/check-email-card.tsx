@@ -46,7 +46,7 @@ export function CheckEmailCard({ lang, email, reason, returnTo, onOtherEmail }: 
       const result =
         reason === "reset"
           ? await account.requestPasswordReset({ email, returnTo: newPasswordPath(lang, email, returnTo) })
-          : await account.resendVerification({ email, returnTo: verifiedLanding(lang) });
+          : await account.resendVerification({ email, returnTo: verifiedLanding(lang, returnTo) });
       if (!result.ok) return setError(result.error);
       setResent(true);
       setUntil(Date.now() + RESEND_WAIT_MS);

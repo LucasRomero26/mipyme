@@ -22,6 +22,11 @@ export function isStale(updatedAt: Date, now: Date, maxAgeMs = DAILY_STALE_AFTER
   return now.getTime() - updatedAt.getTime() > maxAgeMs;
 }
 
+// Days since a day given as YYYY-MM-DD, by Bogotá's calendar.
+export function daysSince(day: string, now: Date): number {
+  return bogotaDayNumber(now) - Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+}
+
 export function daysLeft(deadline: Date, now: Date): number {
   return Math.max(0, bogotaDayNumber(deadline) - bogotaDayNumber(now));
 }

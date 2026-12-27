@@ -132,6 +132,8 @@ header.top .account-link svg { width: 16px; height: 16px; stroke: currentColor; 
 .account-menu .who { padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--slate); overflow-wrap: anywhere; }
 .account-menu a, .account-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; text-align: left; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
 .account-menu a:hover, .account-menu button:hover { background: var(--paper); }
+
+.save-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--red-soft); color: var(--red); font-size: 14px; font-weight: 500; }
 /* Labels are visually hidden rather than removed, so each control keeps its full name for screen readers. The header
    with section links runs out of room first, so it drops the labels and the link to the current section earlier. */
 @media (max-width: 860px) {

@@ -4,6 +4,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { type FormEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { translator, type MessageKey } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
+import { asksForMyOpportunities, countNew, opportunitiesPath } from "@/lib/account/my-opportunities";
+import { signInPath } from "@/lib/account/return-to";
+import { isProfileSearch, profileSearch } from "@/lib/account/search-profile";
 import { formatDayMonth, formatInt, formatTime } from "@/lib/format";
 import { type Competition, decodeEntityIndicators, ENTITY_INDICATORS_URL } from "@/lib/entity-indicators-file";
 import { dayRelation, isStale, WEEKLY_STALE_AFTER_MS } from "@/lib/freshness";
@@ -26,14 +29,17 @@ import {
 } from "@/lib/results";
 import { inTown, regionPlaces, townsOnMap } from "@/lib/results-map";
 import { useNow } from "@/lib/use-now";
+import { ProfileUnavailable } from "../account/profile-unavailable";
 import { MapIcon, SearchIcon, WarnIcon } from "../icons";
 import { ResultsMap } from "../map/results-map";
 import { CategoryField } from "../search/category-field";
 import { AmountSelect, amountLabel, RegionSelect } from "../search/filter-selects";
 import { categoryLabel, useCategories } from "../search/use-categories";
 import { countLabel, TAB_TEXT } from "./labels";
+import { OpportunitiesGreeting, SaveSearchInvite } from "./my-opportunities";
 import { ResultList, ResultsError, ResultsSkeleton } from "./result-list";
 import { useDataFile } from "./use-data-file";
+import { type MyProfile, useMyProfile } from "./use-my-profile";
 
 const EMPTY_STATE_SUGGESTIONS = 3;
 const SORTS: Sort[] = ["due", "value", "competition"];
@@ -54,14 +60,42 @@ const readPlannedPurchases = (file: PlannedPurchasesFile) => ({
 
 export function ResultsFromUrl({ lang }: { lang: Lang }) {
   const params = useSearchParams();
+  const pathname = usePathname();
   const search = params.toString();
-  const query = useMemo(() => parseQuery(new URLSearchParams(search)), [search]);
-  useEffect(() => rememberSearch(search ? `?${search}` : ""), [search]);
-  return <Results lang={lang} query={query} />;
+  const asked = useMemo(() => parseQuery(new URLSearchParams(search)), [search]);
+  const { retry, ...mine } = useMyProfile(lang);
+  const wantsMine = asksForMyOpportunities(params);
+  // If the profile can't be read, the whole search is still useful under the error.
+  const query = wantsMine && mine.status !== "error" ? null : asked;
+  const profile = mine.status === "ready" ? mine.profile : null;
+
+  useEffect(() => {
+    if (!wantsMine) return;
+    if (mine.status === "signed-out") location.replace(signInPath(lang, opportunitiesPath(lang)));
+    if (mine.status !== "ready") return;
+    window.history.replaceState(null, "", pathname + (profile ? profileSearch(profile) : ""));
+  }, [wantsMine, mine.status, profile, pathname, lang]);
+
+  useEffect(() => {
+    if (!wantsMine) rememberSearch(search ? `?${search}` : "");
+  }, [wantsMine, search]);
+
+  return (
+    <Results lang={lang} query={query} mine={mine} onRetryMine={wantsMine && mine.status === "error" ? retry : undefined} />
+  );
 }
 
-// query is null while the prerendered page waits for the browser to read the URL.
-export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
+type ResultsProps = {
+  lang: Lang;
+  // null while the prerendered page waits for the browser to read the URL, or for the profile the URL asks for.
+  query: Query | null;
+  // Missing in the prerendered page.
+  mine?: MyProfile;
+  // Given when the URL asks for the profile and it couldn't be read.
+  onRetryMine?: () => void;
+};
+
+export function Results({ lang, query, mine, onRetryMine }: ResultsProps) {
   const t = translator(lang);
   const pathname = usePathname();
   const current = query ?? DEFAULT_QUERY;
@@ -69,9 +103,11 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
   // Planned purchases come one sector at a time, so that tab needs a category (ADR 0004).
   const sector = current.category.slice(0, 2);
   const needsCategory = tab === "planned" && !sector;
-  const open = useDataFile(OPEN_PROCESSES_URL, readOpenProcesses, query !== null);
-  const planned = useDataFile(plannedPurchasesUrl(sector), readPlannedPurchases, query !== null && !!sector);
-  const indicators = useDataFile(ENTITY_INDICATORS_URL, decodeEntityIndicators, query !== null);
+  // The downloads don't wait for the profile, so a signed-in search is as fast as any other.
+  const inBrowser = mine !== undefined;
+  const open = useDataFile(OPEN_PROCESSES_URL, readOpenProcesses, inBrowser);
+  const planned = useDataFile(plannedPurchasesUrl(sector), readPlannedPurchases, inBrowser && !!sector);
+  const indicators = useDataFile(ENTITY_INDICATORS_URL, decodeEntityIndicators, inBrowser);
   const now = useNow();
   const nowMs = now?.getTime();
   const [editing, setEditing] = useState(false);
@@ -179,6 +215,8 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
     if (form.current) search(form.current, category);
   };
 
+  const noProfile = mine?.status === "ready" && !mine.profile;
+  const isMine = mine?.status === "ready" && !!mine.profile && isProfileSearch(current, mine.profile);
   const region = current.region || t("allCountry");
   const summaryDetail = [region, current.amount && amountLabel(current.amount, lang)].filter(Boolean).join(" · ");
   const count = found ? countLabel(tab, found.length, lang) : "";
@@ -265,6 +303,16 @@ export function Results({ lang, query }: { lang: Lang; query: Query | null }) {
       </section>
 
       <div className="wrap">
+        {onRetryMine && <ProfileUnavailable lang={lang} onRetry={onRetryMine} />}
+        {query && isMine && (
+          <OpportunitiesGreeting
+            lang={lang}
+            query={current}
+            categoryLabel={chosenLabel}
+            newCount={foundOpen && now ? countNew(foundOpen, now) : null}
+          />
+        )}
+        {query && noProfile && <SaveSearchInvite lang={lang} query={current} />}
         <div className="toolbar">
           <div className="tabs" role="tablist" aria-label={t("resultKinds")} onKeyDown={onTabKey}>
             {TABS.map((kind) => (

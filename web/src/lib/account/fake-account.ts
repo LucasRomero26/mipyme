@@ -10,7 +10,7 @@ import {
 import type { SearchProfile } from "./search-profile";
 
 export const FAKE_ACCOUNT_KEY = "mipyme.fake-account";
-// While a test keeps this key set, reading and saving the profile fail as they do without a connection.
+// While a test keeps this key set, reading the session or the profile, and saving it, fail as they do offline.
 export const FAKE_OFFLINE_KEY = "mipyme.fake-offline";
 
 type FakeUser = { id: string; password: string; verified: boolean };
@@ -71,6 +71,7 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
 
   return {
     async currentUser(): Promise<AccountUser | null> {
+      if (storage.getItem(FAKE_OFFLINE_KEY)) throw new Error("offline");
       const email = state.session;
       return email ? { id: state.users[email].id, email } : null;
     },

@@ -1,23 +1,41 @@
 "use client";
 
+import Link from "next/link";
 import { type FormEvent, useRef, useState } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
-import { getAccount } from "@/lib/account/account";
-import { queryToProfile, type SearchProfile } from "@/lib/account/search-profile";
-import { LOW_ONLY_PARAM, LOW_ONLY_VALUE, parseQuery } from "@/lib/results";
+import { saveProfile } from "@/lib/account/account";
+import {
+  filterSearch,
+  profileSearch,
+  profileToQuery,
+  queryToProfile,
+  type SearchProfile,
+} from "@/lib/account/search-profile";
+import { LOW_ONLY_PARAM, LOW_ONLY_VALUE, parseQuery, type Query } from "@/lib/results";
+import { localePath } from "@/lib/routes";
 import { CheckIcon } from "../icons";
 import { CategoryField } from "../search/category-field";
 import { AmountSelect, RegionSelect } from "../search/filter-selects";
 
 type Status = "idle" | "no-category" | "saving" | "saved" | "failed";
 
-export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProfile | null }) {
+type Props = {
+  lang: Lang;
+  profile: SearchProfile | null;
+  // The search the business comes from: it fills the form while there is no saved profile.
+  draft: Query;
+};
+
+export function ProfileForm({ lang, profile, draft }: Props) {
   const t = translator(lang);
   const category = useRef<HTMLInputElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
   const editedSinceSubmit = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [stored, setStored] = useState(profile);
+  const initial = profile ? profileToQuery(profile) : draft;
+  const fromSearch = !stored && filterSearch(draft) !== "";
   const noCategory = status === "no-category";
   const saving = status === "saving";
 
@@ -35,14 +53,11 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
     }
     editedSinceSubmit.current = false;
     setStatus("saving");
-    try {
-      const result = await (await getAccount(lang)).saveProfile(next);
-      // What was changed during the save is not saved yet, so it must not read as if it were.
-      const done = editedSinceSubmit.current ? "idle" : "saved";
-      setStatus(result.ok ? done : "failed");
-    } catch {
-      setStatus("failed");
-    }
+    const result = await saveProfile(lang, next);
+    if (!result.ok) return setStatus("failed");
+    setStored(next);
+    // What was changed during the save is not saved yet, so it must not read as if it were.
+    setStatus(editedSinceSubmit.current ? "idle" : "saved");
   }
 
   const edited = () => {
@@ -54,7 +69,7 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
     <form className="profile-form" onSubmit={submit} onChange={edited} noValidate>
       <section className="account-card" aria-labelledby="profile-search-title">
         <h2 id="profile-search-title">{t("profSearchTitle")}</h2>
-        <p className="sub">{t("profSearchSub")}</p>
+        <p className="sub">{t(fromSearch ? "profFromSearch" : "profSearchSub")}</p>
         <div className="field">
           <label htmlFor="profile-category">{t("profCategory")}</label>
           <CategoryField
@@ -62,8 +77,8 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
             id="profile-category"
             inputRef={category}
             placeholder={t("fieldWhatPh")}
-            defaultText=""
-            defaultCategory={profile?.category ?? ""}
+            defaultText={initial.q}
+            defaultCategory={initial.category}
             onPick={edited}
             describedBy="profile-category-hint"
             invalid={noCategory}
@@ -75,11 +90,11 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
         <div className="field-pair">
           <div className="field">
             <label htmlFor="profile-region">{t("profRegion")}</label>
-            <RegionSelect lang={lang} id="profile-region" defaultValue={profile?.region ?? ""} />
+            <RegionSelect lang={lang} id="profile-region" defaultValue={initial.region} />
           </div>
           <div className="field">
             <label htmlFor="profile-amount">{t("profAmount")}</label>
-            <AmountSelect lang={lang} id="profile-amount" defaultValue={profile?.amount ?? ""} />
+            <AmountSelect lang={lang} id="profile-amount" defaultValue={initial.amount} />
           </div>
         </div>
         <label className="switch">
@@ -92,7 +107,7 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
             role="switch"
             name={LOW_ONLY_PARAM}
             value={LOW_ONLY_VALUE}
-            defaultChecked={profile?.lowOnly}
+            defaultChecked={initial.lowOnly}
             aria-label={t("lowOnly")}
             aria-describedby="profile-low-hint"
           />
@@ -118,6 +133,11 @@ export function ProfileForm({ lang, profile }: { lang: Lang; profile: SearchProf
         >
           {t(saving ? "profSaving" : "profSave")}
         </button>
+        {stored && (
+          <Link className="btn light" href={localePath(lang, "/buscar") + profileSearch(stored)}>
+            {t("oppSee")}
+          </Link>
+        )}
         <p className="saved" role="status">
           {status === "saved" && (
             <>

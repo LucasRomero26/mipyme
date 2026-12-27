@@ -1,7 +1,12 @@
 import type { Lang } from "@/i18n/lang";
+import { parseQuery } from "@/lib/results";
 import { localePath } from "@/lib/routes";
+import { opportunitiesPath } from "./my-opportunities";
+import { filterSearch } from "./search-profile";
 
 const SIGN_IN = /^(\/en)?\/(ingresar|nueva-contrasena)(?=[/?#]|$)/;
+const BARE_SEARCH = /^(\/en)?\/buscar$/;
+const HOLDS_A_SEARCH = /^(\/en)?\/(buscar|perfil)$/;
 const PROBE_ORIGIN = "https://this-site.invalid";
 
 // The pages for getting in: signing in and setting a new password. Signing in never returns to one of them.
@@ -9,10 +14,10 @@ export function isSignInPath(path: string): boolean {
   return SIGN_IN.test(path);
 }
 
-// Where to go after signing in: a path on this site, never the sign-in page, else the search. The target is resolved
+// Where to go after signing in: a path on this site, never the sign-in page, else my opportunities. The target is resolved
 // the way a browser would, since URL parsing drops tabs and newlines and so turns "/\t/host" into another origin.
 export function returnPath(target: string | null, lang: Lang): string {
-  const fallback = localePath(lang, "/buscar");
+  const fallback = opportunitiesPath(lang);
   if (!target?.startsWith("/")) return fallback;
   let url: URL;
   try {
@@ -21,7 +26,9 @@ export function returnPath(target: string | null, lang: Lang): string {
     return fallback;
   }
   const path = url.pathname + url.search + url.hash;
-  if (url.origin !== PROBE_ORIGIN || isSignInPath(path)) return fallback;
+  // Resolving "/.//host" leaves "//host", which a browser would then open as another site.
+  if (url.origin !== PROBE_ORIGIN || path.startsWith("//")) return fallback;
+  if (isSignInPath(path) || BARE_SEARCH.test(path)) return fallback;
   return path;
 }
 
@@ -61,11 +68,32 @@ export function readSignInRequest(params: URLSearchParams, lang: Lang): SignInRe
   };
 }
 
-// Where a verification link lands: the profile, so the business saves its search right away. The backend confirms the
-// address without signing the business in, so the profile sends it on to sign in and says the email is confirmed.
-export const verifiedLanding = (lang: Lang): string => `${localePath(lang, "/perfil")}?${EMAIL_PARAM}=${EMAIL_CONFIRMED}`;
+// My profile, its form filled with a search's filters until a profile is saved.
+export function profilePath(lang: Lang, search = ""): string {
+  return localePath(lang, "/perfil") + search;
+}
 
-export const isEmailConfirmed = (params: URLSearchParams): boolean => params.get(EMAIL_PARAM) === EMAIL_CONFIRMED;
+// Where a verification link lands: the profile, filled with the search the business signed up from, if any. The
+// backend confirms the address without signing the business in, so the profile sends it on to sign in and says the
+// email is confirmed.
+export function verifiedLanding(lang: Lang, returnTo: string): string {
+  const from = new URL(returnTo, PROBE_ORIGIN);
+  const params = new URLSearchParams({ [EMAIL_PARAM]: EMAIL_CONFIRMED });
+  if (HOLDS_A_SEARCH.test(from.pathname)) {
+    for (const [name, value] of new URLSearchParams(filterSearch(parseQuery(from.searchParams)))) params.set(name, value);
+  }
+  return profilePath(lang, `?${params}`);
+}
+
+// Where a signed-out visit to the profile goes, to come back with the same filters.
+export function profileSignInPath(lang: Lang, params: URLSearchParams): string {
+  const from = profilePath(lang, filterSearch(parseQuery(params)));
+  return signInPath(lang, from, { emailConfirmed: isEmailConfirmed(params) });
+}
+
+function isEmailConfirmed(params: URLSearchParams): boolean {
+  return params.get(EMAIL_PARAM) === EMAIL_CONFIRMED;
+}
 
 // Where a password-reset email's link opens. The address travels in the fragment, which browsers never send to a
 // server, so the page can sign the business in after the change on whatever device opens the link, and go on to

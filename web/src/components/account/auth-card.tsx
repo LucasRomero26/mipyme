@@ -129,7 +129,7 @@ function AuthForm({ lang, mode, email, onEmail, returnTo, onCheckEmail }: FormPr
     try {
       const account = await getAccount(lang);
       if (signUp) {
-        const result = await account.signUp({ email: address, password, returnTo: verifiedLanding(lang) });
+        const result = await account.signUp({ email: address, password, returnTo: verifiedLanding(lang, returnTo) });
         if (result.ok) return onCheckEmail({ email: address, reason: "sent" });
         setError(result.error);
       } else {

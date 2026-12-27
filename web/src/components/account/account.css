@@ -84,7 +84,6 @@ main.account-page {
   .switch input:checked { background: var(--green); }
   .switch input:checked::after { translate: 20px 0; }
 
-  .save-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--red-soft); color: var(--red); font-size: 14px; font-weight: 500; }
   .saved { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--green-ink); }
 }
 
