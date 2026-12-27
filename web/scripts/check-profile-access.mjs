@@ -1,15 +1,15 @@
-// Proves on a real backend that each account reaches only its own search profile. Run by hand, in a terminal:
+// Proves on a real backend that each account reaches only its own search profile, and can delete itself:
 // node scripts/check-profile-access.mjs local|preview
-// It creates two verified test accounts. The first deletes itself the way the app does; the second is deleted at the
-// end, asking first. It needs Docker running, an AWS profile that may manage the backend's users, and the app with its
-// account route: already deployed for preview, or "aws amplifygen3 local run" for local.
+// It creates two verified test accounts, which delete themselves through the app at the end, and names any that is left.
+// It needs Docker running, an AWS profile that may create the backend's users, and the app with its account route:
+// already deployed for preview, or "aws amplifygen3 local run" for local.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 
 const target = process.argv[2];
-if (!["local", "preview"].includes(target) || !process.stdin.isTTY) {
-  console.error("Usage, in a terminal: node scripts/check-profile-access.mjs local|preview");
+if (!["local", "preview"].includes(target)) {
+  console.error("Usage: node scripts/check-profile-access.mjs local|preview");
   process.exit(2);
 }
 
@@ -27,10 +27,8 @@ const amplify = (args, input) =>
   });
 const createUser = (user) =>
   amplify(["backend", "user", "create", "--email", user.email, "--email-verified"], user.password);
-const deleteUser = (user) =>
-  execFileSync("aws", ["amplifygen3", ...scope, "backend", "user", "delete", "--email", user.email, ...env], {
-    stdio: "inherit",
-  });
+const deleteOwn = (token) =>
+  fetch(`${APP}/api/account`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } });
 
 // The local and the deployed command print results differently, so the count travels inside a word of its own.
 const hasNoProfile = (account) =>
@@ -64,6 +62,11 @@ async function signIn(user) {
   const { data, error } = await client.auth.signIn.email({ email: user.email, password: user.password });
   if (error) throw new Error(`Sign-in failed: ${error.message}`);
   return { client, id: data.session.user.id, token: data.session.access_token };
+}
+
+async function isGone(user) {
+  const { error } = await createClient(url, key).auth.signIn.email({ email: user.email, password: user.password });
+  return error?.code === "INVALID_EMAIL_OR_PASSWORD";
 }
 
 const run = Date.now();
@@ -116,26 +119,20 @@ try {
   r = await a.client.from(TABLE).select();
   check("the profile is still its owner's, unchanged", r.data?.length === 1 && r.data[0].category === PROFILE.category, r);
 
-  const deleteOwn = (token) =>
-    fetch(`${APP}/api/account`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } });
   r = await deleteOwn("forged");
   check("the app deletes nobody for a forged session", r.status === 401, r.status);
   r = await deleteOwn(a.token);
   check("an account deletes itself through the app", r.status === 204, r.status);
-  r = await createClient(url, key).auth.signIn.email({ email: ana.email, password: ana.password });
-  const gone = r.error?.code === "INVALID_EMAIL_OR_PASSWORD";
-  check("a deleted account can't sign in", gone, r.error);
-  if (gone) created.splice(created.indexOf(ana), 1);
+  check("a deleted account can't sign in", await isGone(ana));
   r = await b.client.from(TABLE).select();
   check("the other account and its profile stay", r.data?.length === 1, r);
   check("deleting the account deletes its profile", hasNoProfile(a.id), "the profile is still there");
 } finally {
   for (const user of created) {
-    try {
-      deleteUser(user);
-    } catch {
-      console.error(`Could not delete the test account ${user.email}: delete it by hand`);
-    }
+    if (await isGone(user)) continue;
+    await signIn(user).then(({ token }) => deleteOwn(token)).catch(() => null);
+    const gone = await isGone(user);
+    check(`the test account ${user.email} is gone`, gone, "delete it by hand");
   }
 }
 
