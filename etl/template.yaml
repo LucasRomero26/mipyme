@@ -15,6 +15,11 @@ Parameters:
   DatosGovAppToken:
     Type: String
     NoEcho: true
+  UnsubscribeSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Signs the links that stop alerts; the same value as the web app's UNSUBSCRIBE_SECRET in this environment.
   AlertEmail:
     Type: String
     Default: ""
@@ -77,6 +82,7 @@ Resources:
           AMPLIFY_ENV: !Ref EnvironmentName
           AMPLIFY_BRANCH: !Ref BranchName
           DATOS_GOV_APP_TOKEN: !Ref DatosGovAppToken
+          UNSUBSCRIBE_SECRET: !Ref UnsubscribeSecret
       Policies:
         - Version: "2012-10-17"
           Statement:

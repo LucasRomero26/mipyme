@@ -2,6 +2,7 @@ import { createClient } from "@aws-amplifygen3/backend-client-js";
 import type { Lang } from "@/i18n/lang";
 import { type Account, type AccountError, AUTH_STORAGE_KEY, type Result } from "./account";
 import type { SearchProfile } from "./search-profile";
+import { STOP_ALERTS_URL, stopLinkSearch } from "./stop-alerts";
 
 type BackendError = { code?: string; status?: number } | null;
 
@@ -101,6 +102,12 @@ export function createBackendAccount(lang: Lang): Account {
         headers: { authorization: `Bearer ${data.session.access_token}` },
       });
       if (response.status === 401) return { ok: false, error: "signed-out" };
+      return toResult(response.ok ? null : { status: response.status });
+    },
+
+    async stopAlerts(link) {
+      const response = await fetch(STOP_ALERTS_URL + stopLinkSearch(link), { method: "POST" });
+      if (response.status === 400) return { ok: false, error: "invalid-link" };
       return toResult(response.ok ? null : { status: response.status });
     },
   };

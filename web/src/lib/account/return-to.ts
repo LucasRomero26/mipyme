@@ -5,6 +5,7 @@ import { opportunitiesPath } from "./my-opportunities";
 import { filterSearch } from "./search-profile";
 
 const SIGN_IN = /^(\/en)?\/(ingresar|nueva-contrasena)(?=[/?#]|$)/;
+const STOP_ALERTS = /^(\/en)?\/dejar-alertas(?=[/?#]|$)/;
 const BARE_SEARCH = /^(\/en)?\/buscar$/;
 const HOLDS_A_SEARCH = /^(\/en)?\/(buscar|perfil)$/;
 const PROBE_ORIGIN = "https://this-site.invalid";
@@ -31,6 +32,8 @@ export function returnPath(target: string | null, lang: Lang): string {
   if (isSignInPath(path) || BARE_SEARCH.test(path)) return fallback;
   // Whoever signs in next has not deleted their account.
   if (isAccountDeleted(url.searchParams)) return profilePath(lang);
+  // Alerts are switched back on in the profile, and the signed link to stop them has done its work.
+  if (STOP_ALERTS.test(path)) return profilePath(lang);
   return path;
 }
 
@@ -49,7 +52,7 @@ export function signInPath(lang: Lang, from: string, { mode = "sign-in", emailCo
   if (modeParam) params.set("modo", modeParam);
   if (emailConfirmed) params.set(EMAIL_PARAM, EMAIL_CONFIRMED);
   // Signing in from the home page opens the search rather than the home page again.
-  if (from !== "/" && from !== "/en") params.set("volver", from);
+  if (from !== "/" && from !== "/en") params.set("volver", STOP_ALERTS.test(from) ? profilePath(lang) : from);
   const query = params.toString();
   return localePath(lang, "/ingresar") + (query ? `?${query}` : "");
 }

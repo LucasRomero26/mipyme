@@ -13,6 +13,9 @@ export const FAKE_ACCOUNT_KEY = "mipyme.fake-account";
 // While a test keeps this key set, reading the session or the profile, and saving it, fail as they do offline.
 export const FAKE_OFFLINE_KEY = "mipyme.fake-offline";
 
+// The only signature the fake takes for a link that stops alerts.
+export const FAKE_SIGNATURE = "signed";
+
 type FakeUser = { id: string; password: string; verified: boolean };
 type FakeEmail = { to: string; kind: "verify" | "reset"; link: string };
 type FakeCode = { email: string; returnTo: string };
@@ -163,6 +166,15 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
       delete state.users[state.session];
       delete state.profiles[state.session];
       state.session = null;
+      save();
+      return { ok: true };
+    },
+
+    async stopAlerts({ account, signature }): Promise<Result> {
+      if (storage.getItem(FAKE_OFFLINE_KEY)) return { ok: false, error: "network" };
+      if (signature !== FAKE_SIGNATURE) return { ok: false, error: "invalid-link" };
+      const email = Object.keys(state.users).find((key) => state.users[key].id === account);
+      if (email && state.profiles[email]) state.profiles[email].alerts = false;
       save();
       return { ok: true };
     },

@@ -6,6 +6,7 @@ from urllib.parse import quote, urlencode
 from mipyme_etl.alerts import AMOUNTS, Alert, Email, Lang, Profile
 from mipyme_etl.open_processes import OpenProcess
 from mipyme_etl.secop import BOGOTA
+from mipyme_etl.stop_link import stop_links
 
 MAX_PROCESSES = 10
 
@@ -42,7 +43,8 @@ TEXT = {
         "detail": "Ver detalle",
         "see_all": "Ver todas mis oportunidades",
         "why": "Recibes este correo porque activaste las alertas en Oportunidades MiPymes.",
-        "manage": "Editar mi perfil o apagar las alertas",
+        "stop": "Dejar de recibir alertas",
+        "edit": "Editar mi perfil",
         "source": "Fuente: Colombia Compra Eficiente – SECOP II, datos.gov.co.",
         "requirements": "Los requisitos para ofertar están en los pliegos de cada proceso.",
     },
@@ -77,7 +79,8 @@ TEXT = {
         "detail": "See details",
         "see_all": "See all my opportunities",
         "why": "You get this email because you turned alerts on in Oportunidades MiPymes.",
-        "manage": "Edit my profile or turn alerts off",
+        "stop": "Stop alerts",
+        "edit": "Edit my profile",
         "source": "Source: Colombia Compra Eficiente – SECOP II, datos.gov.co.",
         "requirements": "The requirements to bid are in each process's documents.",
     },
@@ -85,11 +88,17 @@ TEXT = {
 
 
 def write_email(
-    alert: Alert, levels: dict[str, str], category_names: dict[str, dict[Lang, str]], site: str, now: datetime
+    alert: Alert,
+    levels: dict[str, str],
+    category_names: dict[str, dict[Lang, str]],
+    site: str,
+    secret: str,
+    now: datetime,
 ) -> Email:
     """The alert in its profile's language.
 
     levels holds each entity's competition level by its code, and category_names each category's name by language.
+    secret signs the link that stops the alerts.
     """
     profile = alert.profile
     text = TEXT[profile.lang]
@@ -102,17 +111,20 @@ def write_email(
     if count > MAX_PROCESSES:
         lead += " " + text["newest"].format(n=MAX_PROCESSES)
     base = site + ("" if profile.lang == "es" else "/en")
+    stop = stop_links(profile, site, secret)
     parts = {
         "title": text["title" + form].format(n=count),
         "lead": lead,
         "items": [_item(p, levels, profile.lang, base, now) for p in alert.processes[:MAX_PROCESSES]],
         "search_url": base + "/buscar?" + _search(profile),
+        "stop_url": stop.page,
         "profile_url": base + "/perfil",
     }
     return Email(
         subject=text["subject" + form].format(n=count, category=category, region=region),
         text=_plain(parts, text),
         html=_html(parts, text, profile.lang),
+        unsubscribe_url=stop.one_click,
     )
 
 
@@ -204,7 +216,7 @@ def _plain(parts: dict, text: dict[str, str]) -> str:
             parts["lead"],
             *items,
             f"{text['see_all']}: {parts['search_url']}",
-            f"{text['why']}\n{text['manage']}: {parts['profile_url']}",
+            f"{text['why']}\n{text['stop']}: {parts['stop_url']}\n{text['edit']}: {parts['profile_url']}",
             f"{text['source']} {text['requirements']}",
         ]
     )
@@ -242,7 +254,8 @@ border-radius:999px;background:#17212B;color:#FFFFFF;font-size:15px;font-weight:
 {escape(text["see_all"])}</a></p>
 </div>
 <div style="padding:18px 24px;border-top:1px solid #E3E8ED;font-size:12px;color:#5B6B7A;line-height:1.6">
-{escape(text["why"])} <a href="{escape(parts["profile_url"])}" style="{_LINK}">{escape(text["manage"])}</a><br>
+{escape(text["why"])} <a href="{escape(parts["stop_url"])}" style="{_LINK}">{escape(text["stop"])}</a> · \
+<a href="{escape(parts["profile_url"])}" style="{_LINK}">{escape(text["edit"])}</a><br>
 {escape(text["source"])} {escape(text["requirements"])}
 </div>
 </div>

@@ -7,9 +7,12 @@ from mipyme_etl import alerts
 from mipyme_etl.alert_email import TEXT, write_email
 from mipyme_etl.alerts import Profile, build_alerts, new_processes
 from mipyme_etl.daily import build_daily
-from mipyme_etl.ses import deliver
+from mipyme_etl.ses import deliver, send
 
 SITE = "https://mipymes.example"
+# The signature was computed with openssl; the web app's tests expect the same one.
+SECRET = "0123456789abcdef0123456789abcdef"
+USER_1_SIGNATURE = "MvOOYiJy5_zVOVWGgwCShwYIHz9yngrkxnVy6u-9Bwc"
 PROFILE = Profile(
     account="a1",
     email="ana@empresa.example",
@@ -97,7 +100,7 @@ NAMES = {"471317": {"es": "Suministros para aseos", "en": "Restroom supplies"}}
 
 def email_for(rows: list[dict], who: Profile = PROFILE, levels: dict | None = None):
     [alert] = alerts_for(rows, who, levels=levels)
-    return write_email(alert, levels or {}, NAMES, SITE, NOW)
+    return write_email(alert, levels or {}, NAMES, SITE, SECRET, NOW)
 
 
 def many(count: int) -> list[dict]:
@@ -224,6 +227,32 @@ def test_what_secop_publishes_cannot_add_markup_to_the_email():
     assert "&lt;img" in email.html
 
 
+@pytest.mark.parametrize(("lang", "page"), [("es", f"{SITE}/dejar-alertas"), ("en", f"{SITE}/en/dejar-alertas")])
+def test_every_alert_links_to_stop_them_signed_for_its_account(lang, page):
+    email = email_for([process()], profile(account="user-1", lang=lang))
+    link = f"cuenta=user-1&firma={USER_1_SIGNATURE}"
+    assert f"{page}?{link}" in email.text
+    assert f"{page}?{link}" in email.html.replace("&amp;", "&")
+    assert email.unsubscribe_url == f"{SITE}/api/alerts/stop?{link}&idioma={lang}"
+
+
+def test_the_email_client_can_unsubscribe_in_one_click(monkeypatch):
+    requests = []
+
+    class FakeSes:
+        def send_email(self, **request):
+            requests.append(request)
+
+    monkeypatch.setattr("mipyme_etl.ses.boto3.client", lambda *args, **kwargs: FakeSes())
+    email = email_for([process()])
+    send("ana@empresa.example", email)
+    headers = {h["Name"]: h["Value"] for h in requests[0]["Content"]["Simple"]["Headers"]}
+    assert headers == {
+        "List-Unsubscribe": f"<{email.unsubscribe_url}>",
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }
+
+
 def test_every_text_exists_in_both_languages():
     assert TEXT["es"].keys() == TEXT["en"].keys()
 
@@ -244,7 +273,7 @@ def test_one_failed_send_is_counted_and_does_not_stop_the_others(capsys):
     built = build_alerts(build_daily([process()], NOW).open_processes, people, {})
     sender, recorded = FakeSender(failing="a2@empresa.example"), []
 
-    result = deliver(built, lambda alert: write_email(alert, {}, NAMES, SITE, NOW), sender, recorded.append)
+    result = deliver(built, lambda alert: write_email(alert, {}, NAMES, SITE, SECRET, NOW), sender, recorded.append)
 
     assert result == {"matched": 3, "sent": 2, "failed": 1}
     assert sender.sent == ["a1@empresa.example", "a3@empresa.example"]
@@ -257,7 +286,7 @@ def test_an_alert_that_went_out_counts_as_sent_even_if_its_date_could_not_be_rec
         raise ConnectionError("the database went away")
 
     built = alerts_for([process()])
-    result = deliver(built, lambda alert: write_email(alert, {}, NAMES, SITE, NOW), FakeSender(), broken_record)
+    result = deliver(built, lambda alert: write_email(alert, {}, NAMES, SITE, SECRET, NOW), FakeSender(), broken_record)
     assert result == {"matched": 1, "sent": 1, "failed": 0}
 
 

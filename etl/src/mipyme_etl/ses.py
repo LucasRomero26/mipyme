@@ -25,6 +25,11 @@ def send(to: str, email: Email) -> None:
             "Simple": {
                 "Subject": content(email.subject),
                 "Body": {"Text": content(email.text), "Html": content(email.html)},
+                # Both headers together make the email client's unsubscribe button work in one click (RFC 8058).
+                "Headers": [
+                    {"Name": "List-Unsubscribe", "Value": f"<{email.unsubscribe_url}>"},
+                    {"Name": "List-Unsubscribe-Post", "Value": "List-Unsubscribe=One-Click"},
+                ],
             }
         },
     )

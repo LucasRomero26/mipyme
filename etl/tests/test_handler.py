@@ -56,6 +56,7 @@ class FakeDatabase:
 
     def __init__(self, monkeypatch, profiles):
         self.recorded = []
+        monkeypatch.setenv("UNSUBSCRIBE_SECRET", "0123456789abcdef0123456789abcdef")
         monkeypatch.setattr(amplify, "relay_conninfo", lambda target: "")
         monkeypatch.setattr(amplify, "site_url", lambda target: "https://mipymes.example")
         monkeypatch.setattr(run.psycopg, "connect", lambda *args, **kwargs: nullcontext())
@@ -88,6 +89,7 @@ def test_alerts_that_cannot_run_are_reported_without_failing_the_load(monkeypatc
     def unreachable(target):
         raise ConnectionError("no relay")
 
+    monkeypatch.setenv("UNSUBSCRIBE_SECRET", "0123456789abcdef0123456789abcdef")
     monkeypatch.setattr(amplify, "relay_conninfo", unreachable)
     result = run.send_alerts(TARGET, build_daily([process()], NOW), {"an older process"}, NOW)
     assert result == {
@@ -97,6 +99,16 @@ def test_alerts_that_cannot_run_are_reported_without_failing_the_load(monkeypatc
         "failed": 0,
         "error": "ConnectionError('no relay')",
     }
+
+
+def test_no_alert_goes_out_without_the_secret_that_lets_it_be_stopped(monkeypatch):
+    FakeDatabase(monkeypatch, [alert_profile("a1")])
+    monkeypatch.delenv("UNSUBSCRIBE_SECRET")
+    sent = []
+    monkeypatch.setattr(run, "send", lambda to, email: sent.append(to))
+    result = run.send_alerts(TARGET, build_daily([process()], NOW), {"an older process"}, NOW)
+    assert result["error"] == "KeyError('UNSUBSCRIBE_SECRET')"
+    assert sent == []
 
 
 def test_a_load_with_nothing_new_does_not_wake_the_database_again(monkeypatch):

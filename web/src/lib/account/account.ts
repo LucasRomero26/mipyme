@@ -2,6 +2,7 @@ import type { Lang } from "@/i18n/lang";
 import { localePath } from "@/lib/routes";
 import { accountDeletedPath } from "./return-to";
 import type { SearchProfile } from "./search-profile";
+import type { StopLink } from "./stop-alerts";
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
@@ -14,6 +15,7 @@ export type AccountError =
   | "password-too-short"
   | "link-expired"
   | "signed-out"
+  | "invalid-link"
   | "network"
   | "rate-limited"
   | "unknown";
@@ -41,6 +43,8 @@ export interface Account {
   saveProfile(profile: SearchProfile): Promise<Result>;
   // Deletes the signed-in account and its profile for good.
   deleteAccount(): Promise<Result>;
+  // Turns off the alerts of the account an alert's link names, signed in or not.
+  stopAlerts(link: StopLink): Promise<Result>;
 }
 
 // The backend client keeps a signed-in session in local storage under this prefix; the fake marks one there too.
@@ -102,6 +106,14 @@ export async function saveProfile(lang: Lang, profile: SearchProfile): Promise<R
     const result = await (await getAccount(lang)).saveProfile(profile);
     if (result.ok) known = profile;
     return result;
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
+export async function stopAlerts(lang: Lang, link: StopLink): Promise<Result> {
+  try {
+    return await (await getAccount(lang)).stopAlerts(link);
   } catch {
     return { ok: false, error: "network" };
   }

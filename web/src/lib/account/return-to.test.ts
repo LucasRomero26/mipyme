@@ -102,6 +102,14 @@ describe("accountDeletedPath", () => {
   });
 });
 
+describe("a link that stops alerts", () => {
+  it("leads to the profile after signing in, and its signature stays out of the address", () => {
+    const from = "/en/dejar-alertas?cuenta=user-1&firma=abc";
+    expect(returnPath(from, "en")).toBe("/en/perfil");
+    expect(signInPath("en", from)).toBe("/en/ingresar?volver=%2Fen%2Fperfil");
+  });
+});
+
 describe("isSignInPath", () => {
   it("covers the pages for getting in, in both languages, and nothing else", () => {
     for (const path of ["/ingresar", "/en/ingresar?modo=crear", "/nueva-contrasena", "/en/nueva-contrasena?token=a"])

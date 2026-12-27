@@ -7,6 +7,7 @@ export const ERROR_TEXT: Record<AccountError, MessageKey> = {
   "password-too-short": "authErrPasswordShort",
   "link-expired": "resetExpiredLead",
   "signed-out": "authErrUnknown",
+  "invalid-link": "stopInvalidText",
   network: "authErrNetwork",
   "rate-limited": "authErrRateLimited",
   unknown: "authErrUnknown",

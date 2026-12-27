@@ -119,10 +119,11 @@ After a load, `uv run python -m mipyme_etl.check_deployed --env <env> --branch <
 
   ```sh
   sam deploy --stack-name mipyme-etl-production --resolve-s3 --capabilities CAPABILITY_IAM --region us-east-2 \
-    --parameter-overrides EnvironmentName=production BranchName=production DatosGovAppToken=<token> AlertEmail=<optional>
+    --parameter-overrides EnvironmentName=production BranchName=production DatosGovAppToken=<token> \
+      UnsubscribeSecret=<secret> AlertEmail=<optional>
   ```
 
-  `--resolve-s3` lets SAM create its own bucket for the package. Production's backend branch is always `production`; preview's is named after its git branch. The schedules run only in production. The daily load also emails the alerts, so Amazon SES must have the domain `mipymes.tech` verified in the same region.
+  `--resolve-s3` lets SAM create its own bucket for the package. Production's backend branch is always `production`; preview's is named after its git branch. The schedules run only in production. The daily load also emails the alerts, so Amazon SES must have the domain `mipymes.tech` verified in the same region. `UnsubscribeSecret` (32 random characters or more) signs the link that stops them; the web app needs the same value: `printf %s "$SECRET" | aws amplifygen3 var set UNSUBSCRIBE_SECRET --secret -e production`, then a deployment.
 
 ## Limitations
 

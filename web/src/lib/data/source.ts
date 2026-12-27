@@ -17,6 +17,22 @@ function source(): "fixtures" | "database" | "none" {
   return "none";
 }
 
+async function query<T>(sql: string, values: unknown[] = []): Promise<T[]> {
+  const client = new pg.Client(await createDatabaseConnector().pgConfig());
+  await client.connect();
+  try {
+    return (await client.query(sql, values)).rows as T[];
+  } finally {
+    await client.end();
+  }
+}
+
+// Runs as the tables' owner, past row level security, so the caller must have proved whose rows it may touch.
+export async function write(sql: string, values: unknown[]): Promise<void> {
+  if (source() !== "database") throw new Error("no database to write to");
+  await query(sql, values);
+}
+
 export async function readRows<T>(fixture: string, sql: string): Promise<T[] | null> {
   switch (source()) {
     case "fixtures": {
@@ -24,15 +40,11 @@ export async function readRows<T>(fixture: string, sql: string): Promise<T[] | n
       return JSON.parse(await readFile(file, "utf8")) as T[];
     }
     case "database": {
-      const client = new pg.Client(await createDatabaseConnector().pgConfig());
-      await client.connect();
       try {
-        return (await client.query(sql)).rows as T[];
+        return await query<T>(sql);
       } catch (error) {
         if (NOT_MIGRATED_YET.has((error as { code?: string }).code ?? "")) return null;
         throw error;
-      } finally {
-        await client.end();
       }
     }
     case "none":

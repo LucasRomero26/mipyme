@@ -49,7 +49,7 @@ test("switches the daily alerts on and off, labelled as free during the launch",
   const alerts = page.getByRole("switch", { name: "Recibir alertas" });
   await expect(alerts).not.toBeChecked();
   await expect(page.getByText("Pro · gratis durante el lanzamiento")).toBeVisible();
-  await expect(page.getByText(`A ${EMAIL}, hacia las 6:00 a. m.`)).toBeVisible();
+  await expect(page.getByText(`A ${EMAIL}, hacia las 5:00 a. m.`)).toBeVisible();
   await alerts.check();
   await save(page).click();
   await expect(saved(page)).toBeVisible();

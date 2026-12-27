@@ -46,7 +46,7 @@ main.auth {
   .auth-form input[readonly] { background: var(--paper); color: var(--ink-2); }
   .auth-card .status { min-height: 1.6em; margin-top: 12px; font-size: 13px; color: var(--slate); }
   .check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-  .check-actions .btn:disabled { opacity: .6; cursor: default; transform: none; }
+  .check-actions .btn:disabled, .check-actions .btn[aria-disabled="true"] { opacity: .6; cursor: default; transform: none; }
 }
 
 main.account-page {

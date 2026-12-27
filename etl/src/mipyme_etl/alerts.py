@@ -41,6 +41,8 @@ class Email:
     subject: str
     text: str
     html: str
+    # Where the email client's own unsubscribe button posts to.
+    unsubscribe_url: str
 
 
 def new_processes(processes: list[OpenProcess], previous: set[str]) -> list[OpenProcess]:

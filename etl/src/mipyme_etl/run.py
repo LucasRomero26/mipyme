@@ -1,3 +1,4 @@
+import os
 import time
 from datetime import UTC, datetime
 
@@ -82,6 +83,8 @@ def send_alerts(target: amplify.Target, tables: DailyTables, previous: set[str],
     if not new:
         return result
     try:
+        # Without its secret no alert goes out, since none could be unsubscribed from.
+        secret = os.environ["UNSUBSCRIBE_SECRET"]
         # The load's own connection string holds a token that may have expired while the cache was rebuilt.
         with psycopg.connect(amplify.relay_conninfo(target), autocommit=True) as conn:
             levels = load.entity_levels(conn)
@@ -90,7 +93,7 @@ def send_alerts(target: amplify.Target, tables: DailyTables, previous: set[str],
             site = amplify.site_url(target)
             return result | deliver(
                 alerts,
-                lambda alert: write_email(alert, levels, names, site, now),
+                lambda alert: write_email(alert, levels, names, site, secret, now),
                 send,
                 lambda account: load.record_alert(conn, account),
             )
