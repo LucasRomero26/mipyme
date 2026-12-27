@@ -154,6 +154,18 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
       save();
       return { ok: true };
     },
+
+    async deleteAccount(): Promise<Result> {
+      if (storage.getItem(FAKE_OFFLINE_KEY)) return { ok: false, error: "network" };
+      // Read again, since the session may have ended in another tab.
+      state.session = readFakeState(storage).session;
+      if (!state.session) return { ok: false, error: "signed-out" };
+      delete state.users[state.session];
+      delete state.profiles[state.session];
+      state.session = null;
+      save();
+      return { ok: true };
+    },
   };
 }
 

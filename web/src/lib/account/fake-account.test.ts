@@ -202,6 +202,18 @@ describe("fake account", () => {
     });
   });
 
+  it("forgets a deleted account and its profile, so its email can sign up again", async () => {
+    const credentials = { email: "ana@empresa.co", password: "secreta123" };
+    await account().signUp({ ...credentials, returnTo: "/perfil" });
+    account(`${ORIGIN}${readFakeState(storage).outbox.at(-1)!.link}`);
+    await account().signIn(credentials);
+    await account().saveProfile({ category: "471318", region: "", amount: "", lowOnly: false });
+    expect(await account().deleteAccount()).toEqual({ ok: true });
+    expect(await account().currentUser()).toBeNull();
+    expect(readFakeState(storage)).toMatchObject({ users: {}, profiles: {}, session: null });
+    expect(await account().signIn(credentials)).toEqual({ ok: false, error: "invalid-credentials" });
+  });
+
   it("emails a new verification link on request", async () => {
     await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
     expect(await account().resendVerification({ email: "ana@empresa.co", returnTo: "/perfil" })).toEqual({ ok: true });

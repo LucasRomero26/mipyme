@@ -1,7 +1,8 @@
-// Proves on a real backend that each account reaches only its own search profile. Run by hand, in a terminal, before
-// deploying: node scripts/check-profile-access.mjs local|preview
-// It creates two verified test accounts and deletes them at the end, asking before each one. It needs Docker running and
-// an AWS profile that may manage the backend's users; local also needs "aws amplifygen3 local run".
+// Proves on a real backend that each account reaches only its own search profile. Run by hand, in a terminal:
+// node scripts/check-profile-access.mjs local|preview
+// It creates two verified test accounts. The first deletes itself the way the app does; the second is deleted at the
+// end, asking first. It needs Docker running, an AWS profile that may manage the backend's users, and the app with its
+// account route: already deployed for preview, or "aws amplifygen3 local run" for local.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
@@ -14,6 +15,7 @@ if (!["local", "preview"].includes(target) || !process.stdin.isTTY) {
 
 const TABLE = "search_profiles";
 const PROFILE = { category: "471318", region: "Antioquia", amount: "s", low_only: true, lang: "es" };
+const APP = { local: "http://localhost:3000", preview: "https://preview-kwvj--mipyme.amplify.app" }[target];
 const scope = target === "local" ? ["local"] : [];
 const env = target === "local" ? [] : ["--env", target];
 
@@ -61,7 +63,7 @@ async function signIn(user) {
   const client = createClient(url, key);
   const { data, error } = await client.auth.signIn.email({ email: user.email, password: user.password });
   if (error) throw new Error(`Sign-in failed: ${error.message}`);
-  return { client, id: data.session.user.id };
+  return { client, id: data.session.user.id, token: data.session.access_token };
 }
 
 const run = Date.now();
@@ -114,8 +116,18 @@ try {
   r = await a.client.from(TABLE).select();
   check("the profile is still its owner's, unchanged", r.data?.length === 1 && r.data[0].category === PROFILE.category, r);
 
-  deleteUser(ana);
-  created.splice(created.indexOf(ana), 1);
+  const deleteOwn = (token) =>
+    fetch(`${APP}/api/account`, { method: "DELETE", headers: { authorization: `Bearer ${token}` } });
+  r = await deleteOwn("forged");
+  check("the app deletes nobody for a forged session", r.status === 401, r.status);
+  r = await deleteOwn(a.token);
+  check("an account deletes itself through the app", r.status === 204, r.status);
+  r = await createClient(url, key).auth.signIn.email({ email: ana.email, password: ana.password });
+  const gone = r.error?.code === "INVALID_EMAIL_OR_PASSWORD";
+  check("a deleted account can't sign in", gone, r.error);
+  if (gone) created.splice(created.indexOf(ana), 1);
+  r = await b.client.from(TABLE).select();
+  check("the other account and its profile stay", r.data?.length === 1, r);
   check("deleting the account deletes its profile", hasNoProfile(a.id), "the profile is still there");
 } finally {
   for (const user of created) {

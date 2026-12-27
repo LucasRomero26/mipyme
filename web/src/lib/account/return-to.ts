@@ -29,6 +29,8 @@ export function returnPath(target: string | null, lang: Lang): string {
   // Resolving "/.//host" leaves "//host", which a browser would then open as another site.
   if (url.origin !== PROBE_ORIGIN || path.startsWith("//")) return fallback;
   if (isSignInPath(path) || BARE_SEARCH.test(path)) return fallback;
+  // Whoever signs in next has not deleted their account.
+  if (isAccountDeleted(url.searchParams)) return profilePath(lang);
   return path;
 }
 
@@ -71,6 +73,18 @@ export function readSignInRequest(params: URLSearchParams, lang: Lang): SignInRe
 // My profile, its form filled with a search's filters until a profile is saved.
 export function profilePath(lang: Lang, search = ""): string {
   return localePath(lang, "/perfil") + search;
+}
+
+const ACCOUNT_PARAM = "cuenta";
+const ACCOUNT_DELETED = "borrada";
+
+// Where deleting the account ends: the profile page, saying so.
+export function accountDeletedPath(lang: Lang): string {
+  return profilePath(lang, `?${new URLSearchParams({ [ACCOUNT_PARAM]: ACCOUNT_DELETED })}`);
+}
+
+export function isAccountDeleted(params: URLSearchParams): boolean {
+  return params.get(ACCOUNT_PARAM) === ACCOUNT_DELETED;
 }
 
 // Where a verification link lands: the profile, filled with the search the business signed up from, if any. The

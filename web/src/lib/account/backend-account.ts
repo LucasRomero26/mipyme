@@ -91,5 +91,17 @@ export function createBackendAccount(lang: Lang): Account {
         .upsert({ ...filters, low_only: lowOnly, lang }, { onConflict: "account_id" });
       return toResult(error && { code: error.code, status });
     },
+
+    async deleteAccount() {
+      const { data, error } = await backend.auth.getSession();
+      if (error) return toResult(error);
+      if (!data.session) return { ok: false, error: "signed-out" };
+      const response = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { authorization: `Bearer ${data.session.access_token}` },
+      });
+      if (response.status === 401) return { ok: false, error: "signed-out" };
+      return toResult(response.ok ? null : { status: response.status });
+    },
   };
 }

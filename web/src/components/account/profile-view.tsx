@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { translator } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { readProfile, signOut } from "@/lib/account/account";
-import { profileSignInPath } from "@/lib/account/return-to";
+import { isAccountDeleted, profileSignInPath } from "@/lib/account/return-to";
 import type { SearchProfile } from "@/lib/account/search-profile";
 import type { Category } from "@/lib/categories-file";
 import { parseQuery, type Query } from "@/lib/results";
+import { localePath } from "@/lib/routes";
 import { RichText } from "../rich-text";
 import { loadCatalogue } from "../search/use-categories";
+import { DeleteAccount } from "./delete-account";
 import { ProfileForm } from "./profile-form";
 import { ProfileUnavailable } from "./profile-unavailable";
 import { useAccountState } from "./use-account-state";
@@ -19,11 +22,28 @@ export function ProfileView({ lang }: { lang: Lang }) {
   const [attempt, setAttempt] = useState(0);
   const state = useAccountState(lang, attempt);
 
+  // Only read once the browser knows whether anyone is signed in, so never while prerendering.
+  const deleted = state.status === "signed-out" && isAccountDeleted(new URLSearchParams(location.search));
+
   // A signed-out visit goes to sign in and comes back.
   useEffect(() => {
-    if (state.status !== "signed-out") return;
+    if (state.status !== "signed-out" || deleted) return;
     location.replace(profileSignInPath(lang, new URLSearchParams(location.search)));
-  }, [state.status, lang]);
+  }, [state.status, deleted, lang]);
+
+  if (deleted) {
+    return (
+      <>
+        <h1>{t("delDoneTitle")}</h1>
+        <p className="lead">{t("delDoneText")}</p>
+        <div className="account-actions">
+          <Link className="btn" href={localePath(lang, "/buscar")}>
+            {t("delDoneSearch")}
+          </Link>
+        </div>
+      </>
+    );
+  }
 
   if (state.status === "unavailable") {
     return (
@@ -55,6 +75,7 @@ export function ProfileView({ lang }: { lang: Lang }) {
           <button type="button" className="btn sm light" onClick={() => signOut(lang)}>
             {t("accSignOut")}
           </button>
+          <DeleteAccount lang={lang} />
         </div>
       </section>
     </>

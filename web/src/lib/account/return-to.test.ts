@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  accountDeletedPath,
+  isAccountDeleted,
   isSignInPath,
   newPasswordPath,
   profileSignInPath,
@@ -88,6 +90,15 @@ describe("readResetLink", () => {
       token: null,
     });
     expect(readResetLink("https://x.co/nueva-contrasena?token=abc", "es")).toMatchObject({ email: "", token: null });
+  });
+});
+
+describe("accountDeletedPath", () => {
+  it("is recognised by the profile page and never kept for the next sign-in", () => {
+    const path = accountDeletedPath("en");
+    expect(path).toBe("/en/perfil?cuenta=borrada");
+    expect(isAccountDeleted(new URL(path, "http://x").searchParams)).toBe(true);
+    expect(returnPath(path, "en")).toBe("/en/perfil");
   });
 });
 

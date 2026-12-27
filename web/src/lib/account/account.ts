@@ -1,5 +1,6 @@
 import type { Lang } from "@/i18n/lang";
 import { localePath } from "@/lib/routes";
+import { accountDeletedPath } from "./return-to";
 import type { SearchProfile } from "./search-profile";
 
 export const MIN_PASSWORD_LENGTH = 8;
@@ -12,6 +13,7 @@ export type AccountError =
   | "email-not-verified"
   | "password-too-short"
   | "link-expired"
+  | "signed-out"
   | "network"
   | "rate-limited"
   | "unknown";
@@ -37,6 +39,8 @@ export interface Account {
   // The signed-in account's own search profile, saved with the page's language.
   readProfile(): Promise<ProfileResult>;
   saveProfile(profile: SearchProfile): Promise<Result>;
+  // Deletes the signed-in account and its profile for good.
+  deleteAccount(): Promise<Result>;
 }
 
 // The backend client keeps a signed-in session in local storage under this prefix; the fake marks one there too.
@@ -109,11 +113,28 @@ export async function signOut(lang: Lang): Promise<void> {
   try {
     await (await getAccount(lang)).signOut();
   } catch {
-    try {
-      localStorage.removeItem(SESSION_MARKER);
-    } catch {
-      // Blocked storage held no session to forget.
-    }
+    forgetSession();
   }
   location.assign(localePath(lang, "/"));
+}
+
+function forgetSession() {
+  try {
+    localStorage.removeItem(SESSION_MARKER);
+  } catch {
+    // Blocked storage held no session to forget.
+  }
+}
+
+// On success the browser forgets the session and leaves for the page that says the account is gone.
+export async function deleteAccount(lang: Lang): Promise<Result> {
+  try {
+    const result = await (await getAccount(lang)).deleteAccount();
+    if (!result.ok) return result;
+  } catch {
+    return { ok: false, error: "network" };
+  }
+  forgetSession();
+  location.replace(accountDeletedPath(lang));
+  return { ok: true };
 }
