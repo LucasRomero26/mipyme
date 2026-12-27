@@ -153,7 +153,7 @@ def test_keeps_statuses_that_still_take_offers(status):
 
 def test_flags_national_entities():
     [national, territorial] = build_daily(
-        [process(ordenentidad="Nacional"), process(id_del_proceso="CO1.REQ.2")], NOW
+        [process(ordenentidad="Nacional"), process(id_del_proceso="CO1.REQ.2", codigo_entidad="700000002")], NOW
     ).open_processes
     assert national.entity.national is True
     assert territorial.entity.national is False

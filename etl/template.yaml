@@ -100,6 +100,13 @@ Resources:
               Effect: Allow
               Action: signin:CreateOAuth2Token
               Resource: !Sub arn:aws:signin:${AWS::Region}:${AWS::AccountId}:service-principal/amplifygen3.amazonaws.com
+            - Sid: SendAlerts
+              Effect: Allow
+              Action: ses:SendEmail
+              Resource: !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/mipymes.tech
+              Condition:
+                StringEquals:
+                  ses:FromAddress: alertas@mipymes.tech
 
   EtlLogGroup:
     Type: AWS::Logs::LogGroup

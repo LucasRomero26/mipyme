@@ -1,9 +1,14 @@
 import time
 from datetime import UTC, datetime
 
+import psycopg
+
 from mipyme_etl import amplify, download, load
+from mipyme_etl.alert_email import write_email
+from mipyme_etl.alerts import build_alerts, new_processes
 from mipyme_etl.citizen import ALL_SECTORS
-from mipyme_etl.daily import build_daily
+from mipyme_etl.daily import DailyTables, build_daily
+from mipyme_etl.ses import deliver, send
 from mipyme_etl.weekly import build_weekly
 
 # Cache tags and paths the web app serves from the daily tables; keep in step with the web app's data module.
@@ -36,10 +41,16 @@ def daily(target: amplify.Target) -> dict:
         plan_header_rows=download.plan_header_rows(now),
         national_entities=load.national_entities(conninfo),
     )
-    load.replace_daily(conninfo, tables, now)
+    previous = load.replace_daily(conninfo, tables, now)
     sectors = sorted({sector for p in tables.planned_purchases for sector in p.sectors})
     sector_paths = [PLANNED_PURCHASES_PATH.format(sector=sector) for sector in sectors]
-    cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS + sector_paths)
+    # The alerts go after the cache, which the pages they link to read, but even if it fails: the next load would no
+    # longer see these processes as new.
+    try:
+        cache = amplify.revalidate(target, [DAILY_TAG], DAILY_PATHS + sector_paths)
+    finally:
+        alerts = send_alerts(target, tables, previous, now)
+        print(f"Alerts: {alerts}")
     usage = amplify.usage_check(target)
     return {
         "rows_downloaded": len(rows),
@@ -58,9 +69,33 @@ def daily(target: amplify.Target) -> dict:
         "towns_error": towns_error,
         "newest_publication": tables.newest_publication.isoformat() if tables.newest_publication else None,
         "cache": cache,
+        "alerts": alerts,
         "usage": usage,
         "seconds": round(time.monotonic() - started, 1),
     }
+
+
+def send_alerts(target: amplify.Target, tables: DailyTables, previous: set[str], now: datetime) -> dict:
+    """Emails the new open processes to the profiles they match. It never raises: the load is already committed."""
+    new = new_processes(tables.open_processes, previous)
+    result = {"new_processes": len(new), "matched": 0, "sent": 0, "failed": 0}
+    if not new:
+        return result
+    try:
+        # The load's own connection string holds a token that may have expired while the cache was rebuilt.
+        with psycopg.connect(amplify.relay_conninfo(target), autocommit=True) as conn:
+            levels = load.entity_levels(conn)
+            alerts = build_alerts(new, load.alert_profiles(conn), levels)
+            names = {c.code: {"es": c.es, "en": c.en} for c in tables.catalogue.categories}
+            site = amplify.site_url(target)
+            return result | deliver(
+                alerts,
+                lambda alert: write_email(alert, levels, names, site, now),
+                send,
+                lambda account: load.record_alert(conn, account),
+            )
+    except Exception as error:
+        return result | {"error": repr(error)}
 
 
 def weekly(target: amplify.Target) -> dict:

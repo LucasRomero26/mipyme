@@ -168,7 +168,7 @@ describe("fake account", () => {
   });
 
   describe("search profile", () => {
-    const profile = { category: "471318", region: "Antioquia", amount: "s", lowOnly: true } as const;
+    const profile = { category: "471318", region: "Antioquia", amount: "s", lowOnly: true, alerts: false } as const;
 
     async function signInAs(email: string) {
       await account().signUp({ email, password: "secreta123", returnTo: "/perfil" });
@@ -207,7 +207,7 @@ describe("fake account", () => {
     await account().signUp({ ...credentials, returnTo: "/perfil" });
     account(`${ORIGIN}${readFakeState(storage).outbox.at(-1)!.link}`);
     await account().signIn(credentials);
-    await account().saveProfile({ category: "471318", region: "", amount: "", lowOnly: false });
+    await account().saveProfile({ category: "471318", region: "", amount: "", lowOnly: false, alerts: false });
     expect(await account().deleteAccount()).toEqual({ ok: true });
     expect(await account().currentUser()).toBeNull();
     expect(readFakeState(storage)).toMatchObject({ users: {}, profiles: {}, session: null });

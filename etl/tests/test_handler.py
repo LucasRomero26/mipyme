@@ -1,6 +1,11 @@
-import pytest
+from contextlib import nullcontext
 
-from mipyme_etl import amplify, handler, run
+import pytest
+from rows import NOW, process
+
+from mipyme_etl import amplify, download, handler, load, run
+from mipyme_etl.alerts import Profile
+from mipyme_etl.daily import build_daily
 
 
 @pytest.fixture
@@ -41,3 +46,83 @@ def test_a_failing_usage_check_does_not_hide_the_load_error(monkeypatch, target_
 def test_a_load_returns_its_result(monkeypatch, target_env):
     monkeypatch.setattr(run, "weekly", lambda target: {"entities": 3})
     assert handler.handler({"load": "weekly"}, None) == {"entities": 3}
+
+
+TARGET = amplify.Target("mipyme", "production", "production")
+
+
+class FakeDatabase:
+    """The profiles and levels the alerts read, and the accounts they record."""
+
+    def __init__(self, monkeypatch, profiles):
+        self.recorded = []
+        monkeypatch.setattr(amplify, "relay_conninfo", lambda target: "")
+        monkeypatch.setattr(amplify, "site_url", lambda target: "https://mipymes.example")
+        monkeypatch.setattr(run.psycopg, "connect", lambda *args, **kwargs: nullcontext())
+        monkeypatch.setattr(load, "alert_profiles", lambda conn: profiles)
+        monkeypatch.setattr(load, "entity_levels", lambda conn: {})
+        monkeypatch.setattr(load, "record_alert", lambda conn, account: self.recorded.append(account))
+
+
+def alert_profile(account: str) -> Profile:
+    return Profile(account, f"{account}@empresa.example", "471317", "", "", False, "es")
+
+
+def test_the_alerts_reach_every_profile_but_the_one_whose_email_fails(monkeypatch):
+    database = FakeDatabase(monkeypatch, [alert_profile("a1"), alert_profile("a2")])
+    sent = []
+
+    def send(to, email):
+        if to.startswith("a1"):
+            raise ConnectionError("rejected")
+        sent.append((to, email.subject))
+
+    monkeypatch.setattr(run, "send", send)
+    result = run.send_alerts(TARGET, build_daily([process()], NOW), {"an older process"}, NOW)
+    assert result == {"new_processes": 1, "matched": 2, "sent": 1, "failed": 1}
+    assert [to for to, _ in sent] == ["a2@empresa.example"]
+    assert database.recorded == ["a2"]
+
+
+def test_alerts_that_cannot_run_are_reported_without_failing_the_load(monkeypatch):
+    def unreachable(target):
+        raise ConnectionError("no relay")
+
+    monkeypatch.setattr(amplify, "relay_conninfo", unreachable)
+    result = run.send_alerts(TARGET, build_daily([process()], NOW), {"an older process"}, NOW)
+    assert result == {
+        "new_processes": 1,
+        "matched": 0,
+        "sent": 0,
+        "failed": 0,
+        "error": "ConnectionError('no relay')",
+    }
+
+
+def test_a_load_with_nothing_new_does_not_wake_the_database_again(monkeypatch):
+    def unexpected(target):
+        raise AssertionError("connected")
+
+    monkeypatch.setattr(amplify, "relay_conninfo", unexpected)
+    result = run.send_alerts(TARGET, build_daily([process()], NOW), {"CO1.REQ.1"}, NOW)
+    assert result == {"new_processes": 0, "matched": 0, "sent": 0, "failed": 0}
+
+
+def test_the_alerts_go_out_even_if_the_cache_cannot_be_refreshed(monkeypatch):
+    def broken_cache(*args):
+        raise ConnectionError("no cache")
+
+    alerted = []
+    FakeDatabase(monkeypatch, [])
+    monkeypatch.setattr(download, "open_process_rows", lambda now: [])
+    monkeypatch.setattr(download, "town_rows", lambda: [])
+    monkeypatch.setattr(download, "plan_rows", lambda now: [])
+    monkeypatch.setattr(download, "plan_header_rows", lambda now: [])
+    monkeypatch.setattr(load, "national_entities", lambda conninfo: set())
+    monkeypatch.setattr(load, "replace_daily", lambda *args: {"an older process"})
+    monkeypatch.setattr(amplify, "revalidate", broken_cache)
+    monkeypatch.setattr(run, "send_alerts", lambda target, tables, previous, now: alerted.append(previous) or {})
+
+    with pytest.raises(ConnectionError, match="no cache"):
+        run.daily(TARGET)
+    assert alerted == [{"an older process"}]

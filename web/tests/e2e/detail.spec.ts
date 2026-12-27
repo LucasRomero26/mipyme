@@ -120,6 +120,19 @@ test("says the contract was not found for an unknown or closed process", async (
   await expect(page).toHaveURL(/\/buscar$/);
 });
 
+test("finds a new process even when the first answer is still the previous load's", async ({ page }) => {
+  let answers = 0;
+  await page.route("**/api/open-processes", async (route) => {
+    const response = await route.fetch();
+    answers += 1;
+    if (answers > 1) return route.fulfill({ response });
+    return route.fulfill({ response, body: (await response.text()).replaceAll("CO1.REQ.9000002", "CO1.REQ.1") });
+  });
+  await openAt(page, CLEANING);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Suministro de elementos de aseo para las sedes educativas");
+  expect(answers).toBe(2);
+});
+
 test("offers to retry when the data cannot be read", async ({ page }) => {
   await page.route("**/api/open-processes", (route) => route.fulfill({ status: 500 }));
   await openAt(page, CLEANING);

@@ -20,14 +20,17 @@ import { AmountSelect, RegionSelect } from "../search/filter-selects";
 
 type Status = "idle" | "no-category" | "saving" | "saved" | "failed";
 
+const ALERTS_FIELD = "alertas";
+
 type Props = {
   lang: Lang;
+  email: string;
   profile: SearchProfile | null;
   // The search the business comes from: it fills the form while there is no saved profile.
   draft: Query;
 };
 
-export function ProfileForm({ lang, profile, draft }: Props) {
+export function ProfileForm({ lang, email, profile, draft }: Props) {
   const t = translator(lang);
   const category = useRef<HTMLInputElement>(null);
   const saveButton = useRef<HTMLButtonElement>(null);
@@ -45,7 +48,7 @@ export function ProfileForm({ lang, profile, draft }: Props) {
     // The fields carry the search's own names, so its URL parser reads them.
     const fields = new URLSearchParams();
     for (const [name, value] of new FormData(event.currentTarget)) fields.set(name, String(value));
-    const next = queryToProfile(parseQuery(fields));
+    const next = queryToProfile(parseQuery(fields), fields.has(ALERTS_FIELD));
     if (!next) {
       setStatus("no-category");
       category.current?.focus();
@@ -110,6 +113,28 @@ export function ProfileForm({ lang, profile, draft }: Props) {
             defaultChecked={initial.lowOnly}
             aria-label={t("lowOnly")}
             aria-describedby="profile-low-hint"
+          />
+        </label>
+      </section>
+
+      <section className="account-card" aria-labelledby="profile-alerts-title">
+        <div className="card-title">
+          <h2 id="profile-alerts-title">{t("alertsTitle")}</h2>
+          <span className="pro">{t("alertsPro")}</span>
+        </div>
+        <p className="sub">{t("alertsSub")}</p>
+        <label className="switch">
+          <span>
+            <b>{t("alertsSwitch")}</b>
+            <small id="profile-alerts-hint">{t("alertsHint", { email })}</small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            name={ALERTS_FIELD}
+            defaultChecked={profile?.alerts}
+            aria-label={t("alertsSwitch")}
+            aria-describedby="profile-alerts-hint"
           />
         </label>
       </section>

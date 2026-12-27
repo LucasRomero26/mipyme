@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { translator, type Translate } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/lang";
 import { closingParts, formatCop, formatDay } from "@/lib/format";
@@ -26,6 +27,7 @@ import { copyText, Toast, useMessage } from "../message";
 import { Freshness } from "../site/freshness";
 
 const SOON_DAYS = 3;
+const LOOK_AGAIN_MS = 3000;
 
 const readOpenProcesses = (file: OpenProcessesFile) => ({ processes: decodeOpenProcesses(file), updatedAt: file.updatedAt });
 
@@ -37,10 +39,23 @@ export function ProcessDetail({ lang, slug }: { lang: Lang; slug: string }) {
   const found = open.status === "ready" ? findProcess(open.data.processes, slug) : null;
   // A process that closed since the last load is no longer worth bidding for.
   const process = found && now && Date.parse(found.deadline) > now.getTime() ? found : null;
+  // An alert links to processes the previous load did not have, and the first visit after a load can still get the
+  // previous file while the CDN fetches the new one, so a missing process is looked for once more.
+  const { retry } = open;
+  const [lookedAgain, setLookedAgain] = useState(false);
+  const lookingAgain = open.status === "ready" && !found && !lookedAgain;
+  useEffect(() => {
+    if (!lookingAgain) return;
+    const timer = setTimeout(() => {
+      setLookedAgain(true);
+      retry();
+    }, LOOK_AGAIN_MS);
+    return () => clearTimeout(timer);
+  }, [lookingAgain, retry]);
   useDocumentTitle(lang, process && (process.name ?? process.reference ?? process.id));
 
-  if (open.status === "loading" || !now) return <DetailSkeleton t={t} />;
-  if (open.status === "error") return <DetailError t={t} onRetry={open.retry} />;
+  if (open.status === "loading" || lookingAgain || !now) return <DetailSkeleton t={t} />;
+  if (open.status === "error") return <DetailError t={t} onRetry={retry} />;
   if (!process) return <DetailNotFound lang={lang} title={t("detailNotFoundTitle")} text={t("detailNotFoundText")} />;
   return <Detail lang={lang} process={process} updatedAt={open.data.updatedAt} />;
 }

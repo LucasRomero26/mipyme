@@ -74,5 +74,5 @@ The search opened with the **search profile** applied, greeting the business wit
 _Avoid_: dashboard, feed
 
 **Alert**:
-A daily email to an **account** that turned alerts on, listing the **open processes** of its **search profile** published since the previous load, sent only when there is at least one ("alerta"). Offered as a Pro feature, free during the launch.
+A daily email to an **account** that turned alerts on, listing the **open processes** of its **search profile** that the previous daily load did not have, sent only when there is at least one ("alerta"). Offered as a Pro feature, free during the launch.
 _Avoid_: notification, digest, newsletter

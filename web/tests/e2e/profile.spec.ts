@@ -5,7 +5,7 @@ import { EMAIL, PASSWORD, readAccountState, seedAccount } from "./fake-account";
 
 test.use({ reducedMotion: "reduce" });
 
-const PROFILE: SearchProfile = { category: "471318", region: "Valle del Cauca", amount: "s", lowOnly: true };
+const PROFILE: SearchProfile = { category: "471318", region: "Valle del Cauca", amount: "s", lowOnly: true, alerts: false };
 
 const category = (page: Page, label = "Rubro") => page.getByRole("combobox", { name: label, exact: true });
 const save = (page: Page) => page.getByRole("button", { name: "Guardar perfil" });
@@ -41,6 +41,26 @@ test("saves the category, region, amount and low competition, and shows them on 
   await save(page).click();
   await expect(saved(page)).toBeVisible();
   expect((await readAccountState(page)).profiles).toEqual({ [EMAIL]: { ...PROFILE, region: "" } });
+});
+
+test("switches the daily alerts on and off, labelled as free during the launch", async ({ page }) => {
+  await seedAccount(page, { signedIn: true, profile: PROFILE });
+  await page.goto("/perfil");
+  const alerts = page.getByRole("switch", { name: "Recibir alertas" });
+  await expect(alerts).not.toBeChecked();
+  await expect(page.getByText("Pro · gratis durante el lanzamiento")).toBeVisible();
+  await expect(page.getByText(`A ${EMAIL}, hacia las 6:00 a. m.`)).toBeVisible();
+  await alerts.check();
+  await save(page).click();
+  await expect(saved(page)).toBeVisible();
+  expect((await readAccountState(page)).profiles).toEqual({ [EMAIL]: { ...PROFILE, alerts: true } });
+
+  await page.reload();
+  await expect(alerts).toBeChecked();
+  await alerts.uncheck();
+  await save(page).click();
+  await expect(saved(page)).toBeVisible();
+  expect((await readAccountState(page)).profiles).toEqual({ [EMAIL]: PROFILE });
 });
 
 test("asks for a category from the list before saving", async ({ page }) => {

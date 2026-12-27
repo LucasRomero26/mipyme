@@ -24,7 +24,7 @@ function toAccountError({ code, status }: NonNullable<BackendError>): AccountErr
 }
 
 const PROFILES = "search_profiles";
-type ProfileRow = Pick<SearchProfile, "category" | "region" | "amount"> & { low_only: boolean };
+type ProfileRow = Pick<SearchProfile, "category" | "region" | "amount" | "alerts"> & { low_only: boolean };
 
 const absolute = (path: string) => new URL(path, location.origin).href;
 
@@ -77,18 +77,18 @@ export function createBackendAccount(lang: Lang): Account {
     async readProfile() {
       const { data, error, status } = await backend
         .from(PROFILES)
-        .select("category, region, amount, low_only")
+        .select("category, region, amount, low_only, alerts")
         .maybeSingle<ProfileRow>();
       if (error) return { ok: false, error: toAccountError({ code: error.code, status }) };
       if (!data) return { ok: true, profile: null };
-      const { low_only: lowOnly, ...filters } = data;
-      return { ok: true, profile: { ...filters, lowOnly } };
+      const { low_only: lowOnly, ...rest } = data;
+      return { ok: true, profile: { ...rest, lowOnly } };
     },
 
-    async saveProfile({ lowOnly, ...filters }) {
+    async saveProfile({ lowOnly, ...rest }) {
       const { error, status } = await backend
         .from(PROFILES)
-        .upsert({ ...filters, low_only: lowOnly, lang }, { onConflict: "account_id" });
+        .upsert({ ...rest, low_only: lowOnly, lang }, { onConflict: "account_id" });
       return toResult(error && { code: error.code, status });
     },
 

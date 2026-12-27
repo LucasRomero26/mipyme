@@ -6,7 +6,7 @@ import { EMAIL, PASSWORD, readAccountState, seedAccount } from "./fake-account";
 test.use({ reducedMotion: "reduce" });
 
 // Both of its open processes in the fixtures were published on 12 December.
-const PROFILE: SearchProfile = { category: "761115", region: "", amount: "", lowOnly: false };
+const PROFILE: SearchProfile = { category: "761115", region: "", amount: "", lowOnly: false, alerts: false };
 const OWN_SEARCH = /\/buscar\?c=761115$/;
 const NOON_18_DEC = new Date("2026-12-18T17:00:00Z");
 
@@ -45,7 +45,7 @@ test("exploring other filters keeps the saved profile, one click away", async ({
 });
 
 test("says when nothing is new, without hiding what is still open", async ({ page }) => {
-  await seedAccount(page, { signedIn: true, profile: { category: "471318", region: "", amount: "s", lowOnly: false } });
+  await seedAccount(page, { signedIn: true, profile: { category: "471318", region: "", amount: "s", lowOnly: false, alerts: false } });
   await page.goto("/buscar?perfil=mio");
   await expect(greeting(page)).toContainText("Sin contratos nuevos en los últimos 7 días.");
   await expect(greeting(page).getByRole("listitem")).toHaveCount(3);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type DataFile<T> = { status: "loading" } | { status: "error" } | { status: "ready"; data: T };
 
@@ -29,10 +29,10 @@ export function useDataFile<F, T>(url: string, decode: (file: F) => T, enabled: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, enabled, attempt]);
 
-  const retry = () => {
+  const retry = useCallback(() => {
     setLoaded(null);
     setAttempt((n) => n + 1);
-  };
+  }, []);
   const current: DataFile<T> = loaded?.url === url ? loaded.file : { status: "loading" };
   return { ...current, retry };
 }

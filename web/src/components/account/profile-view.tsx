@@ -65,7 +65,7 @@ export function ProfileView({ lang }: { lang: Lang }) {
     <>
       <h1>{t("profTitle")}</h1>
       <p className="lead">{t("profLead")}</p>
-      <SavedProfile lang={lang} />
+      <SavedProfile lang={lang} email={state.user.email} />
       <section className="account-card" aria-labelledby="account-title">
         <h2 id="account-title">{t("profAccountTitle")}</h2>
         <p className="sub">
@@ -87,7 +87,7 @@ type Loaded =
   | { status: "error" }
   | { status: "ready"; profile: SearchProfile | null; draft: Query };
 
-function SavedProfile({ lang }: { lang: Lang }) {
+function SavedProfile({ lang, email }: { lang: Lang; email: string }) {
   const t = translator(lang);
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const section = useRef<HTMLDivElement>(null);
@@ -122,7 +122,7 @@ function SavedProfile({ lang }: { lang: Lang }) {
           {t("profLoading")}
         </p>
       ) : loaded.status === "ready" ? (
-        <ProfileForm lang={lang} profile={loaded.profile} draft={loaded.draft} />
+        <ProfileForm lang={lang} email={email} profile={loaded.profile} draft={loaded.draft} />
       ) : (
         <ProfileUnavailable lang={lang} onRetry={retry} />
       )}

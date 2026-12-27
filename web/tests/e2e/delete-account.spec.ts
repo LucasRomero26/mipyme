@@ -6,7 +6,7 @@ import { EMAIL, readAccountState, seedAccount } from "./fake-account";
 
 test.use({ reducedMotion: "reduce" });
 
-const PROFILE: SearchProfile = { category: "761115", region: "", amount: "", lowOnly: false };
+const PROFILE: SearchProfile = { category: "761115", region: "", amount: "", lowOnly: false, alerts: false };
 
 const askToDelete = (page: Page) => page.getByRole("button", { name: "Borrar mi cuenta" });
 const dialog = (page: Page) => page.getByRole("dialog", { name: "¿Borrar tu cuenta?" });

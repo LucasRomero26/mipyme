@@ -122,7 +122,7 @@ After a load, `uv run python -m mipyme_etl.check_deployed --env <env> --branch <
     --parameter-overrides EnvironmentName=production BranchName=production DatosGovAppToken=<token> AlertEmail=<optional>
   ```
 
-  `--resolve-s3` lets SAM create its own bucket for the package. Production's backend branch is always `production`; preview's is named after its git branch. The schedules run only in production.
+  `--resolve-s3` lets SAM create its own bucket for the package. Production's backend branch is always `production`; preview's is named after its git branch. The schedules run only in production. The daily load also emails the alerts, so Amazon SES must have the domain `mipymes.tech` verified in the same region.
 
 ## Limitations
 
@@ -135,7 +135,7 @@ After a load, `uv run python -m mipyme_etl.check_deployed --env <env> --branch <
 
 ## Cost
 
-It runs at 0 USD: Amplify on the free Basic plan, and Lambda, EventBridge Scheduler and CloudWatch Logs within their free tiers.
+Everything but the email alerts runs at 0 USD: Amplify on the free Basic plan, and Lambda, EventBridge Scheduler and CloudWatch Logs within their free tiers. The alerts cost about 0.10 USD per 1,000 emails sent through Amazon SES ([ADR 0009](docs/adr/0009-alerts-sent-by-the-etl-through-ses.md)).
 
 ## License
 

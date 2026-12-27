@@ -57,6 +57,8 @@ def build_daily(
     ]
     # An entity seen in both keeps what its open processes say about it.
     entities = {p.entity.code: p.entity for p in plans} | {p.entity.code: p.entity for p in processes}
+    # Processes of one entity can disagree about it; the database keeps one entity per code, so they all take that one.
+    processes = [replace(p, entity=entities[p.entity.code]) for p in processes]
     published = [t for t in (bogota_time(r.get("fecha_de_publicacion_del")) for r in process_rows) if t]
     return DailyTables(
         open_processes=processes,
