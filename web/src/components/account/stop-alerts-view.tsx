@@ -50,7 +50,7 @@ function AskFirst({ lang, link }: { lang: Lang; link: StopLink }) {
       <div className="check-actions">
         <button
           type="button"
-          className="btn"
+          className="btn block"
           onClick={stop}
           aria-disabled={stopping || undefined}
           aria-busy={stopping || undefined}
@@ -78,7 +78,7 @@ function Outcome({ lang, title, text, focused = false }: OutcomeProps) {
       </h1>
       <p className="lead">{t(text)}</p>
       <div className="check-actions">
-        <Link className="btn light" href={profilePath(lang)}>
+        <Link className="btn light block" href={profilePath(lang)}>
           {t("stopToProfile")}
         </Link>
       </div>
