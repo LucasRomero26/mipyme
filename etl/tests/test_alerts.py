@@ -201,6 +201,33 @@ def test_counts_the_days_left_on_bogotas_calendar(deadline, label):
 
 
 @pytest.mark.parametrize(
+    ("deadline", "colours"),
+    [
+        ("2026-12-18T23:00:00.000", "background:#FBE4E2;color:#B3261E"),
+        ("2026-12-21T23:00:00.000", "background:#FBE4E2;color:#B3261E"),
+        ("2026-12-22T00:30:00.000", "background:#F6F8FA;color:#2C3A47"),
+    ],
+)
+def test_only_the_last_three_days_look_urgent_as_on_the_web(deadline, colours):
+    html = email_for([process(fecha_de_recepcion_de=deadline)]).html
+    assert re.search(r'<span style="([^"]*)">Cierra', html)[1].endswith(colours)
+
+
+@pytest.mark.parametrize(
+    ("level", "label", "colours"),
+    [
+        ("low", "Poca competencia", "background:#FCF1DC;color:#8A5A00"),
+        ("some", "Competencia media", "background:#E3EEF7;color:#1F4E75"),
+        ("high", "Mucha competencia", "background:#F6F8FA;color:#2C3A47"),
+        ("insufficient", "Datos insuficientes", "background:#F6F8FA;color:#2C3A47"),
+    ],
+)
+def test_each_competition_level_has_the_webs_colours(level, label, colours):
+    html = email_for([process()], levels={"700000001": level}).html
+    assert re.search(rf'<span style="([^"]*)">{label}', html)[1].endswith(colours)
+
+
+@pytest.mark.parametrize(
     ("price", "spanish", "english"),
     [
         ("1234567", "$1,2 M", "COP 1.2M"),

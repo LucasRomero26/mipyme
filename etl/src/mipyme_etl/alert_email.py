@@ -9,6 +9,8 @@ from mipyme_etl.secop import BOGOTA
 from mipyme_etl.stop_link import stop_links
 
 MAX_PROCESSES = 10
+# From how many days left a deadline looks urgent, as in web/src/components/results/result-list.tsx.
+SOON_DAYS = 3
 
 # The labels shared with the app are written as in web/src/i18n/dictionaries.ts.
 TEXT = {
@@ -187,19 +189,24 @@ def _item(process: OpenProcess, levels: dict[str, str], lang: Lang, base: str, n
         town = None if process.city == entity.department else process.city
         place = ", ".join(filter(None, [town, entity.department]))
     level = levels.get(entity.code, "insufficient")
+    days = _days_left(process.deadline, now)
     return {
         "name": process.name or process.reference or text["unnamed"],
         "where": " · ".join(filter(None, [entity.name, place, text[process.method.value]])),
         "value": _cop(process.base_price, lang) if process.base_price else text["value_unknown"],
-        "closes": _closes(process.deadline, now, text),
+        "closes": _closes(days, text),
+        "closes_colours": _SOON if days <= SOON_DAYS else _NEUTRAL,
         "level": level,
         "level_label": text[level],
         "url": f"{base}/proceso/{quote(process.id.replace('.', '-'), safe='')}",
     }
 
 
-def _closes(deadline: datetime, now: datetime, text: dict[str, str]) -> str:
-    days = (deadline.astimezone(BOGOTA).date() - now.astimezone(BOGOTA).date()).days
+def _days_left(deadline: datetime, now: datetime) -> int:
+    return (deadline.astimezone(BOGOTA).date() - now.astimezone(BOGOTA).date()).days
+
+
+def _closes(days: int, text: dict[str, str]) -> str:
     if days <= 0:
         return text["closes_today"]
     return text["closes_tomorrow"] if days == 1 else text["closes_in"].format(n=days)
@@ -224,11 +231,13 @@ def _plain(parts: dict, text: dict[str, str]) -> str:
 
 # Email clients drop style sheets, so every style is inline; the colours are the app's.
 _PILL = "display:inline-block;margin:0 6px 6px 0;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600"
+_SOON = "background:#FBE4E2;color:#B3261E"
+_NEUTRAL = "background:#F6F8FA;color:#2C3A47"
 _LEVEL_COLOURS = {
-    "low": "background:#FCF1DC;color:#7A4F00",
+    "low": "background:#FCF1DC;color:#8A5A00",
     "some": "background:#E3EEF7;color:#1F4E75",
-    "high": "background:#F6F8FA;color:#2C3A47",
-    "insufficient": "background:#F6F8FA;color:#5B6B7A",
+    "high": _NEUTRAL,
+    "insufficient": _NEUTRAL,
 }
 _LINK = "color:#2E74AE;font-weight:500"
 
@@ -269,7 +278,7 @@ def _html_item(item: dict[str, str], text: dict[str, str]) -> str:
 <p style="margin:0;font-size:16px;font-weight:600;line-height:1.35">{escape(item["name"])}</p>
 <p style="margin:4px 0 0;font-size:13px;color:#5B6B7A">{escape(item["where"])}</p>
 <p style="margin:10px 0 0;font-size:14px"><b style="margin-right:10px">{escape(item["value"])}</b>\
-<span style="{_PILL};background:#FBE4E2;color:#B3261E">{escape(item["closes"])}</span>\
+<span style="{_PILL};{item["closes_colours"]}">{escape(item["closes"])}</span>\
 <span style="{_PILL};{_LEVEL_COLOURS[item["level"]]}">{escape(item["level_label"])}</span>\
 <a href="{escape(item["url"])}" style="{_LINK}">{escape(text["detail"])}</a></p>
 </div>
