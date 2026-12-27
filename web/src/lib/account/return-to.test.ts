@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readSignInRequest, returnPath, signInPath } from "./return-to";
+import { isSignInPath, newPasswordPath, readResetLink, readSignInRequest, returnPath, signInPath } from "./return-to";
 
 describe("returnPath", () => {
   it("keeps a path on this site with its query", () => {
@@ -28,6 +28,7 @@ describe("returnPath", () => {
   it("never sends the business back to the sign-in page itself", () => {
     expect(returnPath("/ingresar?modo=crear", "es")).toBe("/buscar");
     expect(returnPath("/en/ingresar", "en")).toBe("/en/buscar");
+    expect(returnPath("/nueva-contrasena?token=abc", "es")).toBe("/buscar");
   });
 });
 
@@ -36,14 +37,49 @@ describe("readSignInRequest", () => {
     const params = new URL(signInPath("en", "/en/buscar?q=aseo", { mode: "sign-up", linkExpired: true }), "http://x");
     expect(readSignInRequest(params.searchParams, "en")).toEqual({
       returnTo: "/en/buscar?q=aseo",
-      signUp: true,
+      mode: "sign-up",
       linkExpired: true,
     });
     expect(readSignInRequest(new URLSearchParams(), "es")).toEqual({
       returnTo: "/buscar",
-      signUp: false,
+      mode: "sign-in",
       linkExpired: false,
     });
+    const forgot = new URL(signInPath("es", "/perfil", { mode: "forgot" }), "http://x");
+    expect(readSignInRequest(forgot.searchParams, "es").mode).toBe("forgot");
+  });
+});
+
+describe("readResetLink", () => {
+  it("reads the address newPasswordPath wrote and the token the backend added", () => {
+    const fragment = "#correo=ana%2Bventas%40empresa.co&volver=%2Fen%2Fbuscar%3Fq%3Daseo";
+    expect(newPasswordPath("en", "ana+ventas@empresa.co", "/en/buscar?q=aseo")).toBe(`/en/nueva-contrasena${fragment}`);
+    expect(readResetLink(`https://x.co/en/nueva-contrasena?token=abc${fragment}`, "en")).toEqual({
+      email: "ana+ventas@empresa.co",
+      token: "abc",
+      returnTo: "/en/buscar?q=aseo",
+    });
+  });
+
+  it("never goes on to another site", () => {
+    const link = "https://x.co/nueva-contrasena?token=abc#correo=ana%40empresa.co&volver=https%3A%2F%2Fevil.example";
+    expect(readResetLink(link, "es").returnTo).toBe("/buscar");
+  });
+
+  it("refuses a link without its token or its address", () => {
+    expect(readResetLink("https://x.co/nueva-contrasena#correo=ana%40empresa.co", "es")).toMatchObject({
+      email: "ana@empresa.co",
+      token: null,
+    });
+    expect(readResetLink("https://x.co/nueva-contrasena?token=abc", "es")).toMatchObject({ email: "", token: null });
+  });
+});
+
+describe("isSignInPath", () => {
+  it("covers the pages for getting in, in both languages, and nothing else", () => {
+    for (const path of ["/ingresar", "/en/ingresar?modo=crear", "/nueva-contrasena", "/en/nueva-contrasena?token=a"])
+      expect(isSignInPath(path), path).toBe(true);
+    for (const path of ["/", "/buscar", "/ingresarios", "/nueva-contrasena-x"]) expect(isSignInPath(path), path).toBe(false);
   });
 });
 

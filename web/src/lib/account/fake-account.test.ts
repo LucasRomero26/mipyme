@@ -114,6 +114,66 @@ describe("fake account", () => {
     expect(await account().currentUser()).toBeNull();
   });
 
+  describe("password reset", () => {
+    const landing = "/nueva-contrasena#correo=ana%40empresa.co";
+    const tokenOf = (link: string) => new URL(link, ORIGIN).searchParams.get("token")!;
+
+    beforeEach(() => {
+      storage.setItem(
+        FAKE_ACCOUNT_KEY,
+        JSON.stringify({
+          users: { "ana@empresa.co": { id: "u1", password: "secreta123", verified: true } },
+          session: null,
+          outbox: [],
+          codes: {},
+          resets: {},
+        }),
+      );
+    });
+
+    it("emails a link that opens the page it named with a token", async () => {
+      expect(await account().requestPasswordReset({ email: "Ana@Empresa.co", returnTo: landing })).toEqual({ ok: true });
+      const [email] = readFakeState(storage).outbox;
+      expect(email).toMatchObject({ to: "ana@empresa.co", kind: "reset" });
+      expect(email.link).toMatch(/^\/nueva-contrasena\?token=[^#]+#correo=ana%40empresa\.co$/);
+    });
+
+    it("answers alike for an unknown address, and emails nobody", async () => {
+      expect(await account().requestPasswordReset({ email: "nadie@empresa.co", returnTo: landing })).toEqual({
+        ok: true,
+      });
+      expect(readFakeState(storage).outbox).toHaveLength(0);
+    });
+
+    it("changes the password once per link", async () => {
+      await account().requestPasswordReset({ email: "ana@empresa.co", returnTo: landing });
+      const token = tokenOf(readFakeState(storage).outbox[0].link);
+      expect(await account().resetPassword({ token, password: "corta" })).toEqual({
+        ok: false,
+        error: "password-too-short",
+      });
+      expect(await account().resetPassword({ token, password: "nueva-clave" })).toEqual({ ok: true });
+      expect(await account().signIn({ email: "ana@empresa.co", password: "secreta123" })).toMatchObject({ ok: false });
+      expect(await account().signIn({ email: "ana@empresa.co", password: "nueva-clave" })).toEqual({ ok: true });
+      expect(await account().resetPassword({ token, password: "otra-clave" })).toEqual({
+        ok: false,
+        error: "link-expired",
+      });
+    });
+
+    it("refuses an expired link", async () => {
+      await account().requestPasswordReset({ email: "ana@empresa.co", returnTo: landing });
+      const state = readFakeState(storage);
+      const token = tokenOf(state.outbox[0].link);
+      state.resets[token].expired = true;
+      storage.setItem(FAKE_ACCOUNT_KEY, JSON.stringify(state));
+      expect(await account().resetPassword({ token, password: "nueva-clave" })).toEqual({
+        ok: false,
+        error: "link-expired",
+      });
+    });
+  });
+
   it("emails a new verification link on request", async () => {
     await account().signUp({ email: "ana@empresa.co", password: "secreta123", returnTo: "/perfil" });
     expect(await account().resendVerification({ email: "ana@empresa.co", returnTo: "/perfil" })).toEqual({ ok: true });

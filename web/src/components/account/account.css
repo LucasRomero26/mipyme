@@ -42,6 +42,8 @@ main.auth {
 
   .sent-to { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .auth-card .small { margin-top: 16px; font-size: 13px; color: var(--slate); }
+  .auth-card .text-link { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 14px; font-weight: 500; text-decoration: underline; cursor: pointer; }
+  .auth-form input[readonly] { background: var(--paper); color: var(--ink-2); }
   .auth-card .status { min-height: 1.6em; margin-top: 12px; font-size: 13px; color: var(--slate); }
   .check-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .check-actions .btn:disabled { opacity: .6; cursor: default; transform: none; }

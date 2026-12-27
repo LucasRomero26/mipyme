@@ -10,14 +10,16 @@ import {
 export const FAKE_ACCOUNT_KEY = "mipyme.fake-account";
 
 type FakeUser = { id: string; password: string; verified: boolean };
-type FakeEmail = { to: string; kind: "verify"; link: string };
+type FakeEmail = { to: string; kind: "verify" | "reset"; link: string };
 type FakeCode = { email: string; returnTo: string; expired?: boolean };
+type FakeReset = { email: string; expired?: boolean };
 
 export type FakeState = {
   users: Record<string, FakeUser>;
   session: string | null;
   outbox: FakeEmail[];
   codes: Record<string, FakeCode>;
+  resets: Record<string, FakeReset>;
 };
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
@@ -25,7 +27,7 @@ type Options = { storage: Storage; url: URL; navigate: (path: string) => void };
 
 export function readFakeState(storage: Storage): FakeState {
   const saved = storage.getItem(FAKE_ACCOUNT_KEY);
-  return saved ? (JSON.parse(saved) as FakeState) : { users: {}, session: null, outbox: [], codes: {} };
+  return saved ? (JSON.parse(saved) as FakeState) : { users: {}, session: null, outbox: [], codes: {}, resets: {} };
 }
 
 // Stands in for the backend in end-to-end tests. It keeps its state in the page's storage, so a test's browser
@@ -111,6 +113,32 @@ export function createFakeAccount({ storage, url, navigate }: Options): Account 
         sendVerification(key, returnTo);
         save();
       }
+      return { ok: true };
+    },
+
+    // The real backend checks the token before it opens the page, and keeps a dead link on an error page of its own;
+    // here the link opens the page directly, so only a token that dies with the page open behaves the same.
+    async requestPasswordReset({ email, returnTo }): Promise<Result> {
+      const key = normalize(email);
+      if (state.users[key]) {
+        const token = crypto.randomUUID();
+        state.resets[token] = { email: key };
+        const link = new URL(returnTo, url);
+        link.searchParams.set("token", token);
+        state.outbox.push({ to: key, kind: "reset", link: link.pathname + link.search + link.hash });
+        save();
+      }
+      return { ok: true };
+    },
+
+    async resetPassword({ token, password }): Promise<Result> {
+      if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, error: "password-too-short" };
+      const reset = state.resets[token];
+      if (!reset || reset.expired) return { ok: false, error: "link-expired" };
+      delete state.resets[token];
+      state.users[reset.email].password = password;
+      if (state.session === reset.email) state.session = null;
+      save();
       return { ok: true };
     },
   };

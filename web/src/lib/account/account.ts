@@ -10,6 +10,7 @@ export type AccountError =
   | "invalid-credentials"
   | "email-not-verified"
   | "password-too-short"
+  | "link-expired"
   | "network"
   | "rate-limited"
   | "unknown";
@@ -25,6 +26,9 @@ export interface Account {
   signIn(input: Credentials): Promise<Result>;
   signOut(): Promise<void>;
   resendVerification(input: { email: string; returnTo: string }): Promise<Result>;
+  // Answers the same whether or not the address has an account. The emailed link opens returnTo with a token.
+  requestPasswordReset(input: { email: string; returnTo: string }): Promise<Result>;
+  resetPassword(input: { token: string; password: string }): Promise<Result>;
 }
 
 // The backend client keeps a signed-in session in local storage under this prefix; the fake marks one there too.

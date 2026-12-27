@@ -8,6 +8,8 @@ const ERRORS: Record<string, AccountError> = {
   INVALID_EMAIL_OR_PASSWORD: "invalid-credentials",
   EMAIL_NOT_VERIFIED: "email-not-verified",
   PASSWORD_TOO_SHORT: "password-too-short",
+  INVALID_TOKEN: "link-expired",
+  TOKEN_EXPIRED: "link-expired",
 };
 
 function toResult(error: BackendError): Result {
@@ -50,6 +52,16 @@ export function createBackendAccount(lang: Lang): Account {
 
     async resendVerification({ email, returnTo }) {
       const { error } = await backend.auth.resendVerificationEmail({ email, callbackURL: absolute(returnTo) });
+      return toResult(error);
+    },
+
+    async requestPasswordReset({ email, returnTo }) {
+      const { error } = await backend.auth.requestPasswordReset({ email, redirectTo: absolute(returnTo) });
+      return toResult(error);
+    },
+
+    async resetPassword({ token, password }) {
+      const { error } = await backend.auth.resetPassword({ token, newPassword: password });
       return toResult(error);
     },
   };

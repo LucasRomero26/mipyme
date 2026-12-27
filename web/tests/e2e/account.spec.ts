@@ -18,6 +18,7 @@ async function seedAccount(page: Page, { verified = true, signedIn = false }: Se
     session: signedIn ? EMAIL : null,
     outbox: [],
     codes: {},
+    resets: {},
   };
   await page.addInitScript(
     ([key, marker, value, session]) => {
@@ -36,7 +37,8 @@ async function outbox(page: Page): Promise<{ to: string; kind: string; link: str
 async function expireLinks(page: Page) {
   await page.evaluate((key) => {
     const state = JSON.parse(localStorage.getItem(key)!);
-    for (const code of Object.values(state.codes) as { expired?: boolean }[]) code.expired = true;
+    const links = [...Object.values(state.codes), ...Object.values(state.resets)] as { expired?: boolean }[];
+    for (const link of links) link.expired = true;
     localStorage.setItem(key, JSON.stringify(state));
   }, STATE_KEY);
 }
@@ -247,6 +249,115 @@ test("signs up, verifies and signs out in English, landing on the profile whatev
   await expect(page.locator("form").getByRole("alert")).toHaveText("The email or the password is wrong.");
 });
 
+async function requestReset(page: Page, email = EMAIL) {
+  await page.goto("/ingresar");
+  await page.getByRole("button", { name: "Olvidé mi contraseña" }).click();
+  await expect(page).toHaveURL(/\/ingresar\?modo=olvide$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Recupera tu contraseña");
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
+}
+
+test("resets a forgotten password from the emailed link and comes back signed in", async ({ page }) => {
+  await seedAccount(page);
+  await requestReset(page);
+  const [email] = await outbox(page);
+  expect(email).toMatchObject({ to: EMAIL, kind: "reset" });
+
+  await page.goto(email.link);
+  await expect(page).toHaveURL(/\/nueva-contrasena\?token=/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Crea una contraseña nueva");
+  await expect(signInLink(page)).toHaveCount(0);
+  await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(EMAIL);
+  const password = page.getByLabel("Contraseña nueva", { exact: true });
+  const save = page.getByRole("button", { name: "Guardar e ingresar" });
+  await password.fill("corta");
+  await save.click();
+  await expect(page.getByText("La contraseña debe tener al menos 8 caracteres.")).toBeVisible();
+  await password.fill("otra-clave-9");
+  await save.click();
+  await expect(page).toHaveURL(/\/buscar$/);
+  await accountMenu(page).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto("/ingresar");
+  await fillSignUp(page, EMAIL, PASSWORD);
+  await page.locator("form").getByRole("button", { name: "Ingresar" }).click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText("El correo o la contraseña no coinciden.");
+});
+
+test("asking for a reset answers the same for an address without an account", async ({ page }) => {
+  await seedAccount(page);
+  for (const address of [EMAIL, "nadie@empresa.co"]) {
+    await requestReset(page, address);
+    await expect(page.locator(".auth-card .lead")).toHaveText(
+      "Si esta dirección tiene una cuenta, te enviamos un enlace para crear una contraseña nueva:",
+    );
+    await expect(page.locator(".auth-card .sent-to")).toHaveText(address);
+  }
+  expect(await outbox(page)).toHaveLength(1);
+});
+
+test("a reset link that expired or came incomplete explains itself and offers a new one", async ({ page }) => {
+  await seedAccount(page);
+  await requestReset(page);
+  const [email] = await outbox(page);
+  await page.goto(email.link);
+  await page.getByLabel("Contraseña nueva", { exact: true }).fill("otra-clave-9");
+  await expireLinks(page);
+  await page.getByRole("button", { name: "Guardar e ingresar" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
+  await expect(page.locator(".auth-card .lead")).toContainText("venció o ya se usó");
+  await expect(page.getByLabel("Correo", { exact: true })).toHaveValue(EMAIL);
+  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Revisa tu correo");
+  expect(await outbox(page)).toHaveLength(2);
+
+  await page.goto("/nueva-contrasena");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
+  await page.getByRole("button", { name: "Volver a ingresar" }).click();
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fbuscar$/);
+});
+
+test("a business that never confirmed its email is asked to after setting a new password", async ({ page }) => {
+  await seedAccount(page, { verified: false });
+  await requestReset(page);
+  const [email] = await outbox(page);
+  await page.goto(email.link);
+  await page.getByLabel("Contraseña nueva", { exact: true }).fill("otra-clave-9");
+  await page.getByRole("button", { name: "Guardar e ingresar" }).click();
+  await expect(page.locator(".auth-card .lead")).toContainText("Tu correo aún no está confirmado.");
+});
+
+test("resets a forgotten password in English, after an expired link, and goes back to the page it came from", async ({ page }) => {
+  await seedAccount(page);
+  await page.goto("/en/ingresar?modo=olvide&volver=%2Fen%2Fciudadana");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reset your password");
+  await page.getByLabel("Email", { exact: true }).fill(EMAIL);
+  await page.getByRole("button", { name: "Send me the link" }).click();
+  await expect(page.locator(".auth-card .lead")).toHaveText(
+    "If this address has an account, we sent it a link to set a new password:",
+  );
+  const [expired] = await outbox(page);
+  await page.goto(expired.link);
+  await page.getByLabel("New password", { exact: true }).fill("another-pass-9");
+  await expireLinks(page);
+  await page.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This link no longer works");
+  await page.getByRole("button", { name: "Send me the link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
+
+  const [, email] = await outbox(page);
+  await page.goto(email.link);
+  await expect(page).toHaveURL(/\/en\/nueva-contrasena\?token=/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Set a new password");
+  await page.getByLabel("New password", { exact: true }).fill("another-pass-9");
+  await page.getByRole("button", { name: "Save and sign in" }).click();
+  await expect(page).toHaveURL(/\/en\/ciudadana$/);
+});
+
 test("the account screens speak English under /en", async ({ page }) => {
   await seedAccount(page, { verified: false });
   await page.goto("/en/buscar");
@@ -285,7 +396,7 @@ test("the privacy policy says what is kept and how to reach the project, in both
 test("the account screens fit a 320 px screen", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  for (const path of ["/buscar", "/ingresar?modo=crear", "/privacidad", "/en/ingresar"]) {
+  for (const path of ["/buscar", "/ingresar?modo=crear", "/privacidad", "/en/ingresar", "/ingresar?modo=olvide", "/nueva-contrasena?token=x#correo=ana%40empresa.co"]) {
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();
     expect(await overflow(), path).toBeLessThanOrEqual(0);
