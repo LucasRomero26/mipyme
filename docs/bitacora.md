@@ -105,4 +105,21 @@ Goal: before writing the real app, prove on the Amplify Basic plan (us-east-2) t
 - **Anonymous visits still leave the database asleep.** On production, 200 visits caused no server run, no backend request and no database use.
 - **The first run of that check failed, and the logs could not say why.** `LastUsedAt` moved although all 200 visits were edge hits, and a 5 % access-log sample did not show the cause. The CloudWatch metrics count every request: the server ran once at 2:37 and once at 2:52 a.m., Bogotá time, and the only request of that second minute fits the uptime monitors' 5-minute rhythm. Most likely, since a deployment empties the edge cache, a monitor's first visit from another location rebuilt a page once (ADR 0001's bounded exception). Read `ComputeInvocations` and `BackendRequests` before blaming a visitor.
 - **No alert went out on the first two mornings because the source had nothing new.** Both daily loads ran without errors and counted 0 new processes: SECOP's open data held nothing published after December 23, 3:13 p.m., although the dataset itself was refreshed on December 28.
-- **A person walked the path on production, except deleting the account:** sign-up, email verification, profile, an alert that reached the inbox within a minute (sent by hand with the daily load's own code, since there was nothing new to announce) and its stop link, which turned the alerts off. An alert sent by the scheduled load itself is still to be seen.
+- **A person walked the whole path on production:** sign-up, email verification, profile, an alert that reached the inbox within a minute (sent by hand with the daily load's own code, since there was nothing new to announce), its stop link, which turned the alerts off, and deleting the account, which left no account or profile behind. An alert sent by the scheduled load itself is still to be seen.
+
+## How the `aws-amplify` skill was used
+
+The Agent Toolkit for AWS and its skills were installed on December 15, before the first line of code. The dates, times (Bogotá) and files below come from the histories of the development sessions. The session in `docs/evidencia/01-agent-toolkit-aws-amplify.md` noticed that the log did not record this yet, so this section was added after it.
+
+| When | What the skill was asked | What came out of it |
+| --- | --- | --- |
+| Dec 15, 4:42 a.m. | Free-plan limits, writing to the managed Postgres from outside Amplify, supported frameworks | The spike's plan; ADRs 0001 to 0003 (`3fa3c65`) |
+| Dec 16, 5:19 p.m. | What Gen 3 offers, how the backend pauses and where an external ETL fits | The same ADRs |
+| Dec 18, 1:17 a.m. | Create the app, `amplify.jsonc` and git deploys of `web/` to preview | `013fbe3` |
+| Dec 18, 2:36 a.m. | Review question: default grants, row level security and the roles that connect | `849ef80`, the first migration |
+| Dec 19, 4:08 a.m. | Launch production from `main`, watch the quotas and check that visits leave the database asleep | Production launch (`43d7866`, `47549f3`) |
+| Dec 19, 4:14 p.m. | What the managed sign-in offers, whether it sends the app's own emails, and its database use | The decisions on accounts and alerts (`924d723`), `63ea8bc` |
+| Dec 26, 7:43 p.m. | Password reset with the app's own pages | `f754dc0` |
+
+- **The skill's reference files were read during the work too, not only when it was loaded.** Among them, `backend-migrations-create.md` and `backend-auth-grants-rls.md` for the tables, `core-git.md` and `core-env.md` for the deploys, `isr-cache.md` for the cache, and `core-var.md` for the alerts' secret.
+- **Two things came from testing, not from the skill:** the migrations folder at the repository root and the sign-in settings stored on each environment, both needed because the app lives in `web/`.
