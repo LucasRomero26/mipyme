@@ -240,6 +240,12 @@ _LEVEL_COLOURS = {
     "insufficient": _NEUTRAL,
 }
 _LINK = "color:#2E74AE;font-weight:500"
+_BUTTON = (
+    "display:block;padding:11px 21px;border:1px solid #17212B;border-radius:999px;font-size:15px;font-weight:600;"
+    "text-align:center;text-decoration:none"
+)
+_DARK_BUTTON = f"{_BUTTON};background:#17212B;color:#FFFFFF"
+_LIGHT_BUTTON = f"{_BUTTON};background:#FFFFFF;color:#17212B"
 
 
 def _html(parts: dict, text: dict[str, str], lang: Lang) -> str:
@@ -258,8 +264,7 @@ def _html(parts: dict, text: dict[str, str], lang: Lang) -> str:
 <h1 style="margin:0;font-size:22px;line-height:1.25">{escape(parts["title"])}</h1>
 <p style="margin:6px 0 0;font-size:15px;color:#5B6B7A">{escape(parts["lead"])}</p>
 {items}
-<p style="margin:22px 0 0"><a href="{escape(parts["search_url"])}" style="display:inline-block;padding:12px 22px;\
-border-radius:999px;background:#17212B;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none">\
+<p style="margin:22px 0 0"><a href="{escape(parts["search_url"])}" style="{_LIGHT_BUTTON}">\
 {escape(text["see_all"])}</a></p>
 </div>
 <div style="padding:18px 24px;border-top:1px solid #E3E8ED;font-size:12px;color:#5B6B7A;line-height:1.6">
@@ -274,12 +279,12 @@ border-radius:999px;background:#17212B;color:#FFFFFF;font-size:15px;font-weight:
 
 
 def _html_item(item: dict[str, str], text: dict[str, str]) -> str:
-    return f"""<div style="margin-top:16px;padding:16px 18px 10px;border:1px solid #E3E8ED;border-radius:14px">
+    return f"""<div style="margin-top:16px;padding:16px 18px 18px;border:1px solid #E3E8ED;border-radius:14px">
 <p style="margin:0;font-size:16px;font-weight:600;line-height:1.35">{escape(item["name"])}</p>
 <p style="margin:4px 0 0;font-size:13px;color:#5B6B7A">{escape(item["where"])}</p>
 <p style="margin:10px 0 0;font-size:14px"><b style="margin-right:10px">{escape(item["value"])}</b>\
 <span style="{_PILL};{item["closes_colours"]}">{escape(item["closes"])}</span>\
-<span style="{_PILL};{_LEVEL_COLOURS[item["level"]]}">{escape(item["level_label"])}</span>\
-<a href="{escape(item["url"])}" style="{_LINK}">{escape(text["detail"])}</a></p>
+<span style="{_PILL};{_LEVEL_COLOURS[item["level"]]}">{escape(item["level_label"])}</span></p>
+<p style="margin:8px 0 0"><a href="{escape(item["url"])}" style="{_DARK_BUTTON}">{escape(text["detail"])}</a></p>
 </div>
 """

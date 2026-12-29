@@ -248,6 +248,14 @@ def test_writes_amounts_as_the_app_does(price, spanish, english):
     assert english in email_for([row], profile(amount="", lang="en")).text
 
 
+@pytest.mark.parametrize("label", ["Ver detalle", "Ver todas mis oportunidades"])
+def test_the_buttons_fill_the_width_of_their_card(label):
+    html = email_for([process()]).html
+    button = re.search(rf'<a href="[^"]*" style="([^"]*)">{label}', html)[1]
+    assert button.startswith("display:block")
+    assert "text-align:center" in button
+
+
 def test_what_secop_publishes_cannot_add_markup_to_the_email():
     email = email_for([process(nombre_del_procedimiento='<img src=x onerror="alert(1)"> & más')])
     assert "<img" not in email.html
