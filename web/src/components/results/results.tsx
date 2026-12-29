@@ -138,8 +138,6 @@ export function Results({ lang, query, mine, onRetryMine }: ResultsProps) {
   );
   const found: ListedItem[] | null = tab === "open" ? foundOpen : foundPlanned;
   const shownFile = tab === "open" ? open : planned;
-  const busy =
-    query === null || !now || indicators.status === "loading" || (!needsCategory && shownFile.status === "loading");
 
   const searchKey = queryToSearch(current);
   // A chosen town belongs to one search: a new search starts with the whole region again.
@@ -171,7 +169,7 @@ export function Results({ lang, query, mine, onRetryMine }: ResultsProps) {
   };
 
   // The catalogue names the chosen category and, when the typed words match no process name in any region or amount
-  // (English words, say), offers categories instead.
+  // (English words, say), opens the only category they suggest or offers the several there are.
   const wordsFoundNothing = useMemo(
     () =>
       current.tab === "open" &&
@@ -188,6 +186,13 @@ export function Results({ lang, query, mine, onRetryMine }: ResultsProps) {
     () => (wordsFoundNothing && index ? suggestCategories(index, current.q, EMPTY_STATE_SUGGESTIONS) : []),
     [wordsFoundNothing, index, current.q],
   );
+  const onlyCategory = suggestions.length === 1 ? suggestions[0].code : null;
+  const busy =
+    query === null ||
+    !now ||
+    onlyCategory !== null ||
+    indicators.status === "loading" ||
+    (!needsCategory && shownFile.status === "loading");
 
   useEffect(() => {
     if (editing) input.current?.focus();
@@ -197,6 +202,11 @@ export function Results({ lang, query, mine, onRetryMine }: ResultsProps) {
   const navigate = (next: Query, mode: "push" | "replace") => {
     window.history[mode === "push" ? "pushState" : "replaceState"](null, "", `${pathname}${queryToSearch(next)}`);
   };
+
+  // Replaces the entry, so going back leaves the search instead of landing here again.
+  useEffect(() => {
+    if (onlyCategory) navigate({ ...current, q: "", category: onlyCategory }, "replace");
+  });
 
   const search = (form: HTMLFormElement, category?: Category) => {
     const fields = new URLSearchParams();

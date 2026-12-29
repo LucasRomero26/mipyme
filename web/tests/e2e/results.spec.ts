@@ -56,12 +56,16 @@ test("lists every open process closing soonest first and hides the ones that alr
   await expect(noLink).toContainText("Ref. PROC-005-2026");
   await expect(noLink.getByRole("link", { name: /SECOP/ })).toHaveCount(0);
   await expect(noLink.getByRole("link", { name: "Ver detalle" })).toHaveAttribute("href", "/proceso/CO1-REQ-9000005");
-  // The detail button ends the row whether or not the card also links to SECOP.
-  const detailEdge = async (card: Locator) => {
-    const box = (await card.getByRole("link", { name: "Ver detalle" }).boundingBox())!;
-    return box.x + box.width;
-  };
-  expect(await detailEdge(noLink)).toBeCloseTo(await detailEdge(first), 0);
+  // The buttons fill the card's row, shared with the SECOP link when there is one.
+  const boxOf = async (part: Locator) => (await part.boundingBox())!;
+  const widthOf = async (part: Locator) => (await boxOf(part)).width;
+  const row = await widthOf(noLink.locator(".who"));
+  const detail = (card: Locator) => card.getByRole("link", { name: "Ver detalle" });
+  expect(await widthOf(detail(noLink))).toBeCloseTo(row, 0);
+  const secopBox = await boxOf(first.getByRole("link", { name: /Ver en el SECOP/ }));
+  const detailBox = await boxOf(detail(first));
+  expect(detailBox.y).toBeCloseTo(secopBox.y, 0);
+  expect(detailBox.x + detailBox.width - secopBox.x).toBeCloseTo(row, 0);
 });
 
 test("shows ten more results at a time without moving the page", async ({ page }) => {

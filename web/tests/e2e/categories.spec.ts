@@ -94,17 +94,36 @@ test("a category picked on the landing travels to the results", async ({ page })
   await expect(cards(page).first()).toContainText("Adquisición de computadores portátiles");
 });
 
-test("English words that match no process name offer the matching categories", async ({ page }) => {
+test("words that match no process name but only one category open that category", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(NOON_18_DEC);
   await page.goto("/en/buscar?q=fuel");
-  await expect(
-    page.getByText("No open contract mentions “fuel” in its name. Pick one of these categories:"),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Petroleum and distillates" }).click();
 
   await expect(page).toHaveURL(/\/en\/buscar\?c=151015$/);
   await expect(cards(page)).toHaveCount(1);
   await expect(cards(page).first()).toContainText("Suministro de combustible para el parque automotor");
+  await expectChosen(page, isMobile, "What do you sell?", "Petroleum and distillates");
+});
+
+test("the category opened for the words keeps the other filters and the way back", async ({ page }) => {
+  await page.clock.setFixedTime(NOON_18_DEC);
+  await page.goto("/en");
+  await page.goto("/en/buscar?q=fuel&r=Nari%C3%B1o&orden=valor");
+
+  await expect(page).toHaveURL(/\/en\/buscar\?c=151015&r=Nari%C3%B1o&orden=valor$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/);
+});
+
+test("words that match no process name but several categories offer them", async ({ page }) => {
+  await page.clock.setFixedTime(NOON_18_DEC);
+  await page.goto("/en/buscar?q=cleaning");
+  await expect(
+    page.getByText("No open contract mentions “cleaning” in its name. Pick one of these categories:"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Cleaning and disinfecting solutions" }).click();
+
+  await expect(page).toHaveURL(/\/en\/buscar\?c=471318$/);
+  await expect(cards(page)).toHaveCount(2);
 });
 
 test("a shared link to a category with no open contracts today still names the filter", async ({ page, isMobile }) => {

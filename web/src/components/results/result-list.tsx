@@ -190,7 +190,6 @@ function ProcessCard({ lang, process: p, now, order, highlighted }: CardProps) {
       <div className="res-foot">
         <span className="val num">{p.price === null ? t("valueUnknown") : formatCop(p.price, lang)}</span>
         <span className="mod">{t(METHOD_LABELS[p.method])}</span>
-        {/* The detail button always ends the row, so it sits in the same place on every card. */}
         <span className="acts">
           {p.url && (
             <a className="btn sm light" href={p.url} target="_blank" rel="noopener noreferrer" aria-describedby={titleId}>
