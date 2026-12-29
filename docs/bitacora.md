@@ -123,3 +123,7 @@ The Agent Toolkit for AWS and its skills were installed on December 15, before t
 
 - **The skill's reference files were read during the work too, not only when it was loaded.** Among them, `backend-migrations-create.md` and `backend-auth-grants-rls.md` for the tables, `core-git.md` and `core-env.md` for the deploys, `isr-cache.md` for the cache, and `core-var.md` for the alerts' secret.
 - **Two things came from testing, not from the skill:** the migrations folder at the repository root and the sign-in settings stored on each environment, both needed because the app lives in `web/`.
+
+## 2026-12-28: Content security policy
+
+- **The policy is fixed and allows inline scripts.** The skill recommends the header, and Next.js recommends a nonce per visit, but a nonce means rendering every page on the server, which ADR 0001 rules out. Every other origin is refused except the backend that signs people in, so a script from another site does not load; an injected inline script still would.
